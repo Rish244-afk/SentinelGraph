@@ -1,7 +1,7 @@
 """
 Logging infrastructure for SentinelGraph with console, text file, and structured JSON output.
-Includes automated secret redaction, safe non-primitive JSON serialization,
-and strict child-logger propagation management to prevent duplicate logs.
+Includes automated secret redaction across messages, exceptions, and structured fields,
+safe non-primitive JSON serialization, and strict child-logger propagation management.
 """
 import json
 import logging
@@ -66,11 +66,18 @@ class SensitiveDataFilter(logging.Filter):
         return True
 
 
+class RedactingTextFormatter(logging.Formatter):
+    """Text formatter that redacts credentials from messages, formatted strings, and tracebacks."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        formatted = super().format(record)
+        return redact_text(formatted)
+
+
 class JSONFormatter(logging.Formatter):
     """Formats log records as JSON lines with safe serialization and redaction."""
 
     def format(self, record: logging.LogRecord) -> str:
-        # Safe ISO timestamp
         created_dt = datetime.fromtimestamp(record.created, tz=timezone.utc)
         message = redact_text(record.getMessage())
 
@@ -89,6 +96,8 @@ class JSONFormatter(logging.Formatter):
         if record.exc_info:
             formatted_exc = self.formatException(record.exc_info)
             log_entry["exception"] = redact_text(formatted_exc)
+        elif record.exc_text:
+            log_entry["exception"] = redact_text(record.exc_text)
 
         # default=str safely serializes Path, datetime, set, Enum, etc.
         return json.dumps(log_entry, default=str)
@@ -104,25 +113,23 @@ def setup_logger(
     backup_count: int = 5
 ) -> logging.Logger:
     """
-    Configures and returns a multi-handler logger with redaction.
+    Configures and returns a multi-handler logger with complete credential redaction.
     Guarantees no duplicate handlers and sets propagate=False.
     """
     logger = logging.getLogger(name)
     logger.setLevel(getattr(logging, level.upper(), logging.INFO))
-    # Prevent propagation to parent or root to guarantee exactly-once emission
     logger.propagate = False
 
-    # Avoid duplicate handlers if setup_logger is called repeatedly
     if logger.handlers:
         return logger
 
     redaction_filter = SensitiveDataFilter()
 
-    # 1. Console Handler (human-readable)
+    # 1. Console Handler (human-readable, redacted)
     if console_output:
         console_handler = logging.StreamHandler()
         console_handler.setLevel(getattr(logging, level.upper(), logging.INFO))
-        console_fmt = logging.Formatter(
+        console_fmt = RedactingTextFormatter(
             fmt="[%(asctime)s] [%(levelname)s] [%(name)s:%(module)s]: %(message)s",
             datefmt="%Y-%m-%d %H:%M:%S"
         )
@@ -130,7 +137,7 @@ def setup_logger(
         console_handler.addFilter(redaction_filter)
         logger.addHandler(console_handler)
 
-    # 2. Text File Handler (rotating)
+    # 2. Text File Handler (rotating, redacted)
     if log_file:
         log_path = Path(log_file)
         log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -141,7 +148,7 @@ def setup_logger(
             encoding="utf-8"
         )
         file_handler.setLevel(getattr(logging, level.upper(), logging.INFO))
-        file_fmt = logging.Formatter(
+        file_fmt = RedactingTextFormatter(
             fmt="%(asctime)s\t%(levelname)s\t%(name)s\t%(module)s:%(lineno)d\t%(message)s",
             datefmt="%Y-%m-%dT%H:%M:%S%z"
         )
@@ -149,7 +156,7 @@ def setup_logger(
         file_handler.addFilter(redaction_filter)
         logger.addHandler(file_handler)
 
-    # 3. Structured JSON Log File Handler (rotating)
+    # 3. Structured JSON Log File Handler (rotating, redacted)
     if json_log_file:
         json_path = Path(json_log_file)
         json_path.parent.mkdir(parents=True, exist_ok=True)
@@ -170,25 +177,18 @@ def setup_logger(
 def get_logger(name: str = "sentinelgraph") -> logging.Logger:
     """
     Retrieves or initializes a logger.
-    Child loggers (e.g. 'sentinelgraph.ingestion') propagate to the root 'sentinelgraph'
-    logger without attaching duplicate handlers.
+    Child loggers (e.g. 'sentinelgraph.ingestion' or 'custom_root.submodule')
+    propagate to their root ancestor without attaching duplicate handlers.
     """
-    if name == "sentinelgraph":
-        logger = logging.getLogger(name)
-        if not logger.handlers:
-            return setup_logger(name)
-        return logger
-
-    # Child logger of sentinelgraph: ensure parent root is initialized
-    if name.startswith("sentinelgraph."):
-        parent = logging.getLogger("sentinelgraph")
-        if not parent.handlers:
-            setup_logger("sentinelgraph")
+    if "." in name:
+        root_name = name.split(".")[0]
+        root_logger = logging.getLogger(root_name)
+        if not root_logger.handlers:
+            setup_logger(root_name)
         child_logger = logging.getLogger(name)
         child_logger.propagate = True
         return child_logger
 
-    # Standalone custom logger
     logger = logging.getLogger(name)
     if not logger.handlers:
         return setup_logger(name)

@@ -205,6 +205,58 @@ class TestLoggingInfrastructure(unittest.TestCase):
             self.assertIn("path_val", record["data"])
             self.assertIn("enum_val", record["data"])
 
+    def test_exception_traceback_redaction_in_text_and_json(self):
+        logger = setup_logger(
+            name="test_exc_logger",
+            level="DEBUG",
+            log_file=str(self.text_log),
+            json_log_file=str(self.json_log),
+            console_output=False
+        )
+        self.loggers_to_clean.append("test_exc_logger")
+
+        secret_token = "ghp_999988887777666655554444333322221111"
+        try:
+            raise RuntimeError(f"Connection failed to endpoint using token {secret_token}")
+        except Exception:
+            logger.error("An error occurred during network operation", exc_info=True)
+
+        for handler in logger.handlers:
+            handler.flush()
+
+        with open(self.text_log, "r", encoding="utf-8") as f:
+            text_content = f.read()
+            self.assertNotIn(secret_token, text_content)
+            self.assertIn("[REDACTED_GH_TOKEN]", text_content)
+
+        with open(self.json_log, "r", encoding="utf-8") as f:
+            json_content = f.read()
+            self.assertNotIn(secret_token, json_content)
+            self.assertIn("[REDACTED_GH_TOKEN]", json_content)
+
+    def test_child_logger_emits_exactly_once(self):
+        root_logger = setup_logger(
+            name="sentinelgraph_test_root",
+            level="DEBUG",
+            log_file=str(self.text_log),
+            json_log_file=str(self.json_log),
+            console_output=False
+        )
+        child = get_logger("sentinelgraph_test_root.collector")
+
+        child.info("Unique event from child logger")
+
+        for handler in root_logger.handlers:
+            handler.flush()
+
+        with open(self.text_log, "r", encoding="utf-8") as f:
+            lines = [l for l in f if "Unique event from child logger" in l]
+            self.assertEqual(len(lines), 1, "Child logger event must be emitted exactly once in text log")
+
+        with open(self.json_log, "r", encoding="utf-8") as f:
+            json_lines = [json.loads(l) for l in f if "Unique event from child logger" in l]
+            self.assertEqual(len(json_lines), 1, "Child logger event must be emitted exactly once in JSON log")
+
     def test_repeated_logger_setup_no_duplicate_handlers(self):
         lg1 = setup_logger(name="test_logger", console_output=True)
         handler_count_1 = len(lg1.handlers)

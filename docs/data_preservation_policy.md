@@ -38,3 +38,14 @@ Because `.gitignore` properly excludes log files and raw datasets to prevent rep
 * **Ignored files are NOT automatically backed up by git.**
 * Prior to major experimental transformations, a snapshot of `data/raw/` is written to `data/raw/snapshots/` or copied to secondary persistent storage on Volume E:.
 * Large duplicate archives are not created prematurely during development; backups are initiated upon successful completion of collection phases.
+
+---
+
+## 4. Git Repository Storage Boundary & Hygiene
+
+To maintain a fast, lightweight Git repository and prevent bloat from large JSON payloads:
+1. **Raw Payloads Untracked:** Raw API payloads under `data/raw/**/packages/` are excluded from Git via `.gitignore`. They reside physically on Volume E: with full filesystem integrity.
+2. **Lightweight Metadata Tracked:** Lightweight metadata, such as `manifest.json` (containing SHA-256 hashes, file sizes, and record counts) and schema definitions, remain strictly tracked in Git to provide verifiable cryptographic audit trails.
+3. **Commit History Preservation:** Historical commits (e.g. commit `b7aff66` containing initial smoke-test fixtures) are preserved without rewriting history, maintaining strict commit provenance. Future commits exclude raw payloads from Git's index.
+4. **Log Sanitization & Privacy:** Operational logs such as `collection_log.jsonl` are excluded from Git tracking. All recorded HTTP response and error headers are automatically sanitized to drop sensitive session cookies (e.g., `Set-Cookie`, `__cf_bm`), authorization tokens, and API credentials before writing to disk.
+

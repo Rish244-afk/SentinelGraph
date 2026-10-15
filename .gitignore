@@ -37,6 +37,18 @@ logs/*.log
 logs/*.jsonl
 *.sqlite3
 
+# Raw API package payloads (stored locally on Volume E:, verified via manifest.json)
+# Large raw JSON documents are excluded from git to prevent repository bloat.
+data/raw/npm/packages/
+data/raw/**/packages/
+data/raw/**/*.tmp*
+data/raw/**/collection_log.jsonl
+
+# Explicitly ensure manifests and lightweight metadata schemas remain tracked
+!data/raw/**/manifest.json
+!data/raw/**/schema*.json
+!data/raw/**/.gitkeep
+
 # IDE and OS files
 .vscode/
 .idea/

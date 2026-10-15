@@ -12,13 +12,47 @@ import urllib.request
 import urllib.error
 from urllib.parse import quote
 from pathlib import Path
-from typing import Optional, Dict, Any, Tuple
+from typing import Optional, Dict, Any, Tuple, Set
 from enum import Enum
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 
 from src.schemas.common import PackageMetadataRecord, DependencyType
-from src.utils.logger import get_logger
+from src.utils.logger import get_logger, redact_text
+
+
+# Sensitive header keys to completely strip from provenance logs and metadata
+SENSITIVE_HEADER_KEYS: Set[str] = {
+    "set-cookie",
+    "cookie",
+    "authorization",
+    "proxy-authorization",
+    "x-api-key",
+    "x-auth-token",
+    "x-access-token",
+    "authentication",
+    "session",
+    "x-csrf-token",
+}
+
+
+def sanitize_headers(headers: Optional[Dict[str, Any]]) -> Dict[str, str]:
+    """
+    Sanitizes HTTP headers before logging or storing in provenance records.
+    Strips sensitive header keys (e.g. Set-Cookie, Cookie, Authorization)
+    and redacts known secret patterns from retained header values.
+    """
+    if not headers:
+        return {}
+
+    sanitized: Dict[str, str] = {}
+    for k, v in headers.items():
+        k_str = str(k).strip()
+        if k_str.lower() in SENSITIVE_HEADER_KEYS:
+            continue
+        v_str = str(v)
+        sanitized[k_str] = redact_text(v_str)
+    return sanitized
 
 
 class NpmFetchStatus(str, Enum):
@@ -288,7 +322,7 @@ class NpmRegistryClient:
                 self.logger.debug(f"Fetching '{pkg_clean}' from {url} (attempt {attempt}/{self.max_retries + 1})")
                 with urllib.request.urlopen(req, timeout=self.timeout_seconds) as response:
                     last_status_code = response.getcode()
-                    last_headers = dict(response.headers)
+                    last_headers = sanitize_headers(dict(response.headers))
                     raw_bytes = response.read()
 
                 # Parse JSON
@@ -349,7 +383,7 @@ class NpmRegistryClient:
 
             except urllib.error.HTTPError as http_err:
                 last_status_code = http_err.code
-                last_headers = dict(http_err.headers)
+                last_headers = sanitize_headers(dict(http_err.headers))
                 last_error = f"HTTP {http_err.code}: {http_err.reason}"
 
                 # 1. Permanent Not Found: Never retry 404

@@ -1,0 +1,76 @@
+# SentinelGraph - Master Configuration File
+# All paths are relative to project root (E:\SentinelGraph) unless explicitly configured otherwise.
+
+project:
+  name: "SentinelGraph"
+  version: "0.1.0"
+  description: "Large-Scale Dependency Graph Analytics for Software Supply Chain Risk Detection and Prioritization"
+  root_dir: "."
+
+storage:
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  external_data_dir: "data/external"
+  results_tables_dir: "results/tables"
+  results_figures_dir: "results/figures"
+  logs_dir: "logs"
+
+logging:
+  level: "INFO"
+  log_file: "logs/sentinelgraph.log"
+  json_log_file: "logs/sentinelgraph_structured.jsonl"
+  console_output: true
+  max_bytes: 10485760  # 10 MB rotating file
+  backup_count: 5
+
+ingestion:
+  npm_registry:
+    base_url: "https://registry.npmjs.org"
+    timeout_seconds: 15
+    max_retries: 3
+    retry_backoff_factor: 2.0
+    polite_delay_seconds: 0.1
+    include_dev_dependencies: false
+    include_peer_dependencies: false
+    include_optional_dependencies: false
+  collection_targets:
+    prototype_baseline: 231
+    target_scale_1k: 1000
+    target_scale_5k: 5000
+
+vulnerability:
+  osv:
+    api_url: "https://api.osv.dev/v1/query"
+    batch_api_url: "https://api.osv.dev/v1/querybatch"
+    ecosystem: "npm"  # STRICT: lowercase 'npm' required by OSV API
+    timeout_seconds: 15
+    max_retries: 3
+    retry_backoff_factor: 2.0
+  github_advisories:
+    api_url: "https://api.github.com/advisories"
+    ecosystem: "npm"
+    timeout_seconds: 10
+    # Authentication token MUST be set via GITHUB_TOKEN environment variable. Never in config.
+    use_auth_if_available: true
+    max_retries: 2
+    per_page: 50
+
+graph:
+  edge_direction: "depends_on"  # Node A -> Node B means A declares dependency on B
+  pagerank:
+    damping_factor: 0.85
+    max_iter: 100
+    tol: 1.0e-6
+  traversal:
+    max_bfs_depth: 20
+
+prioritization:
+  # Design choice weights - subject to sensitivity evaluation, never treated as universal constants
+  weights:
+    pagerank_centrality: 0.35
+    downstream_impact: 0.25
+    vulnerability_severity: 0.40
+  missing_data_default_score: 0.0
+
+remediation:
+  knapsack_budget_default: 10

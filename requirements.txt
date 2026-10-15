@@ -1,0 +1,23 @@
+# SentinelGraph - Dependency Manifest
+# Large-Scale Dependency Graph Analytics for Software Supply Chain Risk Detection and Prioritization
+# Python 3.11+
+
+# --- Phase 1: Core Configuration & Schema Baseline (Installed in Phase 1) ---
+pyyaml==6.0.3
+
+# --- Phase 2 & 3: Ingestion & API Clients (To be activated in Phases 2/3) ---
+# requests>=2.31.0
+
+# --- Phase 5: Graph Analytics & Big Data Processing (To be activated in Phase 5) ---
+# networkx>=3.2.0
+# pyspark>=3.5.0
+
+# --- Phase 6, 7 & 8: Data Normalization, Evaluation & Visualization ---
+# numpy>=1.26.0
+# pandas>=2.2.0
+# matplotlib>=3.8.0
+# plotly>=5.18.0
+# scipy>=1.12.0
+
+# --- Development & Testing ---
+# pytest>=8.0.0

@@ -67,6 +67,7 @@ class NpmFetchStatus(str, Enum):
     MALFORMED_JSON = "MALFORMED_JSON"      # HTTP 200 returned invalid/unparseable JSON
     INVALID_MANIFEST = "INVALID_MANIFEST"  # JSON parsed but missing mandatory npm fields
     ALREADY_INGESTED = "ALREADY_INGESTED"  # Found in local raw store; skipped network fetch
+    RESPONSE_TOO_LARGE = "RESPONSE_TOO_LARGE"  # Response size exceeded max_single_response_bytes
 
 
 @dataclass
@@ -79,6 +80,8 @@ class NpmFetchResult:
     raw_data: Optional[Dict[str, Any]] = None
     error_message: Optional[str] = None
     retry_count: int = 0
+    attempts_made: int = 1
+    bytes_downloaded: int = 0
     duration_seconds: float = 0.0
     timestamp: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
@@ -110,6 +113,7 @@ class NpmRegistryClient:
         retry_backoff_factor: float = 2.0,
         max_backoff_seconds: float = 60.0,
         polite_delay_seconds: float = 0.1,
+        max_single_response_bytes: int = 50 * 1024 * 1024,
         user_agent: str = "SentinelGraph/0.1.0 (Software Supply Chain Security Research; Python urllib)"
     ):
         self.base_url = base_url.rstrip("/")
@@ -118,9 +122,12 @@ class NpmRegistryClient:
         self.retry_backoff_factor = retry_backoff_factor
         self.max_backoff_seconds = max_backoff_seconds
         self.polite_delay_seconds = polite_delay_seconds
+        self.max_single_response_bytes = max_single_response_bytes
         self.user_agent = user_agent
 
         self.logger = get_logger("sentinelgraph.ingestion")
+        self.total_bytes_downloaded = 0
+        self.total_application_attempts = 0
 
         # Set default raw storage directory relative to project root if not supplied
         if raw_storage_dir:
@@ -146,14 +153,30 @@ class NpmRegistryClient:
         return target_file.exists() and target_file.stat().st_size > 0
 
     def load_cached_package(self, package_name: str) -> Optional[NpmFetchResult]:
-        """Loads an already-ingested raw manifest from the local store."""
+        """
+        Loads an already-ingested raw manifest from the local store.
+        Defensively validates JSON structure, package identity, and metadata extractability.
+        If corrupted, truncated, or mismatched, logs a warning and returns None.
+        """
         target_file = self._get_raw_file_path(package_name)
-        if not target_file.exists():
+        if not target_file.exists() or target_file.stat().st_size == 0:
             return None
 
         try:
             with open(target_file, "r", encoding="utf-8") as f:
                 raw_data = json.load(f)
+            if not isinstance(raw_data, dict):
+                self.logger.warning(
+                    f"Cached file for '{package_name}' is not a valid JSON dictionary. Will re-fetch."
+                )
+                return None
+            cached_name = raw_data.get("name")
+            if cached_name != package_name:
+                self.logger.warning(
+                    f"Cached file '{target_file.name}' package identity mismatch: "
+                    f"expected '{package_name}', found '{cached_name}'. Will re-fetch."
+                )
+                return None
             metadata = self.extract_metadata(package_name, raw_data)
             return NpmFetchResult(
                 package_name=package_name,
@@ -161,7 +184,9 @@ class NpmRegistryClient:
                 http_status_code=200,
                 metadata=metadata,
                 raw_data=raw_data,
-                raw_file_path=str(target_file)
+                raw_file_path=str(target_file),
+                attempts_made=0,
+                bytes_downloaded=0
             )
         except Exception as e:
             self.logger.warning(
@@ -318,12 +343,66 @@ class NpmRegistryClient:
 
         while attempt <= self.max_retries:
             attempt += 1
+            self.total_application_attempts += 1
             try:
                 self.logger.debug(f"Fetching '{pkg_clean}' from {url} (attempt {attempt}/{self.max_retries + 1})")
                 with urllib.request.urlopen(req, timeout=self.timeout_seconds) as response:
                     last_status_code = response.getcode()
                     last_headers = sanitize_headers(dict(response.headers))
-                    raw_bytes = response.read()
+
+                    # 1. Content-Length pre-check
+                    cl_header = response.headers.get("Content-Length")
+                    if cl_header:
+                        try:
+                            declared_size = int(cl_header)
+                            if declared_size > self.max_single_response_bytes:
+                                duration = time.time() - start_time
+                                result = NpmFetchResult(
+                                    package_name=pkg_clean,
+                                    status=NpmFetchStatus.RESPONSE_TOO_LARGE,
+                                    http_status_code=last_status_code,
+                                    error_message=(
+                                        f"Response Content-Length {declared_size} bytes exceeds "
+                                        f"max_single_response_bytes ({self.max_single_response_bytes})"
+                                    ),
+                                    retry_count=attempt - 1,
+                                    attempts_made=attempt,
+                                    bytes_downloaded=0,
+                                    duration_seconds=duration,
+                                    headers=last_headers
+                                )
+                                self._append_provenance_log(result)
+                                self.logger.warning(
+                                    f"Package '{pkg_clean}' aborted: declared size {declared_size} exceeds {self.max_single_response_bytes}"
+                                )
+                                return result
+                        except ValueError:
+                            pass
+
+                    # 2. Bounded read
+                    raw_bytes = response.read(self.max_single_response_bytes + 1)
+                    if len(raw_bytes) > self.max_single_response_bytes:
+                        duration = time.time() - start_time
+                        result = NpmFetchResult(
+                            package_name=pkg_clean,
+                            status=NpmFetchStatus.RESPONSE_TOO_LARGE,
+                            http_status_code=last_status_code,
+                            error_message=(
+                                f"Response body exceeded max_single_response_bytes ({self.max_single_response_bytes})"
+                            ),
+                            retry_count=attempt - 1,
+                            attempts_made=attempt,
+                            bytes_downloaded=len(raw_bytes),
+                            duration_seconds=duration,
+                            headers=last_headers
+                        )
+                        self._append_provenance_log(result)
+                        self.logger.warning(
+                            f"Package '{pkg_clean}' aborted: response exceeded {self.max_single_response_bytes} bytes"
+                        )
+                        return result
+
+                    self.total_bytes_downloaded += len(raw_bytes)
 
                 # Parse JSON
                 try:
@@ -336,6 +415,8 @@ class NpmRegistryClient:
                         http_status_code=last_status_code,
                         error_message=f"JSON decode failure: {str(json_err)}",
                         retry_count=attempt - 1,
+                        attempts_made=attempt,
+                        bytes_downloaded=len(raw_bytes),
                         duration_seconds=duration,
                         headers=last_headers
                     )
@@ -354,6 +435,8 @@ class NpmRegistryClient:
                         raw_data=raw_json,
                         error_message=f"Metadata extraction failure: {str(meta_err)}",
                         retry_count=attempt - 1,
+                        attempts_made=attempt,
+                        bytes_downloaded=len(raw_bytes),
                         duration_seconds=duration,
                         headers=last_headers
                     )
@@ -371,6 +454,8 @@ class NpmRegistryClient:
                     metadata=metadata,
                     raw_data=raw_json,
                     retry_count=attempt - 1,
+                    attempts_made=attempt,
+                    bytes_downloaded=len(raw_bytes),
                     duration_seconds=duration,
                     headers=last_headers,
                     raw_file_path=str(raw_path)
@@ -395,6 +480,8 @@ class NpmRegistryClient:
                         http_status_code=404,
                         error_message=last_error,
                         retry_count=attempt - 1,
+                        attempts_made=attempt,
+                        bytes_downloaded=0,
                         duration_seconds=duration,
                         headers=last_headers
                     )
@@ -411,6 +498,8 @@ class NpmRegistryClient:
                         http_status_code=http_err.code,
                         error_message=last_error,
                         retry_count=attempt - 1,
+                        attempts_made=attempt,
+                        bytes_downloaded=0,
                         duration_seconds=duration,
                         headers=last_headers
                     )
@@ -436,6 +525,8 @@ class NpmRegistryClient:
                             http_status_code=429,
                             error_message="Rate limit exceeded; max retries exhausted",
                             retry_count=attempt - 1,
+                            attempts_made=attempt,
+                            bytes_downloaded=0,
                             duration_seconds=duration,
                             headers=last_headers
                         )
@@ -459,6 +550,8 @@ class NpmRegistryClient:
                             http_status_code=http_err.code,
                             error_message=last_error,
                             retry_count=attempt - 1,
+                            attempts_made=attempt,
+                            bytes_downloaded=0,
                             duration_seconds=duration,
                             headers=last_headers
                         )
@@ -482,7 +575,10 @@ class NpmRegistryClient:
                         status=NpmFetchStatus.TIMEOUT if is_timeout else NpmFetchStatus.NETWORK_ERROR,
                         error_message=last_error,
                         retry_count=attempt - 1,
-                        duration_seconds=duration
+                        attempts_made=attempt,
+                        bytes_downloaded=0,
+                        duration_seconds=duration,
+                        headers=last_headers
                     )
                     self._append_provenance_log(result)
                     return result
@@ -495,6 +591,8 @@ class NpmRegistryClient:
             http_status_code=last_status_code,
             error_message=last_error or "Unknown failure after retry loop",
             retry_count=attempt - 1,
+            attempts_made=attempt,
+            bytes_downloaded=0,
             duration_seconds=duration,
             headers=last_headers
         )

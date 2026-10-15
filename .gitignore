@@ -43,6 +43,7 @@ data/raw/npm/packages/
 data/raw/**/packages/
 data/raw/**/*.tmp*
 data/raw/**/collection_log.jsonl
+data/raw/**/checkpoint*.json
 
 # Explicitly ensure manifests and lightweight metadata schemas remain tracked
 !data/raw/**/manifest.json

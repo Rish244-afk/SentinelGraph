@@ -5,7 +5,7 @@ and implements the mandatory 5-state query status model with defensive consisten
 """
 from dataclasses import dataclass, field, asdict
 from enum import Enum
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Tuple
 from datetime import datetime, timezone
 
 
@@ -237,3 +237,106 @@ class PackagePrioritizationRecord:
         d["structural_metrics"] = self.structural_metrics.to_dict()
         d["vulnerability_result"] = self.vulnerability_result.to_dict()
         return d
+
+
+class CollectionStopReason(str, Enum):
+    """Reason why dependency collection terminated."""
+    TARGET_REACHED = "TARGET_REACHED"                    # Reached target number of unique packages
+    QUEUE_EMPTY = "QUEUE_EMPTY"                          # All reachable dependencies within max_depth explored
+    MAX_ATTEMPTS_EXHAUSTED = "MAX_ATTEMPTS_EXHAUSTED"    # Hit application-level fetch attempt limit
+    MAX_TIME_EXHAUSTED = "MAX_TIME_EXHAUSTED"            # Reached maximum allowed elapsed wall-clock seconds
+    MAX_BYTES_EXHAUSTED = "MAX_BYTES_EXHAUSTED"          # Total downloaded bytes exceeded budget
+    QUEUE_OVERFLOW = "QUEUE_OVERFLOW"                    # Pending queue exceeded max_queue_size
+    INTERRUPTED = "INTERRUPTED"                          # Explicitly cancelled or interrupted
+
+
+@dataclass(frozen=True)
+class CollectionBudget:
+    """
+    Hard collection budgets and safety bounds for large-scale ingestion.
+    Prevents uncontrolled crawling, runaway memory, disk bloat, or registry ban.
+    """
+    max_successful_packages: int = 10000
+    max_total_attempts: int = 15000
+    max_queue_size: int = 50000
+    max_total_bytes: int = 10 * 1024 * 1024 * 1024       # 10 GB
+    max_single_response_bytes: int = 50 * 1024 * 1024    # 50 MB
+    max_elapsed_seconds: float = 43200.0                 # 12 hours
+    checkpoint_interval: int = 100                       # Checkpoint every N packages
+
+    def __post_init__(self):
+        if self.max_successful_packages <= 0:
+            raise ValueError("CollectionBudget 'max_successful_packages' must be positive.")
+        if self.max_total_attempts <= 0:
+            raise ValueError("CollectionBudget 'max_total_attempts' must be positive.")
+        if self.max_queue_size <= 0:
+            raise ValueError("CollectionBudget 'max_queue_size' must be positive.")
+        if self.max_total_bytes <= 0:
+            raise ValueError("CollectionBudget 'max_total_bytes' must be positive.")
+        if self.max_single_response_bytes <= 0:
+            raise ValueError("CollectionBudget 'max_single_response_bytes' must be positive.")
+        if self.max_elapsed_seconds <= 0:
+            raise ValueError("CollectionBudget 'max_elapsed_seconds' must be positive.")
+        if self.checkpoint_interval <= 0:
+            raise ValueError("CollectionBudget 'checkpoint_interval' must be positive.")
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class CheckpointData:
+    """
+    Durable, versioned checkpoint capturing collection state for safe resumption.
+    Ensures crash-consistency and prevents state loss or corruption.
+    """
+    schema_version: str = "1.0.0"
+    run_id: str = ""
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+    config_fingerprint: str = ""
+    seed_packages: List[str] = field(default_factory=list)
+    max_depth: int = 1
+    pending_queue: List[Tuple[str, int]] = field(default_factory=list)
+    visited_packages: Dict[str, str] = field(default_factory=dict)
+    completed_packages_count: int = 0
+    total_attempts_count: int = 0
+    total_bytes_downloaded: int = 0
+    total_edges_extracted: int = 0
+    stop_reason: Optional[str] = None
+
+    def __post_init__(self):
+        if not self.schema_version or not self.schema_version.strip():
+            raise ValueError("CheckpointData 'schema_version' must not be empty.")
+        if not self.run_id or not self.run_id.strip():
+            raise ValueError("CheckpointData 'run_id' must not be empty.")
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "CheckpointData":
+        if not isinstance(data, dict):
+            raise ValueError("Checkpoint data must be a dictionary.")
+        ver = data.get("schema_version")
+        if ver != "1.0.0":
+            raise ValueError(f"Unsupported checkpoint schema_version: '{ver}'. Expected '1.0.0'.")
+        run_id = data.get("run_id")
+        if not run_id:
+            raise ValueError("Checkpoint data missing required 'run_id'.")
+        return cls(
+            schema_version=data.get("schema_version", "1.0.0"),
+            run_id=run_id,
+            created_at=data.get("created_at", ""),
+            config_fingerprint=data.get("config_fingerprint", ""),
+            seed_packages=list(data.get("seed_packages", [])),
+            max_depth=int(data.get("max_depth", 1)),
+            pending_queue=[(item[0], int(item[1])) for item in data.get("pending_queue", [])],
+            visited_packages=dict(data.get("visited_packages", {})),
+            completed_packages_count=int(data.get("completed_packages_count", 0)),
+            total_attempts_count=int(data.get("total_attempts_count", 0)),
+            total_bytes_downloaded=int(data.get("total_bytes_downloaded", 0)),
+            total_edges_extracted=int(data.get("total_edges_extracted", 0)),
+            stop_reason=data.get("stop_reason"),
+        )

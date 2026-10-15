@@ -33,6 +33,13 @@ ingestion:
     include_dev_dependencies: false
     include_peer_dependencies: false
     include_optional_dependencies: false
+    # Hard safety budgets and resource bounds
+    max_single_response_bytes: 52428800  # 50 MB max single document
+    max_total_bytes: 10737418240         # 10 GB total session download limit
+    max_total_attempts: 15000            # Total application-level fetch attempts across seeds/retries
+    max_queue_size: 50000                # Maximum pending queue size
+    max_elapsed_seconds: 43200           # 12 hours max collection runtime
+    checkpoint_interval: 100             # Save durable checkpoint every N packages
   collection_targets:
     prototype_baseline: 231
     target_scale_1k: 1000

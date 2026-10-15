@@ -75,6 +75,21 @@ def validate_config(raw: Dict[str, Any]) -> None:
     if not isinstance(timeout, (int, float)) or timeout <= 0:
         raise ValueError(f"Configuration 'ingestion.npm_registry.timeout_seconds' must be positive, got {timeout}.")
 
+    # Validate optional safety budget fields if present
+    budget_keys = [
+        "max_single_response_bytes", "max_total_bytes",
+        "max_total_attempts", "max_queue_size", "checkpoint_interval"
+    ]
+    for bk in budget_keys:
+        if bk in npm_reg:
+            val = npm_reg[bk]
+            if not isinstance(val, int) or val <= 0:
+                raise ValueError(f"Configuration 'ingestion.npm_registry.{bk}' must be a positive integer, got {val}.")
+    if "max_elapsed_seconds" in npm_reg:
+        val = npm_reg["max_elapsed_seconds"]
+        if not isinstance(val, (int, float)) or val <= 0:
+            raise ValueError(f"Configuration 'ingestion.npm_registry.max_elapsed_seconds' must be positive, got {val}.")
+
     # 6. Vulnerability Section Validation
     vuln = raw["vulnerability"]
     osv = vuln.get("osv")

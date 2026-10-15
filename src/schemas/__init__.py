@@ -7,7 +7,10 @@ from .common import (
     VulnerabilityAdvisory,
     VulnerabilityQueryResult,
     GraphNodeMetrics,
-    PackagePrioritizationRecord
+    PackagePrioritizationRecord,
+    CollectionBudget,
+    CollectionStopReason,
+    CheckpointData,
 )
 
 __all__ = [
@@ -18,5 +21,8 @@ __all__ = [
     "VulnerabilityAdvisory",
     "VulnerabilityQueryResult",
     "GraphNodeMetrics",
-    "PackagePrioritizationRecord"
+    "PackagePrioritizationRecord",
+    "CollectionBudget",
+    "CollectionStopReason",
+    "CheckpointData",
 ]

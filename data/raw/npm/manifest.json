@@ -1,0 +1,32 @@
+{
+  "project": "SentinelGraph",
+  "dataset": "npm_raw_manifests",
+  "generated_at": "2026-10-15T06:24:59.183008+00:00",
+  "summary": {
+    "start_time": "2026-10-15T06:24:51.088002+00:00",
+    "end_time": "2026-10-15T06:24:59.045332+00:00",
+    "seed_packages": [
+      "express",
+      "lodash",
+      "react"
+    ],
+    "max_packages_limit": 3,
+    "max_depth_limit": 0,
+    "total_attempted": 3,
+    "total_successful": 3,
+    "total_cached": 0,
+    "total_failed": 0,
+    "total_edges_extracted": 28,
+    "status_counts": {
+      "SUCCESS": 3
+    },
+    "manifest_file": null,
+    "failures": []
+  },
+  "total_files": 3,
+  "file_sha256_hashes": {
+    "express.json": "1c734c0e1a2d4cd60d401dadddcc8062d4f136c3199df79a8a0e3f1df3914b76",
+    "lodash.json": "6a733dce7c2f28cbf8809439948fe21bac67a0a8f4b88a2ae69ec9087ee39aa8",
+    "react.json": "31ed368934dd3eda1e1181b663d981346794153779f07179060adf0153cc48fd"
+  }
+}

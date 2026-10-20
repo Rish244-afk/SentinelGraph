@@ -1,0 +1,11 @@
+﻿metric_name,graph_scope,min,p25,median,mean,p75,p90,p99,max,unit_or_interpretation
+in_degree_runtime,"Runtime Induced (1,000 pkgs)",0,0,1,2.223,3,6,18,49,Number of collected packages directly declaring package as runtime dependency
+out_degree_runtime,"Runtime Induced (1,000 pkgs)",0,0,1,2.223,3,6,16,52,Number of collected runtime dependencies declared by package
+pagerank_runtime,"Runtime Induced (1,000 pkgs)",0.000608,0.000608,0.000655,0.001,0.000989,0.001622,0.005408,0.008618,"PageRank centrality score (alpha=0.85, max_iter=200, tol=1e-06)"
+betweenness_centrality_runtime,"Runtime Induced (1,000 pkgs)",0.0,0.0,0.0,3e-06,0.0,1e-05,5.8e-05,0.000142,Fraction of all-pairs shortest paths passing through package
+downstream_dependents_count_runtime,"Runtime Induced (1,000 pkgs)",0,0,1,4.749,5,14,42,96,Distinct collected packages reaching package via reversed runtime edges
+in_degree_all,"All-Declarations Induced (1,000 pkgs)",0,3,5,9.9,9,20,81,337,Number of collected packages declaring any dependency on package
+out_degree_all,"All-Declarations Induced (1,000 pkgs)",0,3,7,9.9,13,24,47,78,Number of collected dependencies declared by package across all types
+pagerank_all,"All-Declarations Induced (1,000 pkgs)",0.00029,0.000369,0.000536,0.001,0.000962,0.001715,0.008848,0.027164,PageRank centrality score across all declaration types
+betweenness_centrality_all,"All-Declarations Induced (1,000 pkgs)",0.0,2.6e-05,0.000314,0.002221,0.001457,0.00456,0.028052,0.205251,Betweenness centrality score across all declaration types
+downstream_dependents_count_all,"All-Declarations Induced (1,000 pkgs)",0,840,840,785.009,840,841,843,856,Distinct collected packages reaching package via all reversed edges

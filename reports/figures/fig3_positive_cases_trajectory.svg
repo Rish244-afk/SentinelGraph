@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="420" viewBox="0 0 750 420" style="background:#ffffff; font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;">
+<text x="375.0" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f2937">Figure 3: Analytical Average Rank Trajectory for Known-Positive Packages</text>
+<text x="375.0" y="48" text-anchor="middle" font-size="12" fill="#6b7280">Evolution of rank positions across prioritization paradigms (Lower rank number = higher priority)</text>
+<line x1="100" y1="60.0" x2="710" y2="60.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="92" y="64.0" text-anchor="end" font-size="10" fill="#9ca3af">Rank 1</text>
+<line x1="100" y1="75.5" x2="710" y2="75.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="92" y="79.5" text-anchor="end" font-size="10" fill="#9ca3af">Rank 2</text>
+<line x1="100" y1="91.0" x2="710" y2="91.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="92" y="95.0" text-anchor="end" font-size="10" fill="#9ca3af">Rank 3</text>
+<line x1="100" y1="106.5" x2="710" y2="106.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="92" y="110.5" text-anchor="end" font-size="10" fill="#9ca3af">Rank 4</text>
+<line x1="100" y1="137.5" x2="710" y2="137.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="92" y="141.5" text-anchor="end" font-size="10" fill="#9ca3af">Rank 6</text>
+<line x1="100" y1="199.5" x2="710" y2="199.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="92" y="203.5" text-anchor="end" font-size="10" fill="#9ca3af">Rank 10</text>
+<line x1="100" y1="218.9240506329114" x2="710" y2="218.9240506329114" stroke="#f3f4f6" stroke-width="1"/>
+<text x="92" y="222.9240506329114" text-anchor="end" font-size="10" fill="#9ca3af">Rank 100</text>
+<line x1="100" y1="305.253164556962" x2="710" y2="305.253164556962" stroke="#f3f4f6" stroke-width="1"/>
+<text x="92" y="309.253164556962" text-anchor="end" font-size="10" fill="#9ca3af">Rank 500</text>
+<line x1="100" y1="368.1655063291139" x2="710" y2="368.1655063291139" stroke="#f3f4f6" stroke-width="1"/>
+<text x="92" y="372.1655063291139" text-anchor="end" font-size="10" fill="#9ca3af">Rank 791.5 (Isolates)</text>
+<line x1="100.0" y1="60" x2="100.0" y2="370" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="100.0" y="390" text-anchor="middle" font-size="12" font-weight="bold" fill="#374151">M1 (Severity)</text>
+<line x1="303.3333333333333" y1="60" x2="303.3333333333333" y2="370" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="303.3333333333333" y="390" text-anchor="middle" font-size="12" font-weight="bold" fill="#374151">M5 (Graph Exposure)</text>
+<line x1="506.66666666666663" y1="60" x2="506.66666666666663" y2="370" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="506.66666666666663" y="390" text-anchor="middle" font-size="12" font-weight="bold" fill="#374151">M6 (Gated Triage)</text>
+<line x1="710.0" y1="60" x2="710.0" y2="370" stroke="#e5e7eb" stroke-width="1.5"/>
+<text x="710.0" y="390" text-anchor="middle" font-size="12" font-weight="bold" fill="#374151">M7 (Additive Posture)</text>
+<polyline points="100.0,91.0 303.3,211.6 506.7,60.0 710.0,60.0" fill="none" stroke="#dc2626" stroke-width="2.5" opacity="0.85"/>
+<circle cx="100.0" cy="91.0" r="4" fill="#dc2626"/>
+<circle cx="303.3" cy="211.6" r="4" fill="#dc2626"/>
+<circle cx="506.7" cy="60.0" r="4" fill="#dc2626"/>
+<circle cx="710.0" cy="60.0" r="4" fill="#dc2626"/>
+<text x="718.0" y="64.0" font-size="11" font-weight="bold" fill="#dc2626">hoek (#1.0)</text>
+<polyline points="100.0,91.0 303.3,306.0 506.7,75.5 710.0,75.5" fill="none" stroke="#ea580c" stroke-width="2.5" opacity="0.85"/>
+<circle cx="100.0" cy="91.0" r="4" fill="#ea580c"/>
+<circle cx="303.3" cy="306.0" r="4" fill="#ea580c"/>
+<circle cx="506.7" cy="75.5" r="4" fill="#ea580c"/>
+<circle cx="710.0" cy="75.5" r="4" fill="#ea580c"/>
+<text x="718.0" y="79.5" font-size="11" font-weight="bold" fill="#ea580c">ammo (#2.0)</text>
+<polyline points="100.0,91.0 303.3,368.2 506.7,106.5 710.0,122.0" fill="none" stroke="#059669" stroke-width="2.5" opacity="0.85"/>
+<circle cx="100.0" cy="91.0" r="4" fill="#059669"/>
+<circle cx="303.3" cy="368.2" r="4" fill="#059669"/>
+<circle cx="506.7" cy="106.5" r="4" fill="#059669"/>
+<circle cx="710.0" cy="122.0" r="4" fill="#059669"/>
+<text x="718.0" y="126.0" font-size="11" font-weight="bold" fill="#059669">hapi (#5.0)</text>
+<polyline points="100.0,91.0 303.3,368.2 506.7,106.5 710.0,122.0" fill="none" stroke="#7c3aed" stroke-width="2.5" opacity="0.85"/>
+<circle cx="100.0" cy="91.0" r="4" fill="#7c3aed"/>
+<circle cx="303.3" cy="368.2" r="4" fill="#7c3aed"/>
+<circle cx="506.7" cy="106.5" r="4" fill="#7c3aed"/>
+<circle cx="710.0" cy="122.0" r="4" fill="#7c3aed"/>
+<text x="718.0" y="126.0" font-size="11" font-weight="bold" fill="#7c3aed">node-forge (#5.0)</text>
+<polyline points="100.0,91.0 303.3,368.2 506.7,106.5 710.0,122.0" fill="none" stroke="#0891b2" stroke-width="2.5" opacity="0.85"/>
+<circle cx="100.0" cy="91.0" r="4" fill="#0891b2"/>
+<circle cx="303.3" cy="368.2" r="4" fill="#0891b2"/>
+<circle cx="506.7" cy="106.5" r="4" fill="#0891b2"/>
+<circle cx="710.0" cy="122.0" r="4" fill="#0891b2"/>
+<text x="718.0" y="126.0" font-size="11" font-weight="bold" fill="#0891b2">urllib (#5.0)</text>
+<polyline points="100.0,137.5 303.3,271.2 506.7,137.5 710.0,91.0" fill="none" stroke="#2563eb" stroke-width="2.5" opacity="0.85"/>
+<circle cx="100.0" cy="137.5" r="4" fill="#2563eb"/>
+<circle cx="303.3" cy="271.2" r="4" fill="#2563eb"/>
+<circle cx="506.7" cy="137.5" r="4" fill="#2563eb"/>
+<circle cx="710.0" cy="91.0" r="4" fill="#2563eb"/>
+<text x="718.0" y="95.0" font-size="11" font-weight="bold" fill="#2563eb">request (#3.0)</text>
+</svg>

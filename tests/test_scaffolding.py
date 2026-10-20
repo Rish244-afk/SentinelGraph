@@ -446,5 +446,36 @@ class TestSchemaValidation(unittest.TestCase):
         self.assertEqual(d["structural_metrics"]["in_degree"], 120)
 
 
+class TestProjectRootAndPathResolution(unittest.TestCase):
+    """Validates dynamic project root resolution, disk space checks, and collector directory defaults."""
+
+    def test_get_project_root_resolves_expected_structure(self):
+        root = get_project_root()
+        self.assertTrue(root.exists(), "Project root directory must exist")
+        self.assertTrue((root / "config").exists(), "Project root must contain 'config' directory")
+        self.assertTrue((root / "src").exists(), "Project root must contain 'src' directory")
+
+    def test_dataset_acquisition_runner_check_disk_space_default(self):
+        from src.ingestion.dataset_acquisition_runner import check_disk_space
+        disk_info = check_disk_space(None)
+        self.assertIsInstance(disk_info, dict)
+        self.assertIn("free_gb", disk_info)
+        self.assertIn("drive", disk_info)
+        self.assertGreaterEqual(disk_info["free_gb"], 0.0)
+
+    def test_expand_npm_check_disk_space_default(self):
+        from src.ingestion.expand_npm_dataset_1000 import check_disk_space
+        disk_info = check_disk_space(None)
+        self.assertIsInstance(disk_info, dict)
+        self.assertIn("free_gb", disk_info)
+        self.assertIn("drive", disk_info)
+        self.assertGreaterEqual(disk_info["free_gb"], 0.0)
+
+    def test_collector_defaults_anchor_to_project_root(self):
+        from src.ingestion.stage_npm_dataset_collector import StageNpmDatasetCollector
+        collector = StageNpmDatasetCollector()
+        self.assertEqual(collector.dataset_bundle_dir, get_project_root() / "dataset_bundle")
+
+
 if __name__ == "__main__":
     unittest.main()

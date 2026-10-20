@@ -1,0 +1,16 @@
+﻿counterfactual_id,scenario_id,baseline_graph_view,intervention_type,target_entity,description,execution_status,error_message,execution_time_ms
+CF_NODE_HOEK,SIM_CF_HOEK,runtime_induced,NODE_REMOVAL,hoek,"Elimination of hoek (HIGH severity, reach 9)",SUCCESS,,68.69
+CF_NODE_AMMO,SIM_CF_AMMO,runtime_induced,NODE_REMOVAL,ammo,"Elimination of ammo (HIGH severity, reach 1)",SUCCESS,,75.57
+CF_NODE_REQUEST,SIM_CF_REQUEST,runtime_induced,NODE_REMOVAL,request,"Elimination of request (MODERATE severity, reach 2)",SUCCESS,,157.66
+CF_NODE_HAPI,SIM_CF_HAPI,runtime_induced,NODE_REMOVAL,hapi,"Elimination of leaf hapi (HIGH severity, reach 0)",SUCCESS,,110.61
+CF_NODE_NODE_FORGE,SIM_CF_NODE_FORGE,runtime_induced,NODE_REMOVAL,node-forge,"Elimination of isolate node-forge (HIGH severity, reach 0)",SUCCESS,,98.06
+CF_NODE_URLLIB,SIM_CF_URLLIB,runtime_induced,NODE_REMOVAL,urllib,"Elimination of leaf urllib (HIGH severity, reach 0)",SUCCESS,,92.04
+CF_EDGE_HAPI_HOEK,SIM_CF_EDGE_HAPI_HOEK,runtime_induced,EDGE_REMOVAL,hapi -> hoek,Decoupling direct dependency constraint hapi -> hoek,SUCCESS,,64.75
+CF_EDGE_HAPI_AMMO,SIM_CF_EDGE_HAPI_AMMO,runtime_induced,EDGE_REMOVAL,hapi -> ammo,Decoupling direct dependency constraint hapi -> ammo,SUCCESS,,77.99
+CF_EDGE_AMMO_HOEK,SIM_CF_EDGE_AMMO_HOEK,runtime_induced,EDGE_REMOVAL,ammo -> hoek,Decoupling direct dependency constraint ammo -> hoek,SUCCESS,,98.13
+CF_EDGE_COVERALLS_REQUEST,SIM_CF_EDGE_COV_REQ,runtime_induced,EDGE_REMOVAL,coveralls -> request,Decoupling direct dependency constraint coveralls -> request,SUCCESS,,111.24
+CF_NODE_SEMVER,SIM_CF_SEMVER,runtime_induced,NODE_REMOVAL,semver,Elimination of foundational hub semver (in-degree 49),SUCCESS,,195.11
+CF_NODE_DEBUG,SIM_CF_DEBUG,runtime_induced,NODE_REMOVAL,debug,Elimination of foundational hub debug (in-degree 42),SUCCESS,,196.67
+CF_NODE_CHALK,SIM_CF_CHALK,runtime_induced,NODE_REMOVAL,chalk,Elimination of foundational hub chalk (in-degree 41),SUCCESS,,191.53
+CF_ALL_NODE_HOEK,SIM_CF_ALL_HOEK,all_declarations_induced,NODE_REMOVAL,hoek,Elimination of hoek on all-declarations graph,SUCCESS,,4827.76
+CF_ALL_NODE_FORGE,SIM_CF_ALL_FORGE,all_declarations_induced,NODE_REMOVAL,node-forge,Elimination of node-forge on all-declarations graph,SUCCESS,,4399.74

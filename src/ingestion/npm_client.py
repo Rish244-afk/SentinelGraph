@@ -114,7 +114,8 @@ class NpmRegistryClient:
         max_backoff_seconds: float = 60.0,
         polite_delay_seconds: float = 0.1,
         max_single_response_bytes: int = 50 * 1024 * 1024,
-        user_agent: str = "SentinelGraph/0.1.0 (Software Supply Chain Security Research; Python urllib)"
+        user_agent: str = "SentinelGraph/0.1.0 (Software Supply Chain Security Research; Python urllib)",
+        accept_header: str = "application/vnd.npm.install-v1+json, application/json;q=0.8"
     ):
         self.base_url = base_url.rstrip("/")
         self.timeout_seconds = timeout_seconds
@@ -124,6 +125,7 @@ class NpmRegistryClient:
         self.polite_delay_seconds = polite_delay_seconds
         self.max_single_response_bytes = max_single_response_bytes
         self.user_agent = user_agent
+        self.accept_header = accept_header
 
         self.logger = get_logger("sentinelgraph.ingestion")
         self.total_bytes_downloaded = 0
@@ -327,7 +329,7 @@ class NpmRegistryClient:
             url,
             headers={
                 "User-Agent": self.user_agent,
-                "Accept": "application/json"
+                "Accept": self.accept_header
             }
         )
 

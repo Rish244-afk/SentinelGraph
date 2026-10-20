@@ -1,0 +1,7 @@
+﻿package_name,version,advisory_id,severity,summary,published_at,aliases,source_origin
+hapi,18.1.0,GHSA-7hx8-2rxv-66xv,HIGH,Denial of Service in hapi,2020-09-03T15:48:00Z,,GHSA
+urllib,4.9.0,GHSA-hq3h-g68c-hp78,HIGH,"urllib's cross-origin redirects preserve credential-bearing request headers, leading to potential credential leakage",2026-08-25T16:19:32Z,CVE-2026-55553,GHSA
+hoek,6.1.3,GHSA-c429-5p7v-vgjp,HIGH,hoek subject to prototype pollution via the clone function.,2022-09-25T00:00:27Z,CVE-2020-36604,GHSA
+request,2.88.2,GHSA-p8p7-x288-28g6,MODERATE,Server-Side Request Forgery in Request,2023-03-16T15:30:19Z,CVE-2023-28155,GHSA
+node-forge,1.4.0,GHSA-86w9-cpqp-85rv,HIGH,node-forge RSA PKCS#1 v1.5 signature verification accepts extra nested DigestAlgorithm elements,2026-09-03T21:31:15Z,CVE-2026-33894;CVE-2026-85393;GHSA-ppp5-5v6c-4jwp,GHSA
+ammo,3.0.3,GHSA-mg85-8mv5-ffjr,HIGH,Denial of Service in ammo,2020-09-03T15:45:40Z,,GHSA

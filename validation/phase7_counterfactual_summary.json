@@ -1,0 +1,338 @@
+{
+  "validation_timestamp": "2026-10-17T04:20:20Z",
+  "phase": "7.0",
+  "component": "Counterfactual Analysis Engine",
+  "total_checks": 12,
+  "passed_checks": 12,
+  "failed_checks": 0,
+  "validation_status": "ALL_PASS",
+  "evaluated_scenarios_count": 15,
+  "evaluated_contrasts_count": 3,
+  "scenarios": [
+    {
+      "counterfactual_id": "CF_NODE_HOEK",
+      "scenario_id": "SIM_CF_HOEK",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "hoek",
+      "description": "Elimination of hoek (HIGH severity, reach 9)",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 68.69
+    },
+    {
+      "counterfactual_id": "CF_NODE_AMMO",
+      "scenario_id": "SIM_CF_AMMO",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "ammo",
+      "description": "Elimination of ammo (HIGH severity, reach 1)",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 75.57
+    },
+    {
+      "counterfactual_id": "CF_NODE_REQUEST",
+      "scenario_id": "SIM_CF_REQUEST",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "request",
+      "description": "Elimination of request (MODERATE severity, reach 2)",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 157.66
+    },
+    {
+      "counterfactual_id": "CF_NODE_HAPI",
+      "scenario_id": "SIM_CF_HAPI",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "hapi",
+      "description": "Elimination of leaf hapi (HIGH severity, reach 0)",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 110.61
+    },
+    {
+      "counterfactual_id": "CF_NODE_NODE_FORGE",
+      "scenario_id": "SIM_CF_NODE_FORGE",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "node-forge",
+      "description": "Elimination of isolate node-forge (HIGH severity, reach 0)",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 98.06
+    },
+    {
+      "counterfactual_id": "CF_NODE_URLLIB",
+      "scenario_id": "SIM_CF_URLLIB",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "urllib",
+      "description": "Elimination of leaf urllib (HIGH severity, reach 0)",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 92.04
+    },
+    {
+      "counterfactual_id": "CF_EDGE_HAPI_HOEK",
+      "scenario_id": "SIM_CF_EDGE_HAPI_HOEK",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "EDGE_REMOVAL",
+      "target_entity": "hapi -> hoek",
+      "description": "Decoupling direct dependency constraint hapi -> hoek",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 64.75
+    },
+    {
+      "counterfactual_id": "CF_EDGE_HAPI_AMMO",
+      "scenario_id": "SIM_CF_EDGE_HAPI_AMMO",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "EDGE_REMOVAL",
+      "target_entity": "hapi -> ammo",
+      "description": "Decoupling direct dependency constraint hapi -> ammo",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 77.99
+    },
+    {
+      "counterfactual_id": "CF_EDGE_AMMO_HOEK",
+      "scenario_id": "SIM_CF_EDGE_AMMO_HOEK",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "EDGE_REMOVAL",
+      "target_entity": "ammo -> hoek",
+      "description": "Decoupling direct dependency constraint ammo -> hoek",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 98.13
+    },
+    {
+      "counterfactual_id": "CF_EDGE_COVERALLS_REQUEST",
+      "scenario_id": "SIM_CF_EDGE_COV_REQ",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "EDGE_REMOVAL",
+      "target_entity": "coveralls -> request",
+      "description": "Decoupling direct dependency constraint coveralls -> request",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 111.24
+    },
+    {
+      "counterfactual_id": "CF_NODE_SEMVER",
+      "scenario_id": "SIM_CF_SEMVER",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "semver",
+      "description": "Elimination of foundational hub semver (in-degree 49)",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 195.11
+    },
+    {
+      "counterfactual_id": "CF_NODE_DEBUG",
+      "scenario_id": "SIM_CF_DEBUG",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "debug",
+      "description": "Elimination of foundational hub debug (in-degree 42)",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 196.67
+    },
+    {
+      "counterfactual_id": "CF_NODE_CHALK",
+      "scenario_id": "SIM_CF_CHALK",
+      "baseline_graph_view": "runtime_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "chalk",
+      "description": "Elimination of foundational hub chalk (in-degree 41)",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 191.53
+    },
+    {
+      "counterfactual_id": "CF_ALL_NODE_HOEK",
+      "scenario_id": "SIM_CF_ALL_HOEK",
+      "baseline_graph_view": "all_declarations_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "hoek",
+      "description": "Elimination of hoek on all-declarations graph",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 4827.76
+    },
+    {
+      "counterfactual_id": "CF_ALL_NODE_FORGE",
+      "scenario_id": "SIM_CF_ALL_FORGE",
+      "baseline_graph_view": "all_declarations_induced",
+      "intervention_type": "NODE_REMOVAL",
+      "target_entity": "node-forge",
+      "description": "Elimination of node-forge on all-declarations graph",
+      "execution_status": "SUCCESS",
+      "error_message": "",
+      "execution_time_ms": 4399.74
+    }
+  ],
+  "contrasts": [
+    {
+      "contrast_id": "COMP_AMMO_NODE_VS_EDGE",
+      "scenario_a_id": "CF_NODE_AMMO",
+      "scenario_b_id": "CF_EDGE_HAPI_AMMO",
+      "intervention_a": "NODE_REMOVAL:ammo",
+      "intervention_b": "EDGE_REMOVAL:hapi -> ammo",
+      "delta_nodes_a": -1,
+      "delta_nodes_b": 0,
+      "delta_edges_a": -2,
+      "delta_edges_b": -1,
+      "reach_mitigated_a": 1,
+      "reach_mitigated_b": 1,
+      "packages_reduced_a": 1,
+      "packages_reduced_b": 1,
+      "tradeoff_narrative": "Evaluates surgical edge decoupling against complete package elimination. Decoupling edge hapi -> ammo achieves identical reach reduction for ammo (1) while preserving node ammo and its downstream connection to hoek. Contrasting CF_NODE_AMMO (NODE_REMOVAL on ammo) against CF_EDGE_HAPI_AMMO (EDGE_REMOVAL on hapi -> ammo): Intervention B preserves +1 nodes and +1 edges relative to Intervention A. Downstream reach mitigated: 1 in A vs. 1 in B (difference: +0). Surviving packages with reduced reach: 1 in A vs. 1 in B. Note: Trade-off contrasts reflect topological metrics and do not establish operational feasibility."
+    },
+    {
+      "contrast_id": "COMP_HOEK_EDGE_CHOICE",
+      "scenario_a_id": "CF_EDGE_HAPI_HOEK",
+      "scenario_b_id": "CF_EDGE_AMMO_HOEK",
+      "intervention_a": "EDGE_REMOVAL:hapi -> hoek",
+      "intervention_b": "EDGE_REMOVAL:ammo -> hoek",
+      "delta_nodes_a": 0,
+      "delta_nodes_b": 0,
+      "delta_edges_a": -1,
+      "delta_edges_b": -1,
+      "reach_mitigated_a": 0,
+      "reach_mitigated_b": 1,
+      "packages_reduced_a": 0,
+      "packages_reduced_b": 1,
+      "tradeoff_narrative": "Highlights topological masking: severing direct edge hapi -> hoek yields 0 reach mitigation because hapi still reaches hoek transitively via ammo (hapi -> ammo -> hoek). In contrast, severing ammo -> hoek eliminates ammo's reachability to hoek. Contrasting CF_EDGE_HAPI_HOEK (EDGE_REMOVAL on hapi -> hoek) against CF_EDGE_AMMO_HOEK (EDGE_REMOVAL on ammo -> hoek): Intervention B preserves +0 nodes and +0 edges relative to Intervention A. Downstream reach mitigated: 0 in A vs. 1 in B (difference: +1). Surviving packages with reduced reach: 0 in A vs. 1 in B. Note: Trade-off contrasts reflect topological metrics and do not establish operational feasibility."
+    },
+    {
+      "contrast_id": "COMP_HUB_FRAGILITY",
+      "scenario_a_id": "CF_NODE_SEMVER",
+      "scenario_b_id": "CF_NODE_DEBUG",
+      "intervention_a": "NODE_REMOVAL:semver",
+      "intervention_b": "NODE_REMOVAL:debug",
+      "delta_nodes_a": -1,
+      "delta_nodes_b": -1,
+      "delta_edges_a": -49,
+      "delta_edges_b": -43,
+      "reach_mitigated_a": 0,
+      "reach_mitigated_b": 67,
+      "packages_reduced_a": 0,
+      "packages_reduced_b": 1,
+      "tradeoff_narrative": "Contrasts structural roles of two core hubs: semver has higher in-degree (49 vs 42) and causes greater component fragmentation (+48 vs +41 WCCs), while debug has an outgoing dependency to ms, causing 67 transitive reach citations to be mitigated. Contrasting CF_NODE_SEMVER (NODE_REMOVAL on semver) against CF_NODE_DEBUG (NODE_REMOVAL on debug): Intervention B preserves +0 nodes and +6 edges relative to Intervention A. Downstream reach mitigated: 0 in A vs. 67 in B (difference: +67). Surviving packages with reduced reach: 0 in A vs. 1 in B. Note: Trade-off contrasts reflect topological metrics and do not establish operational feasibility."
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "CF_VAL_01",
+      "check_name": "Counterfactual Execution Parity",
+      "target_artifact": "counterfactual_scenarios.csv",
+      "status": "PASS",
+      "actual_value": "15/15 SUCCESS",
+      "expected_condition": "Exactly 15/15 scenarios execute with status SUCCESS",
+      "details": "All planned counterfactual interventions executed without runtime exceptions."
+    },
+    {
+      "check_id": "CF_VAL_02",
+      "check_name": "Node Removal Node Conservation Law",
+      "target_artifact": "counterfactual_comparison_results.csv",
+      "status": "PASS",
+      "actual_value": "All 11 node removals have delta_nodes == -1",
+      "expected_condition": "delta_nodes == -1 and post_nodes == baseline_nodes - 1",
+      "details": "Node removal strictly reduces graph order by exactly 1."
+    },
+    {
+      "check_id": "CF_VAL_03",
+      "check_name": "Edge Removal Node Invariance Law",
+      "target_artifact": "counterfactual_comparison_results.csv",
+      "status": "PASS",
+      "actual_value": "All 4 edge removals have delta_nodes == 0",
+      "expected_condition": "delta_nodes == 0 and post_nodes == baseline_nodes",
+      "details": "Edge decoupling preserves all nodes without incidental node deletion."
+    },
+    {
+      "check_id": "CF_VAL_04",
+      "check_name": "Simple Edge Removal Edge Count Parity",
+      "target_artifact": "counterfactual_comparison_results.csv",
+      "status": "PASS",
+      "actual_value": "All 4 simple edge removals have delta_edges == -1",
+      "expected_condition": "delta_edges == -1",
+      "details": "Decoupling a single directed dependency reduces edge count by exactly 1."
+    },
+    {
+      "check_id": "CF_VAL_05",
+      "check_name": "Reach Direction Partition Conservation",
+      "target_artifact": "counterfactual_comparison_results.csv",
+      "status": "PASS",
+      "actual_value": "Strict equality holds across all 15 scenarios",
+      "expected_condition": "N_reduced + N_increased + N_unchanged == post_nodes",
+      "details": "Every surviving package is assigned to exactly one reach direction category."
+    },
+    {
+      "check_id": "CF_VAL_06",
+      "check_name": "Cumulative Reach Mitigation Non-Negativity",
+      "target_artifact": "counterfactual_comparison_results.csv",
+      "status": "PASS",
+      "actual_value": "All total_downstream_reach_mitigated >= 0",
+      "expected_condition": "total_downstream_reach_mitigated >= 0",
+      "details": "Cumulative reach mitigation measures positive risk reduction only."
+    },
+    {
+      "check_id": "CF_VAL_07",
+      "check_name": "Isolate Elimination Reach Invariance",
+      "target_artifact": "CF_NODE_NODE_FORGE",
+      "status": "PASS",
+      "actual_value": "reduced=0, mitigated=0, d_isolates=-1",
+      "expected_condition": "packages_reach_reduced == 0, total_mitigated == 0, delta_isolates == -1",
+      "details": "Removing an isolate has zero blast radius impact on any other package."
+    },
+    {
+      "check_id": "CF_VAL_08",
+      "check_name": "Topological Masking & Redundancy Verification",
+      "target_artifact": "CF_EDGE_HAPI_HOEK vs CF_EDGE_AMMO_HOEK",
+      "status": "PASS",
+      "actual_value": "hapi->hoek mitigated=0, ammo->hoek mitigated=1",
+      "expected_condition": "hapi->hoek mitigated == 0, ammo->hoek mitigated == 1",
+      "details": "Severing hapi->hoek leaves hoek reachable via hapi->ammo->hoek."
+    },
+    {
+      "check_id": "CF_VAL_09",
+      "check_name": "Transitive Blast Radius Decoupling",
+      "target_artifact": "CF_EDGE_COVERALLS_REQUEST",
+      "status": "PASS",
+      "actual_value": "packages_reduced=18, mitigated=18",
+      "expected_condition": "packages_reach_reduced == 18, total_mitigated == 18",
+      "details": "Severing coveralls->request isolates request and 17 transitive providers from coveralls (total 18)."
+    },
+    {
+      "check_id": "CF_VAL_10",
+      "check_name": "Scenario Contrast Trade-off Integrity",
+      "target_artifact": "COMP_AMMO_NODE_VS_EDGE",
+      "status": "PASS",
+      "actual_value": "node_preservation_diff=1, edge_preservation_diff=1",
+      "expected_condition": "node_diff == +1, edge_diff == +1",
+      "details": "Edge decoupling achieves equivalent blast radius reduction with zero collateral node loss."
+    },
+    {
+      "check_id": "CF_VAL_11",
+      "check_name": "Scientific Boundaries Compliance",
+      "target_artifact": "counterfactual_comparison_results.csv (structured_explanation)",
+      "status": "PASS",
+      "actual_value": "0 boundary violations",
+      "expected_condition": "0 violations; mandatory 'Note:' disclosure in all 15 explanations",
+      "details": "All explanations strictly enforce non-remediation and horizon boundaries."
+    },
+    {
+      "check_id": "CF_VAL_12",
+      "check_name": "Artifact Non-Emptiness and File Existence",
+      "target_artifact": "dataset_bundle/processed/counterfactual/*",
+      "status": "PASS",
+      "actual_value": "All 4 files exist and non-empty",
+      "expected_condition": "All 4 primary CSV tables exist with st_size > 100 bytes",
+      "details": "All machine-readable data tables successfully exported and verified."
+    }
+  ]
+}

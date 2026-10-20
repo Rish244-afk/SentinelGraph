@@ -1,0 +1,250 @@
+﻿exact_path,git_status,category,proposed_action,justification,risk_notes
+.gitignore,M,config,INCLUDE,Core project configuration and dependency pinning,None
+requirements.txt,M,config,INCLUDE,Core project configuration and dependency pinning,None
+src/graph/__init__.py,M,source,INCLUDE,Core SentinelGraph implementation module,None
+src/ingestion/collector.py,M,source,INCLUDE,Core SentinelGraph implementation module,None
+src/ingestion/npm_client.py,M,source,INCLUDE,Core SentinelGraph implementation module,None
+src/optimization/__init__.py,M,source,INCLUDE,Core SentinelGraph implementation module,None
+src/simulation/__init__.py,M,source,INCLUDE,Core SentinelGraph implementation module,None
+tests/test_scaffolding.py,M,test,INCLUDE,Core SentinelGraph regression test suite,None
+artifacts/figures/fig1_graph_degree_distributions.png,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/figures/fig2_blast_radius_vs_vulnerability.png,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/figures/fig3_model_comparison_metrics.png,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/figures/fig4_precision_recall_curves.png,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/figures/fig5_confusion_matrices.png,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/figures/fig6_scalability_runtime.png,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/ml_experiments/ALL_MODEL_COMPARISON.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/ml_experiments/EXPERIMENT_SUMMARY.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/ml_experiments/all_model_metrics.csv,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/ml_experiments/all_model_predictions.csv,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/ml_experiments/all_model_summary.json,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/ml_experiments/experiment_summary.json,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/ml_experiments/member1_model_metrics.csv,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/ml_experiments/member1_model_predictions.csv,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/pyspark_graph_analytics/EXPERIMENT_SUMMARY.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/pyspark_graph_analytics/downstream_reach_rankings.csv,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/pyspark_graph_analytics/experiment_summary.json,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/pyspark_graph_analytics/graph_analytics_comparison.csv,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/pyspark_graph_analytics/in_degree_rankings.csv,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+artifacts/pyspark_graph_analytics/pagerank_rankings.csv,??,coursework,EXCLUDE,Academic lab assignment (LA2) ML experiment output figures and evaluation tables,Repository bloat from binary PNGs
+dataset_bundle/checkpoints/expand_1000_checkpoint.json,??,other,EXCLUDE,Transient dataset acquisition checkpoint state (checkpoint_1000.json); not excluded by .gitignore,Transient operational state
+dataset_bundle/manifests/seed_packages.json,??,research data,INCLUDE,Deterministic seed package lists for stratified dataset sampling,None
+dataset_bundle/manifests/seed_packages_1000.json,??,research data,INCLUDE,Deterministic seed package lists for stratified dataset sampling,None
+dataset_bundle/processed/advisory_matches.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/alpha_sensitivity_results.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/collection_manifest.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/counterfactual/counterfactual_comparison_results.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/counterfactual/counterfactual_package_deltas.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/counterfactual/counterfactual_scenario_contrasts.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/counterfactual/counterfactual_scenarios.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/dependencies.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/dependency_edges.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/dependency_graph_all.graphml,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/dependency_graph_induced.graphml,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/dependency_graph_induced_runtime.graphml,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/dependency_graph_runtime.graphml,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/downstream_impact.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/graph_analytics_summary.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/graph_analytics_summary.json,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/graph_nodes.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/graph_summary_report.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/graph_summary_report.json,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/optimization/optimization_budget_sensitivity.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/optimization/optimization_candidates.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/optimization/optimization_method_comparison.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/optimization/optimization_selected_actions.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/optimization/optimization_solutions.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/osv_advisories.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/osv_affected_ranges.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/package_graph_metrics.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/package_prioritization_scores.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/package_versions.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/packages.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/positive_case_ranking_comparison.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/prioritization_pairwise_correlations.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/prioritization_topk_comparison.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/simulation/simulation_affected_nodes.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/simulation/simulation_results.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/simulation/simulation_scenarios.csv,??,generated result,REVIEW,Simulation scenarios output; hash differs from Phase 9.1 expected baseline due to transient execution_time_ms column,"Hash discrepancy; requires decision whether to accept updated CPU execution times, neutralize column, or revert"
+dataset_bundle/processed/validation_report.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/processed/vulnerability_assessments.csv,??,generated result,INCLUDE,Primary frozen analytical outputs required to reproduce research findings,Frozen baseline
+dataset_bundle/validation/dataset_audit_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/dataset_manifest.json,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/graph_analytics_validation_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/graph_input_readiness_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/graph_validation_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/matcher_boundary_test_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/matcher_reproducibility_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase3_final_freeze_audit.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase3_final_freeze_summary.json,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase3_review_closure.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase3_review_closure_summary.json,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase3_sanity_review.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase3_sanity_review_summary.json,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase4_design_review.json,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase4_evaluation_report.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase4_evaluation_summary.json,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase4_evaluation_validation_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase4_experiment_design.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase4_method_comparison_plan.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase4_scoring_summary.json,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase4_scoring_validation_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase5_readiness_audit.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase6_simulation_correctness_audit.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase6_simulation_correctness_audit.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase6_simulation_design.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase6_simulation_summary.json,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase6_simulation_validation_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase7_counterfactual_design.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase7_counterfactual_summary.json,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase7_counterfactual_validation_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase8_final_consistency_gate.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase8_final_consistency_gate.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase8_optimization_design.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase8_optimization_methodology_audit.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase8_optimization_methodology_audit.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase8_optimization_summary.json,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase8_optimization_validation_report.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_1_artifact_integrity.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_1_reproducibility_hardening.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_2_git_readiness.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_2_vulnerability_reconciliation.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_2_vulnerability_reconciliation.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_3_hash_provenance_audit.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_3_independent_reconciliation.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_3_positive_match_audit.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_5_pre_staging_review.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_cross_phase_consistency.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_end_to_end_evaluation.md,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_reproducibility_audit.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/phase9_traceability_matrix.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/validation/positive_match_verification.csv,??,mirror,EXCLUDE,Duplicate mirror copies of files already located under validation/; exclude to prevent repo bloat,Redundant copy
+dataset_bundle/vulnerabilities/advisory_matches.csv,??,mirror,EXCLUDE,Duplicate copy of vulnerability assessment tables already in dataset_bundle/processed/,Redundant copy
+dataset_bundle/vulnerabilities/vulnerability_assessments.csv,??,mirror,EXCLUDE,Duplicate copy of vulnerability assessment tables already in dataset_bundle/processed/,Redundant copy
+dataset_bundle/vulnerabilities/vulnerability_summary.json,??,mirror,EXCLUDE,Duplicate copy of vulnerability assessment tables already in dataset_bundle/processed/,Redundant copy
+docs/ASSIGNMENT_REQUIREMENTS_TRACEABILITY.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) submission documentation and protocol specifications,Coursework bleed
+docs/DATA_AUDIT_AND_PREPROCESSING.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) submission documentation and protocol specifications,Coursework bleed
+docs/FINAL_VERIFICATION_REPORT.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) submission documentation and protocol specifications,Coursework bleed
+docs/LA2_SETUP_AND_EXECUTION.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) submission documentation and protocol specifications,Coursework bleed
+docs/ML_EXPERIMENT_PROTOCOL.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) submission documentation and protocol specifications,Coursework bleed
+docs/PHASE_02_GRAPH_ANALYTICS.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) submission documentation and protocol specifications,Coursework bleed
+docs/SCALABILITY_AND_RUNTIME_ANALYSIS.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) submission documentation and protocol specifications,Coursework bleed
+docs/SentinelGraph_LA2_Final_Report.md,??,coursework,EXCLUDE,Academic lab assignment (LA2) submission documentation and protocol specifications,Coursework bleed
+notebooks/SentinelGraph_LA2.ipynb,??,coursework,EXCLUDE,Academic lab assignment (LA2) interactive Jupyter notebook (3.2 MB),Large notebook binary / base64 figure bloat
+reports/figures/fig1_rank_correlation_matrix.svg,??,report,INCLUDE,Final research project report and SVG analytical figures,None
+reports/figures/fig2_alpha_sensitivity_sweep.svg,??,report,INCLUDE,Final research project report and SVG analytical figures,None
+reports/figures/fig3_positive_cases_trajectory.svg,??,report,INCLUDE,Final research project report and SVG analytical figures,None
+reports/final_project_report.md,??,report,INCLUDE,Final research project report and SVG analytical figures,None
+scripts/generate_complete_notebook.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+scripts/generate_report_pdf.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+scripts/generate_source_code_pdf.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+scripts/patch_and_run_notebook.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+scripts/prepare_submission.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+scripts/test_member1_tuning.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+scripts/test_split.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+scripts/update_notebook_member1_ml.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+scripts/update_notebook_phase02b.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+scripts/update_notebook_phase_02.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+scripts/verify_metrics_recalculation.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) build and submission helper scripts,Coursework bleed
+src/counterfactual/__init__.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/counterfactual/counterfactual_engine.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/graph/graph_analytics.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/graph/graph_builder.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/graph/pagerank.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/ingestion/dataset_acquisition_runner.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/ingestion/expand_npm_dataset_1000.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/ingestion/seed_selector.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/ingestion/stage_npm_dataset_collector.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/normalization/dataset_processor.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/optimization/optimization_engine.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/pyspark_pipeline/__init__.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/generate_visualizations.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/graph_analytics.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/ingestion.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/member1_models.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/member2_models.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/member3_models.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/ml_pipeline.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/run_graph_experiments.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/run_ml_experiments.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/run_scalability_benchmarks.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/pyspark_pipeline/session.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark implementation; should be tracked on separate coursework branch,Coursework bleed into research repository
+src/scoring/__init__.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/scoring/evaluator.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/scoring/risk_prioritizer.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/simulation/simulation_engine.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/validation/dataset_validator.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/validation/freeze_auditor.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/validation/matcher_boundary_validator.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/validation/read_only_audit.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/vulnerabilities/osv_collector.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+src/vulnerabilities/vulnerability_matcher.py,??,source,INCLUDE,Core SentinelGraph pipeline component,None
+submission/SUBMISSION_MANIFEST.md,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/SentinelGraph_LA2_Notebook.ipynb,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/SentinelGraph_LA2_Report.md,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/SentinelGraph_LA2_Report.pdf,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/SentinelGraph_LA2_SourceCode.pdf,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/artifacts/figures/fig1_graph_degree_distributions.png,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/artifacts/figures/fig2_blast_radius_vs_vulnerability.png,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/artifacts/figures/fig3_model_comparison_metrics.png,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/artifacts/figures/fig4_precision_recall_curves.png,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/artifacts/figures/fig5_confusion_matrices.png,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/artifacts/figures/fig6_scalability_runtime.png,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/artifacts/ml_experiments/ALL_MODEL_COMPARISON.md,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/artifacts/ml_experiments/all_model_metrics.csv,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/artifacts/ml_experiments/all_model_predictions.csv,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/artifacts/ml_experiments/all_model_summary.json,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/__init__.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/generate_visualizations.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/graph_analytics.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/ingestion.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/member1_models.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/member2_models.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/member3_models.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/ml_pipeline.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/run_graph_experiments.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/run_ml_experiments.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/run_scalability_benchmarks.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+submission/src/pyspark_pipeline/session.py,??,coursework,EXCLUDE,"Academic lab assignment (LA2) compiled PDF deliverables (7.2 MB, 2.9 MB) and bundle copies",Heavy binary bloat (>10 MB)
+tests/test_counterfactual.py,??,test,INCLUDE,Core SentinelGraph regression unit/integration test suite,None
+tests/test_dependency_graph.py,??,test,INCLUDE,Core SentinelGraph regression unit/integration test suite,None
+tests/test_evaluator.py,??,test,INCLUDE,Core SentinelGraph regression unit/integration test suite,None
+tests/test_graph_analytics.py,??,test,INCLUDE,Core SentinelGraph regression unit/integration test suite,None
+tests/test_ml_experiment_pipeline.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark tests; requires external PySpark/Hadoop environment,Fails without external PySpark/Hadoop environment
+tests/test_optimization.py,??,test,INCLUDE,Core SentinelGraph regression unit/integration test suite,None
+tests/test_pyspark_baseline.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark tests; requires external PySpark/Hadoop environment,Fails without external PySpark/Hadoop environment
+tests/test_pyspark_graph_analytics.py,??,coursework,EXCLUDE,Academic lab assignment (LA2) PySpark tests; requires external PySpark/Hadoop environment,Fails without external PySpark/Hadoop environment
+tests/test_risk_prioritizer.py,??,test,INCLUDE,Core SentinelGraph regression unit/integration test suite,None
+tests/test_simulation.py,??,test,INCLUDE,Core SentinelGraph regression unit/integration test suite,None
+tests/test_vulnerability_matcher.py,??,test,INCLUDE,Core SentinelGraph regression unit/integration test suite,None
+validation/phase5_readiness_audit.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase5_report_consistency_audit.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase6_simulation_correctness_audit.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase6_simulation_correctness_audit.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase6_simulation_design.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase6_simulation_summary.json,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase6_simulation_validation_report.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase7_counterfactual_design.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase7_counterfactual_summary.json,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase7_counterfactual_validation_report.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase8_final_consistency_gate.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase8_final_consistency_gate.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase8_optimization_design.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase8_optimization_methodology_audit.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase8_optimization_methodology_audit.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase8_optimization_summary.json,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase8_optimization_validation_report.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_1_artifact_integrity.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_1_reproducibility_hardening.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_2_git_readiness.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_2_vulnerability_reconciliation.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_2_vulnerability_reconciliation.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_3_hash_provenance_audit.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_3_independent_reconciliation.md,??,validation evidence,REVIEW,Validation report containing author's local machine scratch path (C:\Users\Rishh\.gemini\...),Local user path exposure; requires decision whether to redact path to relative scratch reference before commit
+validation/phase9_3_positive_match_audit.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_4_git_readiness.md,??,validation evidence,REVIEW,Validation report containing author's local machine scratch path (C:\Users\Rishh\.gemini\...),Local user path exposure; requires decision whether to redact path to relative scratch reference before commit
+validation/phase9_5_pre_staging_review.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_cross_phase_consistency.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_end_to_end_evaluation.md,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_reproducibility_audit.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)
+validation/phase9_traceability_matrix.csv,??,validation evidence,INCLUDE,"Authoritative phase design specifications, gate verification reports, and traceability matrices",Contains static references to original audit environment (Volume E:)

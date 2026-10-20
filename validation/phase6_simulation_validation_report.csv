@@ -1,0 +1,8 @@
+﻿check_id,check_name,target_scenario,expected_condition,observed_value,status,details
+SIM_VAL_01,Scenario Execution Status,ALL,All 15 scenarios return execution_status == SUCCESS,15/15 SUCCESS,PASS,All 15 simulation scenarios executed deterministically.
+SIM_VAL_02,Node Removal Vertex Conservation,NODE_REMOVAL,delta_nodes == -1 for all NODE_REMOVAL scenarios,Verified on 11 scenarios,PASS,Exactly one node removed per NODE_REMOVAL scenario.
+SIM_VAL_03,Edge Removal Vertex Invariance,EDGE_REMOVAL,delta_nodes == 0 for all EDGE_REMOVAL scenarios,Verified on 4 scenarios,PASS,Node set remains strictly invariant during edge removal.
+SIM_VAL_04,Edge Removal Arc Reduction,EDGE_REMOVAL,delta_edges < 0 for all EDGE_REMOVAL scenarios,Verified on 4 scenarios,PASS,Targeted dependency edges successfully severed.
+SIM_VAL_05,Target Node Accounting in Affected Log,NODE_REMOVAL,Target node present with change_type == 'TARGET_REMOVED',Verified on 11 scenarios,PASS,Removed node correctly logged in affected nodes output.
+SIM_VAL_06,Reachability Metric Boundary,ALL,All post-scenario downstream_reach >= 0,All post downstream_reach non-negative,PASS,Reachability values satisfy non-negativity boundary.
+SIM_VAL_07,Hoek Direct Dependents Decoupling,SCEN_NODE_HOEK,Exactly 8 surviving dependents lose 1 out-degree,8 clients lost out-degree,PASS,"Clients: ['ammo', 'boom', 'bounce', 'catbox', 'code', 'hapi', 'lab', 'wreck']"

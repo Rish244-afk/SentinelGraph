@@ -1,0 +1,10 @@
+﻿check_id,check_name,target_artifact,status,actual_value,expected_condition,details_or_errors
+CHK-01,Target Package Count Compliance,packages.csv,PASS,1000 successful / 1002 attempted,Exactly 1000 packages successfully collected,All 1000 unique packages acquired
+CHK-02,Attempt Outcome Accounting Consistency,collection_manifest.csv,PASS,"Success: 1000, Failures: 2",Success + Failure == Total Attempted,Exact accounting balance confirmed
+CHK-03,Raw JSON Packument Persistence,raw/npm/packages/*.json,PASS,1355 JSON files on disk,At least 1000 raw JSON files,All successful responses preserved as raw JSON packuments
+CHK-04,Unique Package Rows (No Duplicates),packages.csv,PASS,1000 unique (0 duplicates),0 duplicate rows,Zero duplicate packages detected
+CHK-05,Package Mandatory Fields Completeness,packages.csv,PASS,0 rows missing required fields,0 rows with missing mandatory fields,All rows contain valid package_name and latest_version
+CHK-06,Exact Assessed Versions Alignment,package_versions.csv,PASS,1000 version records,Exactly 1000 version records,1:1 parity with ingested packages confirmed
+CHK-07,Dependency Range Specification Integrity,dependencies.csv,PASS,"14,733 dependency rows, 0 empty specifiers",>0 dependency rows and 0 empty specifiers,"Preserved ranges across dependency types: ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']"
+CHK-08,Existing Smoke Data Preservation,E:\SentinelGraph\data\raw\npm\packages,PASS,3 smoke test files preserved,Exact 3 pre-existing files unmodified,Smoke test directory untouched
+CHK-09,Vulnerability Assessment Completeness,vulnerability_assessments.csv,PASS,1002 assessed records,Exactly 1002 assessed records,"Status breakdown: {'MATCHED_VULNERABILITY': 6, 'NO_KNOWN_MATCH': 994, 'QUERY_FAILED': 2, 'INCONCLUSIVE': 0}"

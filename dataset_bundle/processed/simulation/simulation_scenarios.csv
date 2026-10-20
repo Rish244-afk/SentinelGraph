@@ -1,0 +1,16 @@
+﻿scenario_id,scenario_type,graph_view,target_node,source_package,target_package,description,execution_status,error_message,execution_time_ms
+SCEN_NODE_HOEK,NODE_REMOVAL,runtime_induced,hoek,,,"Simulate complete removal of HIGH severity package 'hoek' (in-degree 8, reach 9)",SUCCESS,,44.39
+SCEN_NODE_AMMO,NODE_REMOVAL,runtime_induced,ammo,,,"Simulate complete removal of HIGH severity package 'ammo' (in-degree 1, reach 1)",SUCCESS,,42.66
+SCEN_NODE_REQUEST,NODE_REMOVAL,runtime_induced,request,,,"Simulate complete removal of MODERATE severity package 'request' (in-degree 2, reach 2, out-degree 14)",SUCCESS,,41.13
+SCEN_NODE_HAPI,NODE_REMOVAL,runtime_induced,hapi,,,"Simulate complete removal of leaf vulnerable package 'hapi' (in-degree 0, out-degree 7)",SUCCESS,,42.32
+SCEN_NODE_NODE_FORGE,NODE_REMOVAL,runtime_induced,node-forge,,,"Simulate complete removal of runtime isolate vulnerable package 'node-forge' (in-degree 0, out-degree 0)",SUCCESS,,44.06
+SCEN_NODE_URLLIB,NODE_REMOVAL,runtime_induced,urllib,,,"Simulate complete removal of leaf vulnerable package 'urllib' (in-degree 0, out-degree 5)",SUCCESS,,47.0
+SCEN_EDGE_HAPI_HOEK,EDGE_REMOVAL,runtime_induced,,hapi,hoek,Simulate targeted decoupling of direct runtime dependency 'hapi' -> 'hoek',SUCCESS,,46.99
+SCEN_EDGE_HAPI_AMMO,EDGE_REMOVAL,runtime_induced,,hapi,ammo,Simulate targeted decoupling of direct runtime dependency 'hapi' -> 'ammo',SUCCESS,,46.37
+SCEN_EDGE_AMMO_HOEK,EDGE_REMOVAL,runtime_induced,,ammo,hoek,Simulate targeted decoupling of transitive conduit dependency 'ammo' -> 'hoek',SUCCESS,,169.77
+SCEN_EDGE_COVERALLS_REQUEST,EDGE_REMOVAL,runtime_induced,,coveralls,request,Simulate targeted decoupling of client dependency 'coveralls' -> 'request',SUCCESS,,81.25
+SCEN_NODE_SEMVER,NODE_REMOVAL,runtime_induced,semver,,,Simulate removal of top-in-degree foundational hub 'semver' (in-degree 49),SUCCESS,,44.83
+SCEN_NODE_DEBUG,NODE_REMOVAL,runtime_induced,debug,,,Simulate removal of foundational logging hub 'debug' (in-degree 42),SUCCESS,,51.49
+SCEN_NODE_CHALK,NODE_REMOVAL,runtime_induced,chalk,,,Simulate removal of terminal styling hub 'chalk' (in-degree 41),SUCCESS,,46.93
+SCEN_ALL_NODE_HOEK,NODE_REMOVAL,all_declarations_induced,hoek,,,"Simulate removal of 'hoek' on the 9,900-edge all-declarations graph",SUCCESS,,1055.81
+SCEN_ALL_NODE_FORGE,NODE_REMOVAL,all_declarations_induced,node-forge,,,Simulate removal of 'node-forge' on the all-declarations graph (trapped in 785-node SCC),SUCCESS,,1125.45

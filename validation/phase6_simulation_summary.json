@@ -1,0 +1,16 @@
+{
+  "pipeline_stage": "Phase 6.0 Simulation Engine",
+  "generated_at": "2026-10-19T13:46:45.288813+00:00",
+  "scenarios_evaluated": 15,
+  "scenarios_succeeded": 15,
+  "scenarios_failed": 0,
+  "validation_checks_total": 7,
+  "validation_checks_passed": 7,
+  "validation_checks_failed": 0,
+  "artifacts_generated": {
+    "simulation_scenarios_csv": "E:\\SentinelGraph\\dataset_bundle\\processed\\simulation\\simulation_scenarios.csv",
+    "simulation_results_csv": "E:\\SentinelGraph\\dataset_bundle\\processed\\simulation\\simulation_results.csv",
+    "simulation_affected_nodes_csv": "E:\\SentinelGraph\\dataset_bundle\\processed\\simulation\\simulation_affected_nodes.csv",
+    "phase6_simulation_validation_report_csv": "E:\\SentinelGraph\\dataset_bundle\\validation\\phase6_simulation_validation_report.csv"
+  }
+}

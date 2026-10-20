@@ -1,0 +1,400 @@
+{
+  "analysis_metadata": {
+    "generated_at": "2026-10-16T16:16:45.251036+00:00",
+    "primary_analysis_graph": "induced_1000_package_runtime_graph",
+    "total_assessed_packages": 1000,
+    "runtime_graph_nodes": 1000,
+    "runtime_graph_edges": 2223,
+    "algorithm_parameters": {
+      "pagerank": {
+        "alpha": 0.85,
+        "max_iter": 200,
+        "tol": 1e-06,
+        "implementation": "deterministic_python"
+      },
+      "betweenness_centrality": {
+        "normalized": true,
+        "exact": true
+      },
+      "downstream_impact": {
+        "algorithm": "reversed_dependency_bfs",
+        "self_excluded": true,
+        "cycle_handling": "visited_set"
+      }
+    },
+    "dataset_limitations": [
+      "Analysis restricted to induced subgraph of 1,000 collected packages.",
+      "External dependency targets (3,488 packages) are not included in induced node metrics.",
+      "Graph edges represent declared semver constraints, not verified installed runtime versions.",
+      "Downstream impact indicates potential structural reachability, not active exploitability."
+    ]
+  },
+  "metric_distributions": {
+    "in_degree_runtime": {
+      "min": 0,
+      "p25": 0,
+      "median": 1,
+      "mean": 2.223,
+      "p75": 3,
+      "p90": 6,
+      "p99": 18,
+      "max": 49
+    },
+    "out_degree_runtime": {
+      "min": 0,
+      "p25": 0,
+      "median": 1,
+      "mean": 2.223,
+      "p75": 3,
+      "p90": 6,
+      "p99": 16,
+      "max": 52
+    },
+    "pagerank_runtime": {
+      "min": 0.000608,
+      "p25": 0.000608,
+      "median": 0.000655,
+      "mean": 0.001,
+      "p75": 0.000989,
+      "p90": 0.001622,
+      "p99": 0.005408,
+      "max": 0.008618
+    },
+    "betweenness_centrality_runtime": {
+      "min": 0.0,
+      "p25": 0.0,
+      "median": 0.0,
+      "mean": 3e-06,
+      "p75": 0.0,
+      "p90": 1e-05,
+      "p99": 5.8e-05,
+      "max": 0.000142
+    },
+    "downstream_dependents_count_runtime": {
+      "min": 0,
+      "p25": 0,
+      "median": 1,
+      "mean": 4.749,
+      "p75": 5,
+      "p90": 14,
+      "p99": 42,
+      "max": 96
+    },
+    "in_degree_all": {
+      "min": 0,
+      "p25": 3,
+      "median": 5,
+      "mean": 9.9,
+      "p75": 9,
+      "p90": 20,
+      "p99": 81,
+      "max": 337
+    },
+    "out_degree_all": {
+      "min": 0,
+      "p25": 3,
+      "median": 7,
+      "mean": 9.9,
+      "p75": 13,
+      "p90": 24,
+      "p99": 47,
+      "max": 78
+    },
+    "pagerank_all": {
+      "min": 0.00029,
+      "p25": 0.000369,
+      "median": 0.000536,
+      "mean": 0.001,
+      "p75": 0.000962,
+      "p90": 0.001715,
+      "p99": 0.008848,
+      "max": 0.027164
+    },
+    "betweenness_centrality_all": {
+      "min": 0.0,
+      "p25": 2.6e-05,
+      "median": 0.000314,
+      "mean": 0.002221,
+      "p75": 0.001457,
+      "p90": 0.00456,
+      "p99": 0.028052,
+      "max": 0.205251
+    },
+    "downstream_dependents_count_all": {
+      "min": 0,
+      "p25": 840,
+      "median": 840,
+      "mean": 785.009,
+      "p75": 840,
+      "p90": 841,
+      "p99": 843,
+      "max": 856
+    }
+  },
+  "top_10_rankings": {
+    "by_runtime_in_degree": [
+      {
+        "package": "semver",
+        "in_degree": 49
+      },
+      {
+        "package": "debug",
+        "in_degree": 42
+      },
+      {
+        "package": "chalk",
+        "in_degree": 41
+      },
+      {
+        "package": "minimatch",
+        "in_degree": 29
+      },
+      {
+        "package": "commander",
+        "in_degree": 25
+      },
+      {
+        "package": "lodash",
+        "in_degree": 25
+      },
+      {
+        "package": "tinyglobby",
+        "in_degree": 25
+      },
+      {
+        "package": "glob",
+        "in_degree": 23
+      },
+      {
+        "package": "picomatch",
+        "in_degree": 23
+      },
+      {
+        "package": "magic-string",
+        "in_degree": 21
+      }
+    ],
+    "by_runtime_pagerank": [
+      {
+        "package": "picomatch",
+        "pagerank": 0.00861753
+      },
+      {
+        "package": "ms",
+        "pagerank": 0.00798753
+      },
+      {
+        "package": "debug",
+        "pagerank": 0.00789477
+      },
+      {
+        "package": "chalk",
+        "pagerank": 0.00695463
+      },
+      {
+        "package": "@jridgewell/sourcemap-codec",
+        "pagerank": 0.00687743
+      },
+      {
+        "package": "minimatch",
+        "pagerank": 0.00687503
+      },
+      {
+        "package": "@babel/helper-plugin-utils",
+        "pagerank": 0.00629638
+      },
+      {
+        "package": "@types/estree",
+        "pagerank": 0.00625703
+      },
+      {
+        "package": "semver",
+        "pagerank": 0.0061364
+      },
+      {
+        "package": "undici-types",
+        "pagerank": 0.0054486
+      }
+    ],
+    "by_runtime_betweenness": [
+      {
+        "package": "express",
+        "betweenness": 0.00014167
+      },
+      {
+        "package": "eslint",
+        "betweenness": 0.00013106
+      },
+      {
+        "package": "execa",
+        "betweenness": 9.679e-05
+      },
+      {
+        "package": "yargs",
+        "betweenness": 9.328e-05
+      },
+      {
+        "package": "@typescript-eslint/typescript-estree",
+        "betweenness": 8.074e-05
+      },
+      {
+        "package": "tinyglobby",
+        "betweenness": 7.406e-05
+      },
+      {
+        "package": "debug",
+        "betweenness": 7.222e-05
+      },
+      {
+        "package": "eslint-plugin-unicorn",
+        "betweenness": 6.451e-05
+      },
+      {
+        "package": "glob",
+        "betweenness": 5.918e-05
+      },
+      {
+        "package": "string-width",
+        "betweenness": 5.817e-05
+      }
+    ],
+    "by_runtime_downstream_impact": [
+      {
+        "package": "picomatch",
+        "downstream_reach": 96,
+        "max_depth": 4
+      },
+      {
+        "package": "ms",
+        "downstream_reach": 84,
+        "max_depth": 4
+      },
+      {
+        "package": "minimatch",
+        "downstream_reach": 82,
+        "max_depth": 3
+      },
+      {
+        "package": "debug",
+        "downstream_reach": 81,
+        "max_depth": 3
+      },
+      {
+        "package": "semver",
+        "downstream_reach": 67,
+        "max_depth": 3
+      },
+      {
+        "package": "chalk",
+        "downstream_reach": 54,
+        "max_depth": 3
+      },
+      {
+        "package": "@jridgewell/sourcemap-codec",
+        "downstream_reach": 51,
+        "max_depth": 5
+      },
+      {
+        "package": "fdir",
+        "downstream_reach": 50,
+        "max_depth": 4
+      },
+      {
+        "package": "@types/estree",
+        "downstream_reach": 48,
+        "max_depth": 5
+      },
+      {
+        "package": "tinyglobby",
+        "downstream_reach": 47,
+        "max_depth": 3
+      }
+    ]
+  },
+  "vulnerable_packages_structural_metrics": [
+    {
+      "package_name": "ammo",
+      "collected_version": "3.0.3",
+      "status": "MATCHED_VULNERABILITY",
+      "advisory_ids": "GHSA-mg85-8mv5-ffjr",
+      "severities": "HIGH",
+      "in_degree_runtime": 1,
+      "out_degree_runtime": 1,
+      "downstream_runtime": 1,
+      "downstream_depth_runtime": 1,
+      "in_degree_all": 1,
+      "out_degree_all": 4,
+      "downstream_all": 5
+    },
+    {
+      "package_name": "hapi",
+      "collected_version": "18.1.0",
+      "status": "MATCHED_VULNERABILITY",
+      "advisory_ids": "GHSA-7hx8-2rxv-66xv",
+      "severities": "HIGH",
+      "in_degree_runtime": 0,
+      "out_degree_runtime": 7,
+      "downstream_runtime": 0,
+      "downstream_depth_runtime": 0,
+      "in_degree_all": 1,
+      "out_degree_all": 11,
+      "downstream_all": 4
+    },
+    {
+      "package_name": "hoek",
+      "collected_version": "6.1.3",
+      "status": "MATCHED_VULNERABILITY",
+      "advisory_ids": "GHSA-c429-5p7v-vgjp",
+      "severities": "HIGH",
+      "in_degree_runtime": 8,
+      "out_degree_runtime": 0,
+      "downstream_runtime": 9,
+      "downstream_depth_runtime": 2,
+      "in_degree_all": 8,
+      "out_degree_all": 2,
+      "downstream_all": 14
+    },
+    {
+      "package_name": "node-forge",
+      "collected_version": "1.4.0",
+      "status": "MATCHED_VULNERABILITY",
+      "advisory_ids": "GHSA-86w9-cpqp-85rv",
+      "severities": "HIGH",
+      "in_degree_runtime": 0,
+      "out_degree_runtime": 0,
+      "downstream_runtime": 0,
+      "downstream_depth_runtime": 0,
+      "in_degree_all": 3,
+      "out_degree_all": 19,
+      "downstream_all": 840
+    },
+    {
+      "package_name": "request",
+      "collected_version": "2.88.2",
+      "status": "MATCHED_VULNERABILITY",
+      "advisory_ids": "GHSA-p8p7-x288-28g6",
+      "severities": "MODERATE",
+      "in_degree_runtime": 2,
+      "out_degree_runtime": 14,
+      "downstream_runtime": 2,
+      "downstream_depth_runtime": 1,
+      "in_degree_all": 9,
+      "out_degree_all": 28,
+      "downstream_all": 840
+    },
+    {
+      "package_name": "urllib",
+      "collected_version": "4.9.0",
+      "status": "MATCHED_VULNERABILITY",
+      "advisory_ids": "GHSA-hq3h-g68c-hp78",
+      "severities": "HIGH",
+      "in_degree_runtime": 0,
+      "out_degree_runtime": 5,
+      "downstream_runtime": 0,
+      "downstream_depth_runtime": 0,
+      "in_degree_all": 0,
+      "out_degree_all": 20,
+      "downstream_all": 0
+    }
+  ]
+}

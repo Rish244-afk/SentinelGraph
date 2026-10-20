@@ -1,0 +1,123 @@
+{
+  "validation_timestamp": "2026-10-17T04:43:23Z",
+  "phase": "8.0",
+  "component": "Budget-Constrained Remediation Optimization Engine",
+  "total_checks": 12,
+  "passed_checks": 12,
+  "failed_checks": 0,
+  "validation_status": "ALL_PASS",
+  "candidates_count": 12,
+  "solutions_count": 16,
+  "sensitivity_rows_count": 32,
+  "comparisons_count": 8,
+  "checks": [
+    {
+      "check_id": "OPT_VAL_01",
+      "check_name": "Candidate Manifest Integrity and Unverified Flags",
+      "target_artifact": "optimization_candidates.csv",
+      "status": "PASS",
+      "actual_value": "12 candidates defined; all verification flags False",
+      "expected_condition": ">= 10 candidate actions, explicit entity and cost fields, unverified flags",
+      "details": "All candidate actions correctly preserve domain boundaries and unverified status."
+    },
+    {
+      "check_id": "OPT_VAL_02",
+      "check_name": "Zero Budget Boundary Handling",
+      "target_artifact": "SOL_EXACT_B0_UNIFORM_STRUCT",
+      "status": "PASS",
+      "actual_value": "cost=0.0, obj=0.0, status=FEASIBLE_EMPTY",
+      "expected_condition": "cost == 0, objective == 0, actions_count == 0, status == FEASIBLE_EMPTY",
+      "details": "Zero budget returns strictly empty feasible selection without exception."
+    },
+    {
+      "check_id": "OPT_VAL_03",
+      "check_name": "Budget Constraint Invariant",
+      "target_artifact": "optimization_solutions.csv",
+      "status": "PASS",
+      "actual_value": "0 budget violations across 16 solutions",
+      "expected_condition": "total_cost <= budget + 1e-9 for all evaluated solutions",
+      "details": "Every evaluated solution strictly respects its assigned budget limit."
+    },
+    {
+      "check_id": "OPT_VAL_04",
+      "check_name": "Disjoint Interventions Additive Invariance",
+      "target_artifact": "ACT_NODE_URLLIB + ACT_NODE_NODE_FORGE",
+      "status": "PASS",
+      "actual_value": "combined_reach=8, sum_standalone=8",
+      "expected_condition": "combined_reach == sum_standalone == 8",
+      "details": "Non-overlapping interventions in disjoint components are strictly additive."
+    },
+    {
+      "check_id": "OPT_VAL_05",
+      "check_name": "Overlapping Path Protection (Zero Double-Counting)",
+      "target_artifact": "ACT_NODE_AMMO + ACT_EDGE_HAPI_AMMO",
+      "status": "PASS",
+      "actual_value": "combined_reach=1 vs naive_sum=2",
+      "expected_condition": "combined_reach == 1 and combined_reach < naive_sum (2)",
+      "details": "Combined graph recalculation successfully prevents double-counting overlapping reach."
+    },
+    {
+      "check_id": "OPT_VAL_06",
+      "check_name": "Synergistic Path Decoupling Verification",
+      "target_artifact": "ACT_EDGE_HAPI_HOEK + ACT_EDGE_AMMO_HOEK",
+      "status": "PASS",
+      "actual_value": "combined_reach=1, hapi->hoek standalone=0",
+      "expected_condition": "combined_reach == 1, standalone hapi->hoek == 0",
+      "details": "Models path redundancy correctly: hapi->hoek alone masked; combined eliminates path."
+    },
+    {
+      "check_id": "OPT_VAL_07",
+      "check_name": "Exact Optimality Dominance (Non-Negative Gap)",
+      "target_artifact": "optimization_method_comparison.csv",
+      "status": "PASS",
+      "actual_value": "0 negative optimality gaps across 8 comparisons",
+      "expected_condition": "exact_objective >= greedy_objective for all evaluated configurations",
+      "details": "Exact solver mathematically matches or outperforms greedy heuristics in all cases."
+    },
+    {
+      "check_id": "OPT_VAL_08",
+      "check_name": "Deterministic Tie-Breaking Reproducibility",
+      "target_artifact": "solve_exact determinism",
+      "status": "PASS",
+      "actual_value": "Run 1: 'ACT_NODE_DEBUG;ACT_NODE_REQUEST', Run 2: 'ACT_NODE_DEBUG;ACT_NODE_REQUEST'",
+      "expected_condition": "Identical selected actions and objective across independent runs",
+      "details": "Lexicographical tie-breaking produces perfectly reproducible solutions."
+    },
+    {
+      "check_id": "OPT_VAL_09",
+      "check_name": "Open-World Assumption & Uncertainty Preservation",
+      "target_artifact": "ACT_NODE_SEMVER & ACT_NODE_DEBUG",
+      "status": "PASS",
+      "actual_value": "vulnerability_score=0.0, advisories_addressed=0",
+      "expected_condition": "vulnerability_score == 0.0, advisories_addressed == 0",
+      "details": "Packages with NO_KNOWN_MATCH receive zero vulnerability mitigation credit."
+    },
+    {
+      "check_id": "OPT_VAL_10",
+      "check_name": "Scientific Boundaries Compliance",
+      "target_artifact": "optimization_solutions.csv",
+      "status": "PASS",
+      "actual_value": "0 boundary violations",
+      "expected_condition": "0 forbidden remediation claims across all output tables",
+      "details": "All solutions strictly enforce non-remediation disclaimers."
+    },
+    {
+      "check_id": "OPT_VAL_11",
+      "check_name": "Budget Sensitivity Monotonicity",
+      "target_artifact": "optimization_budget_sensitivity.csv",
+      "status": "PASS",
+      "actual_value": "0 non-monotonic transitions",
+      "expected_condition": "Objective value monotonically non-decreasing as budget increases",
+      "details": "Optimal objective value strictly satisfies J(B_{k+1}) >= J(B_k)."
+    },
+    {
+      "check_id": "OPT_VAL_12",
+      "check_name": "Artifact Existence and Non-Emptiness",
+      "target_artifact": "dataset_bundle/processed/optimization/*",
+      "status": "PASS",
+      "actual_value": "All 5 files exist with st_size > 100 bytes",
+      "expected_condition": "All 5 primary CSV tables exist and non-empty",
+      "details": "All machine-readable data tables successfully exported and verified."
+    }
+  ]
+}

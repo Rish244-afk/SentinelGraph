@@ -45,10 +45,20 @@ data/raw/**/*.tmp*
 data/raw/**/collection_log.jsonl
 data/raw/**/checkpoint*.json
 
+# Raw API package payloads and advisory dumps in dataset_bundle
+dataset_bundle/raw/npm/packages/
+dataset_bundle/raw/npm/collection_log.jsonl
+dataset_bundle/raw/osv/all.zip
+dataset_bundle/raw/osv/records/
+dataset_bundle/raw/**/*.tmp*
+
 # Explicitly ensure manifests and lightweight metadata schemas remain tracked
 !data/raw/**/manifest.json
 !data/raw/**/schema*.json
 !data/raw/**/.gitkeep
+!dataset_bundle/raw/**/manifest.json
+!dataset_bundle/raw/**/schema*.json
+!dataset_bundle/raw/**/.gitkeep
 
 # IDE and OS files
 .vscode/

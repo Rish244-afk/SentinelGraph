@@ -1,0 +1,7 @@
+﻿graph_view,is_induced_subgraph,node_count,internal_node_count,external_node_count,declaration_count,unique_directed_pair_count,self_loop_count,isolated_node_count,wcc_count,largest_wcc_size,largest_wcc_fraction,scc_count,non_trivial_scc_count,largest_scc_size,density
+all_declarations_full,False,4488,1000,3488,14733,14328,27,4,5,4484,0.9991,3695,7,785,0.000712
+all_declarations_induced_1000,True,1000,1000,0,10202,9900,27,5,6,995,0.995,207,7,785,0.00991
+runtime_strict_full,False,2599,1000,1599,4113,4113,0,91,130,2357,0.9069,2597,2,2,0.000609
+runtime_strict_induced_1000,True,1000,1000,0,2223,2223,0,134,141,850,0.85,998,2,2,0.002225
+runtime_with_optional_full,False,2846,1000,1846,4414,4377,0,87,128,2570,0.903,2844,2,2,0.000541
+runtime_with_optional_induced_1000,True,1000,1000,0,2246,2239,0,132,139,852,0.852,998,2,2,0.002241

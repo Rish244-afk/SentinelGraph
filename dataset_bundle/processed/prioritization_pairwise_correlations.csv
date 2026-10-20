@@ -1,0 +1,65 @@
+﻿method_a_id,method_a_code,method_a_name,method_b_id,method_b_code,method_b_name,spearman_rho,kendall_tau_b,n_observations,interpretation_notes
+M1,M1_VULN_SEV,Vulnerability Severity Baseline,M1,M1_VULN_SEV,Vulnerability Severity Baseline,1.0,1.0,1000,Self-correlation (identity)
+M1,M1_VULN_SEV,Vulnerability Severity Baseline,M2,M2_GRAPH_PR,Runtime PageRank Baseline,-0.006222,-0.005386,1000,Orthogonal (near-zero rank correlation)
+M1,M1_VULN_SEV,Vulnerability Severity Baseline,M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,-0.012946,-0.011581,1000,Orthogonal (near-zero rank correlation)
+M1,M1_VULN_SEV,Vulnerability Severity Baseline,M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,-0.021844,-0.019272,1000,Orthogonal (near-zero rank correlation)
+M1,M1_VULN_SEV,Vulnerability Severity Baseline,M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,-0.013242,-0.011476,1000,Orthogonal (near-zero rank correlation)
+M1,M1_VULN_SEV,Vulnerability Severity Baseline,M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,0.999997,0.999414,1000,Very high rank concordance
+M1,M1_VULN_SEV,Vulnerability Severity Baseline,M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,0.138814,0.120087,1000,Moderate rank correlation
+M1,M1_VULN_SEV,Vulnerability Severity Baseline,M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,0.999997,0.999163,1000,Very high rank concordance
+M2,M2_GRAPH_PR,Runtime PageRank Baseline,M1,M1_VULN_SEV,Vulnerability Severity Baseline,-0.006222,-0.005386,1000,Orthogonal (near-zero rank correlation)
+M2,M2_GRAPH_PR,Runtime PageRank Baseline,M2,M2_GRAPH_PR,Runtime PageRank Baseline,1.0,1.0,1000,Self-correlation (identity)
+M2,M2_GRAPH_PR,Runtime PageRank Baseline,M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,0.949318,0.844524,1000,High rank concordance
+M2,M2_GRAPH_PR,Runtime PageRank Baseline,M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,0.959878,0.856602,1000,Very high rank concordance
+M2,M2_GRAPH_PR,Runtime PageRank Baseline,M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,0.983142,0.905653,1000,Very high rank concordance
+M2,M2_GRAPH_PR,Runtime PageRank Baseline,M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,-0.006049,-0.005241,1000,Orthogonal (near-zero rank correlation)
+M2,M2_GRAPH_PR,Runtime PageRank Baseline,M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,0.96935,0.893071,1000,Very high rank concordance
+M2,M2_GRAPH_PR,Runtime PageRank Baseline,M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,-0.006109,-0.005321,1000,Orthogonal (near-zero rank correlation)
+M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,M1,M1_VULN_SEV,Vulnerability Severity Baseline,-0.012946,-0.011581,1000,Orthogonal (near-zero rank correlation)
+M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,M2,M2_GRAPH_PR,Runtime PageRank Baseline,0.949318,0.844524,1000,High rank concordance
+M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,1.0,1.0,1000,Self-correlation (identity)
+M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,0.966618,0.89332,1000,Very high rank concordance
+M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,0.984335,0.921322,1000,Very high rank concordance
+M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,-0.012782,-0.011428,1000,Orthogonal (near-zero rank correlation)
+M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,0.969927,0.907618,1000,Very high rank concordance
+M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,-0.012837,-0.011509,1000,Orthogonal (near-zero rank correlation)
+M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,M1,M1_VULN_SEV,Vulnerability Severity Baseline,-0.021844,-0.019272,1000,Orthogonal (near-zero rank correlation)
+M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,M2,M2_GRAPH_PR,Runtime PageRank Baseline,0.959878,0.856602,1000,Very high rank concordance
+M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,0.966618,0.89332,1000,Very high rank concordance
+M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,1.0,1.0,1000,Self-correlation (identity)
+M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,0.988616,0.925824,1000,Very high rank concordance
+M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,-0.021703,-0.019117,1000,Orthogonal (near-zero rank correlation)
+M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,0.973712,0.91164,1000,Very high rank concordance
+M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,-0.021754,-0.019194,1000,Orthogonal (near-zero rank correlation)
+M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,M1,M1_VULN_SEV,Vulnerability Severity Baseline,-0.013242,-0.011476,1000,Orthogonal (near-zero rank correlation)
+M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,M2,M2_GRAPH_PR,Runtime PageRank Baseline,0.983142,0.905653,1000,Very high rank concordance
+M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,0.984335,0.921322,1000,Very high rank concordance
+M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,0.988616,0.925824,1000,Very high rank concordance
+M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,1.0,1.0,1000,Self-correlation (identity)
+M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,-0.01308,-0.011329,1000,Orthogonal (near-zero rank correlation)
+M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,0.985515,0.985684,1000,Very high rank concordance
+M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,-0.013134,-0.011406,1000,Orthogonal (near-zero rank correlation)
+M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,M1,M1_VULN_SEV,Vulnerability Severity Baseline,0.999997,0.999414,1000,Very high rank concordance
+M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,M2,M2_GRAPH_PR,Runtime PageRank Baseline,-0.006049,-0.005241,1000,Orthogonal (near-zero rank correlation)
+M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,-0.012782,-0.011428,1000,Orthogonal (near-zero rank correlation)
+M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,-0.021703,-0.019117,1000,Orthogonal (near-zero rank correlation)
+M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,-0.01308,-0.011329,1000,Orthogonal (near-zero rank correlation)
+M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,1.0,1.0,1000,Self-correlation (identity)
+M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,0.138815,0.120158,1000,Moderate rank correlation
+M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,0.999997,0.99908,1000,Very high rank concordance
+M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,M1,M1_VULN_SEV,Vulnerability Severity Baseline,0.138814,0.120087,1000,Moderate rank correlation
+M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,M2,M2_GRAPH_PR,Runtime PageRank Baseline,0.96935,0.893071,1000,Very high rank concordance
+M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,0.969927,0.907618,1000,Very high rank concordance
+M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,0.973712,0.91164,1000,Very high rank concordance
+M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,0.985515,0.985684,1000,Very high rank concordance
+M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,0.138815,0.120158,1000,Moderate rank correlation
+M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,1.0,1.0,1000,Self-correlation (identity)
+M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,0.138814,0.120047,1000,Moderate rank correlation
+M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,M1,M1_VULN_SEV,Vulnerability Severity Baseline,0.999997,0.999163,1000,Very high rank concordance
+M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,M2,M2_GRAPH_PR,Runtime PageRank Baseline,-0.006109,-0.005321,1000,Orthogonal (near-zero rank correlation)
+M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,M3,M3_GRAPH_INDEG,Runtime In-Degree Baseline,-0.012837,-0.011509,1000,Orthogonal (near-zero rank correlation)
+M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,M4,M4_GRAPH_REACH,Runtime Downstream Reach Baseline,-0.021754,-0.019194,1000,Orthogonal (near-zero rank correlation)
+M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,M5,M5_GRAPH_COMPOSITE,Runtime Composite Exposure Baseline,-0.013134,-0.011406,1000,Orthogonal (near-zero rank correlation)
+M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,M6,M6_COMBINED_GATED,Gated Remediation Triage Multiplier,0.999997,0.99908,1000,Very high rank concordance
+M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,M7,M7_COMBINED_ADDITIVE,Additive Attack-Surface Monitoring Hybrid,0.138814,0.120047,1000,Moderate rank correlation
+M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,M8,M8_SENSITIVITY_ALL,All-Declarations Sensitivity Model,1.0,1.0,1000,Self-correlation (identity)

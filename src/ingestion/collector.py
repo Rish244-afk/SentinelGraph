@@ -461,7 +461,11 @@ class NpmCollector:
                     stop_reason=None
                 )
                 self.save_checkpoint(ckpt)
-                self.logger.debug(f"Saved durable checkpoint at package #{total_handled}.")
+                self.logger.info(
+                    f"Progress checkpoint: {total_handled}/{self.budget.max_successful_packages} packages handled "
+                    f"({len(records)} successful, {total_failed} failed, {len(edges)} edges, "
+                    f"{total_bytes_downloaded/(1024*1024):.2f} MB). Pending queue: {len(queue):,}."
+                )
 
         # Determine Final Stop Reason
         if stop_reason is None:

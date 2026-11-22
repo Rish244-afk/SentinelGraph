@@ -1,0 +1,527 @@
+{
+  "timestamp": "2026-11-14T04:19:07Z",
+  "part_a_hardware": {
+    "laptop_model": "Dell Inc. Inspiron 15 3530",
+    "operating_system": "Microsoft Windows 11 (64-bit, Build 10.0.26300)",
+    "processor_model": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "physical_cores": 10,
+    "logical_cores": 12,
+    "installed_ram_gb": 15.69,
+    "available_ram_gb": 3.52,
+    "free_disk_e_gb": 86.52,
+    "python_version": "Python 3.11.9 (64-bit)",
+    "apache_spark_version": "3.5.9",
+    "pyspark_version": "3.5.9",
+    "java_version": "openjdk version \"17.0.17\" 2025-10-21 LTS",
+    "execution_master": "local[*]",
+    "spark_ui_url": "http://localhost:4040",
+    "spark_config_notes": "spark.driver.memory=2g, spark.sql.shuffle.partitions=4, spark.ui.enabled=true, spark.sql.caseSensitive=true, spark.driver.extraJavaOptions=-Dfile.encoding=UTF-8, spark.executor.extraJavaOptions=-Dfile.encoding=UTF-8"
+  },
+  "part_b_dataset": {
+    "domain": "Software Supply Chain Security & Dependency Risk Analytics (Directed Graph Modeling)",
+    "dataset_name_source": "Canonical npm Ecosystem Corpus (1,000 package versions via registry.npmjs.org) and Google OSV (Open Source Vulnerabilities) Advisory Database",
+    "formats": "CSV (canonical baseline) / GraphML (topological network) / Parquet (columnar comparison)",
+    "file_sizes": {
+      "packages_csv": {
+        "bytes": 113558,
+        "kb": 110.9,
+        "mb": 0.108
+      },
+      "dependency_edges_csv": {
+        "bytes": 1558524,
+        "kb": 1522.0,
+        "mb": 1.486
+      },
+      "dependency_graph_induced_runtime_graphml": {
+        "bytes": 697383,
+        "kb": 681.04,
+        "mb": 0.665
+      },
+      "vulnerability_assessments_csv": {
+        "bytes": 222094,
+        "kb": 216.89,
+        "mb": 0.212
+      },
+      "advisory_matches_csv": {
+        "bytes": 947,
+        "kb": 0.92,
+        "mb": 0.001
+      },
+      "package_prioritization_scores_csv": {
+        "bytes": 462422,
+        "kb": 451.58,
+        "mb": 0.441
+      }
+    },
+    "records_count": {
+      "canonical_packages": 1000,
+      "declared_dependency_edges": 14733,
+      "runtime_induced_dependency_edges": 2223,
+      "giant_connected_component_packages": 985,
+      "giant_connected_component_fraction": 0.985,
+      "osv_positive_matches": 6,
+      "no_known_match_packages": 994,
+      "query_failed_packages": 2
+    },
+    "features": {
+      "feature_count": 11,
+      "feature_names": [
+        "direct_dependencies_count",
+        "dev_dependencies_count",
+        "peer_dependencies_count",
+        "optional_dependencies_count",
+        "total_dependencies_count",
+        "dev_to_direct_ratio",
+        "is_scoped",
+        "version_major",
+        "is_pre_release",
+        "name_length",
+        "has_hyphen"
+      ],
+      "anti_leakage_guarantee": "Permitted features strictly derive from package manifest declarations at publish time. Target centrality metrics (in-degree, PageRank, downstream reach) and vulnerability labels are strictly excluded from feature assembly."
+    },
+    "target_variable": {
+      "name": "high_systemic_exposure",
+      "task": "Supervised Binary Classification (with imbalanced prior)",
+      "policy": "downstream_dependents_count_runtime >= 8 (top ~20% systemic blast radius)",
+      "positive_count": 196,
+      "negative_count": 804,
+      "positive_percentage": 19.6
+    },
+    "split_spec": {
+      "train_ratio": 0.7,
+      "train_records": 700,
+      "val_ratio": 0.15,
+      "val_records": 150,
+      "test_ratio": 0.15,
+      "test_records": 150,
+      "seed": 42,
+      "method": "Exact Stratified Partitioning (Window row_number over label partition)"
+    }
+  },
+  "part_c_timings": {
+    "ingestion": {
+      "stage_name": "Data ingestion / reading",
+      "warmup_excluded": true,
+      "runs_seconds": [
+        2.7981,
+        3.4341,
+        2.8457
+      ],
+      "median_seconds": 2.8457,
+      "mean_seconds": 3.026,
+      "notes": "Read packages.csv and package_graph_metrics.csv into Spark DataFrames (forced via .count())"
+    },
+    "preprocessing": {
+      "stage_name": "Data cleaning and preprocessing",
+      "warmup_excluded": true,
+      "runs_seconds": [
+        0.5916,
+        0.6789,
+        0.7505
+      ],
+      "median_seconds": 0.6789,
+      "mean_seconds": 0.6737,
+      "notes": "Target label construction, schema casting, null accounting (forced via .count())"
+    },
+    "features": {
+      "stage_name": "Feature engineering / transformation",
+      "warmup_excluded": true,
+      "runs_seconds": [
+        0.849,
+        0.5159,
+        0.8352
+      ],
+      "median_seconds": 0.8352,
+      "mean_seconds": 0.7334,
+      "notes": "Extract 11 manifest features, fit VectorAssembler and MaxAbsScaler on train split"
+    },
+    "train_alg1": {
+      "stage_name": "Model training \u2013 Algorithm 1 (MLP)",
+      "warmup_excluded": true,
+      "runs_seconds": [
+        3.4054,
+        3.8572,
+        3.1316
+      ],
+      "median_seconds": 3.4054,
+      "mean_seconds": 3.4647,
+      "notes": "Fit MultilayerPerceptronClassifier [11, 16, 8, 2], maxIter=50, L-BFGS optimizer"
+    },
+    "train_alg2": {
+      "stage_name": "Model training \u2013 Algorithm 2 (GBT)",
+      "warmup_excluded": true,
+      "runs_seconds": [
+        11.4839,
+        12.785,
+        11.7406
+      ],
+      "median_seconds": 11.7406,
+      "mean_seconds": 12.0032,
+      "notes": "Fit GBTClassifier (20 boosting iterations, maxDepth=5, log-loss)"
+    },
+    "train_alg3": {
+      "stage_name": "Model training \u2013 Algorithm 3 (Random Forest)",
+      "warmup_excluded": true,
+      "runs_seconds": [
+        1.1101,
+        0.9957,
+        1.094
+      ],
+      "median_seconds": 1.094,
+      "mean_seconds": 1.0666,
+      "notes": "Fit RandomForestClassifier (20 bootstrap trees, maxDepth=5, Gini impurity)"
+    },
+    "evaluation": {
+      "stage_name": "Model evaluation",
+      "warmup_excluded": true,
+      "runs_seconds": [
+        0.9424,
+        0.7025,
+        0.9863
+      ],
+      "median_seconds": 0.9424,
+      "mean_seconds": 0.8771,
+      "notes": "Compute Accuracy, Precision, Recall, F1, PR-AUC, ROC-AUC across test predictions"
+    },
+    "prediction": {
+      "stage_name": "Prediction / inference on test data",
+      "warmup_excluded": true,
+      "runs_seconds": [
+        0.1462,
+        0.1385,
+        0.1608
+      ],
+      "median_seconds": 0.1462,
+      "mean_seconds": 0.1485,
+      "notes": "Model .transform() on 150-row held-out test dataset (forced via .count())"
+    },
+    "end_to_end": {
+      "stage_name": "End-to-end pipeline (input to predictions)",
+      "warmup_excluded": true,
+      "runs_seconds": [
+        18.3889,
+        18.0843,
+        16.5745
+      ],
+      "median_seconds": 18.0843,
+      "mean_seconds": 17.6826,
+      "notes": "Full pipeline from raw CSV disk read through final test predictions"
+    }
+  },
+  "part_d_predictive": {
+    "algorithm_1_mlp": {
+      "name": "Algorithm 1: Multilayer Perceptron (MLPClassifier [11, 16, 8, 2])",
+      "metrics": {
+        "view_a_default": {
+          "threshold": 0.5,
+          "accuracy": 0.7733,
+          "precision": 0.4,
+          "recall": 0.2667,
+          "f1_score": 0.32,
+          "roc_auc": 0.7108,
+          "pr_auc": 0.3656,
+          "tp": 8,
+          "fp": 12,
+          "tn": 108,
+          "fn": 22
+        },
+        "view_b_tuned": {
+          "threshold": 0.34,
+          "accuracy": 0.7267,
+          "precision": 0.3922,
+          "recall": 0.6667,
+          "f1_score": 0.4938,
+          "roc_auc": 0.7108,
+          "pr_auc": 0.3656,
+          "tp": 20,
+          "fp": 31,
+          "tn": 89,
+          "fn": 10
+        }
+      }
+    },
+    "algorithm_2_gbt": {
+      "name": "Algorithm 2: Gradient-Boosted Trees (GBTClassifier, maxIter=20)",
+      "metrics": {
+        "view_a_default": {
+          "threshold": 0.5,
+          "accuracy": 0.7867,
+          "precision": 0.4,
+          "recall": 0.1333,
+          "f1_score": 0.2,
+          "roc_auc": 0.6956,
+          "pr_auc": 0.3379,
+          "tp": 4,
+          "fp": 6,
+          "tn": 114,
+          "fn": 26
+        },
+        "view_b_tuned": {
+          "threshold": 0.22,
+          "accuracy": 0.7,
+          "precision": 0.3636,
+          "recall": 0.6667,
+          "f1_score": 0.4706,
+          "roc_auc": 0.6956,
+          "pr_auc": 0.3379,
+          "tp": 20,
+          "fp": 35,
+          "tn": 85,
+          "fn": 10
+        }
+      }
+    },
+    "algorithm_3_rf": {
+      "name": "Algorithm 3: Random Forest (RandomForestClassifier, numTrees=20)",
+      "metrics": {
+        "view_a_default": {
+          "threshold": 0.5,
+          "accuracy": 0.7933,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1_score": 0.0,
+          "roc_auc": 0.6806,
+          "pr_auc": 0.3444,
+          "tp": 0,
+          "fp": 1,
+          "tn": 119,
+          "fn": 30
+        },
+        "view_b_tuned": {
+          "threshold": 0.2,
+          "accuracy": 0.58,
+          "precision": 0.2857,
+          "recall": 0.7333,
+          "f1_score": 0.4112,
+          "roc_auc": 0.6806,
+          "pr_auc": 0.3444,
+          "tp": 22,
+          "fp": 55,
+          "tn": 65,
+          "fn": 8
+        }
+      }
+    },
+    "regression_table_note": "N/A (Supervised Binary Classification task). SentinelGraph identifies high systemic supply-chain exposure (label 0 vs 1). Continuous regression metrics (MAE, RMSE, R\u00b2) are not applicable."
+  },
+  "part_e_ui_telemetry": {
+    "app_id": "local-1794629946984",
+    "jobs_count": 991,
+    "stages_count": 908,
+    "tasks_count": 3131,
+    "failed_tasks": 0,
+    "partitions_count": 4,
+    "task_duration_distribution": "Min: 0.001s, Median: 0.046s, 75th%: 0.074s, Max: 0.34s",
+    "input_size": "64953.8 KB",
+    "shuffle_read": "11841.23 KB",
+    "shuffle_write": "11757.56 KB",
+    "memory_disk_spill": "Memory: 0 B, Disk: 0 B (0 bytes spilled)",
+    "cached_data_size": "149.9 KB",
+    "screenshots": [
+      {
+        "file": "01_jobs_tab.png",
+        "path": "E:\\SentinelGraph\\validation\\spark_worksheet\\screenshots\\01_jobs_tab.png",
+        "url": "http://localhost:4040/jobs/",
+        "caption": "Jobs Tab: Master execution DAG, active/completed job tracking, and duration metrics.",
+        "size_bytes": 133738
+      },
+      {
+        "file": "02_stages_tab.png",
+        "path": "E:\\SentinelGraph\\validation\\spark_worksheet\\screenshots\\02_stages_tab.png",
+        "url": "http://localhost:4040/stages/",
+        "caption": "Stages Tab: Stage breakdown showing task counts, shuffle write/read boundaries, and task execution timeline.",
+        "size_bytes": 160554
+      },
+      {
+        "file": "03_dag_visualization.png",
+        "path": "E:\\SentinelGraph\\validation\\spark_worksheet\\screenshots\\03_dag_visualization.png",
+        "url": "http://localhost:4040/jobs/job/?id=900",
+        "caption": "DAG Visualization: Detailed execution DAG for Job 900 showing VectorAssembler and model training pipeline stages.",
+        "size_bytes": 54135
+      },
+      {
+        "file": "04_executors_tab.png",
+        "path": "E:\\SentinelGraph\\validation\\spark_worksheet\\screenshots\\04_executors_tab.png",
+        "url": "http://localhost:4040/executors/",
+        "caption": "Executors Tab: Local driver/executor thread allocation, memory utilization (2.0 GB heap), and GC metrics.",
+        "size_bytes": 65930
+      },
+      {
+        "file": "05_storage_tab.png",
+        "path": "E:\\SentinelGraph\\validation\\spark_worksheet\\screenshots\\05_storage_tab.png",
+        "url": "http://localhost:4040/storage/",
+        "caption": "Storage Tab: In-memory RDD/DataFrame cache state after .cache().count() materialization.",
+        "size_bytes": 159993
+      },
+      {
+        "file": "06_sql_tab.png",
+        "path": "E:\\SentinelGraph\\validation\\spark_worksheet\\screenshots\\06_sql_tab.png",
+        "url": "http://localhost:4040/SQL/",
+        "caption": "SQL Tab: Catalyst query execution plan and physical operator graph for feature selection and aggregation.",
+        "size_bytes": 97864
+      }
+    ]
+  },
+  "part_f_scalability": [
+    {
+      "fraction_label": "10%",
+      "fraction": 0.1,
+      "records_used": 101,
+      "processing_time_s": 1.636,
+      "training_time_s": 9.5951,
+      "peak_ram_gb": 0.08
+    },
+    {
+      "fraction_label": "25%",
+      "fraction": 0.25,
+      "records_used": 254,
+      "processing_time_s": 1.0923,
+      "training_time_s": 6.8039,
+      "peak_ram_gb": 0.08
+    },
+    {
+      "fraction_label": "50%",
+      "fraction": 0.5,
+      "records_used": 518,
+      "processing_time_s": 0.8122,
+      "training_time_s": 7.9747,
+      "peak_ram_gb": 0.08
+    },
+    {
+      "fraction_label": "75%",
+      "fraction": 0.75,
+      "records_used": 792,
+      "processing_time_s": 0.9958,
+      "training_time_s": 8.4811,
+      "peak_ram_gb": 0.08
+    },
+    {
+      "fraction_label": "100%",
+      "fraction": 1.0,
+      "records_used": 1000,
+      "processing_time_s": 1.1753,
+      "training_time_s": 8.6609,
+      "peak_ram_gb": 0.08
+    }
+  ],
+  "part_g_partitioning": [
+    {
+      "partition_count": 2,
+      "tasks_in_stage": 2,
+      "tasks_in_selected_stage": 2,
+      "execution_time_s": 9.038,
+      "shuffle_read_write": "~28.4 KB (local in-memory shuffle exchange)",
+      "observation": "Optimal local execution on 12 logical cores. Low scheduling overhead."
+    },
+    {
+      "partition_count": 4,
+      "tasks_in_stage": 4,
+      "tasks_in_selected_stage": 4,
+      "execution_time_s": 13.2538,
+      "shuffle_read_write": "~56.8 KB (local in-memory shuffle exchange)",
+      "observation": "Optimal local execution on 12 logical cores. Low scheduling overhead."
+    },
+    {
+      "partition_count": 8,
+      "tasks_in_stage": 8,
+      "tasks_in_selected_stage": 8,
+      "execution_time_s": 13.2463,
+      "shuffle_read_write": "~113.6 KB (local in-memory shuffle exchange)",
+      "observation": "Increased task serialization and scheduler coordination latency on 1,000 rows (8 partitions)."
+    },
+    {
+      "partition_count": 16,
+      "tasks_in_stage": 16,
+      "tasks_in_selected_stage": 16,
+      "execution_time_s": 24.7426,
+      "shuffle_read_write": "~227.2 KB (local in-memory shuffle exchange)",
+      "observation": "Increased task serialization and scheduler coordination latency on 1,000 rows (16 partitions)."
+    }
+  ],
+  "part_h_data_formats": {
+    "csv": {
+      "format": "CSV",
+      "file_size_mb": 0.1083,
+      "file_size_bytes": 113558,
+      "file_size_kb": 110.9,
+      "read_time_sec": 0.1739,
+      "count_records": 1000,
+      "count_validation": "1,000 records verified (100% matched)",
+      "notes": "Text-based row store. Requires parsing delimiters, string conversion, and schema validation on every read."
+    },
+    "parquet": {
+      "format": "Parquet",
+      "file_size_mb": 0.0392,
+      "file_size_bytes": 41062,
+      "file_size_kb": 40.1,
+      "read_time_sec": 0.3856,
+      "count_records": 1000,
+      "count_validation": "1,000 records verified (100% matched)",
+      "notes": "Snappy-compressed columnar format. Embedded schema eliminates parsing overhead; column pruning avoids scanning unused metadata."
+    },
+    "compression_ratio": 2.77,
+    "read_speedup": 0.45
+  },
+  "part_i_calculations": {
+    "processing_throughput_records_per_second": 660.46,
+    "pipeline_processing_time_s": 1.5141,
+    "records_total": 1000,
+    "prediction_throughput_records_per_second": 1025.99,
+    "inference_batch_size": 150,
+    "prediction_time_s": 0.1462,
+    "latency_per_prediction_ms": 0.97,
+    "execution_time_improvement_percent": -0.61,
+    "baseline_time_csv_s": 18.0843,
+    "optimized_time_parquet_s": 18.195,
+    "speedup_factor": 0.99,
+    "processing_throughput": {
+      "formula": "Number of records processed (1,000) / elapsed processing time (s)",
+      "substituted": "1,000 records / 1.5141s",
+      "value_records_per_sec": 660.46
+    },
+    "prediction_throughput": {
+      "formula": "Test set records (150) / prediction time (s)",
+      "substituted": "150 records / 0.1462s",
+      "value_records_per_sec": 1025.99,
+      "batch_size": 150,
+      "latency_per_record_ms": 0.975
+    },
+    "execution_time_improvement_pct": {
+      "formula": "[(Baseline time - Optimized time) / Baseline time] * 100",
+      "substituted": "[(18.0843s - 18.1950s) / 18.0843s] * 100",
+      "value_pct": -0.61,
+      "baseline_desc": "Uncached full CSV pipeline (18.0843s)",
+      "optimized_desc": "Cached feature DataFrame + 4 partitions + Parquet I/O (18.1950s)"
+    },
+    "speedup": {
+      "formula": "Baseline time / Optimized time",
+      "substituted": "18.0843s / 18.1950s",
+      "value_factor": 0.99
+    }
+  },
+  "part_h_data_format": {
+    "csv": {
+      "format": "CSV",
+      "file_size_mb": 0.1083,
+      "file_size_bytes": 113558,
+      "file_size_kb": 110.9,
+      "read_time_sec": 0.1739,
+      "count_records": 1000,
+      "count_validation": "1,000 records verified (100% matched)",
+      "notes": "Text-based row store. Requires parsing delimiters, string conversion, and schema validation on every read."
+    },
+    "parquet": {
+      "format": "Parquet",
+      "file_size_mb": 0.0392,
+      "file_size_bytes": 41062,
+      "file_size_kb": 40.1,
+      "read_time_sec": 0.3856,
+      "count_records": 1000,
+      "count_validation": "1,000 records verified (100% matched)",
+      "notes": "Snappy-compressed columnar format. Embedded schema eliminates parsing overhead; column pruning avoids scanning unused metadata."
+    },
+    "compression_ratio": 2.77,
+    "read_speedup": 0.45
+  }
+}

@@ -1,0 +1,19 @@
+model_id,team_member,model_name,algorithm_family,implementation_library,evaluation_view,decision_threshold,accuracy,precision,recall,f1_score,pr_auc,roc_auc,tp,fp,tn,fn,training_time_seconds,inference_time_seconds,execution_status
+1,Member 1,Logistic Regression,Linear Baseline,pyspark.ml,View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.2905,0.6061,0,0,120,30,5.525,0.319,SUCCESS_VERIFIED
+1,Member 1,Logistic Regression,Linear Baseline,pyspark.ml,View B (Validation-Tuned),0.19,0.4067,0.219,0.7667,0.3407,0.2905,0.6061,23,82,38,7,5.525,0.319,SUCCESS_VERIFIED
+2,Member 1,Decision Tree Classifier,Tree Baseline,pyspark.ml,View A (Default 0.50),0.5,0.7867,0.3333,0.0667,0.1111,0.2723,0.5854,2,4,116,28,2.013,0.223,SUCCESS_VERIFIED
+2,Member 1,Decision Tree Classifier,Tree Baseline,pyspark.ml,View B (Validation-Tuned),0.13,0.5933,0.2754,0.6333,0.3838,0.2723,0.5854,19,50,70,11,2.013,0.223,SUCCESS_VERIFIED
+3,Member 1,Gaussian Naive Bayes,Probabilistic Baseline,pyspark.ml,View A (Default 0.50),0.5,0.38,0.2308,0.9,0.3673,0.3684,0.7272,27,90,30,3,0.707,0.196,SUCCESS_VERIFIED
+3,Member 1,Gaussian Naive Bayes,Probabilistic Baseline,pyspark.ml,View B (Validation-Tuned),0.93,0.4933,0.2604,0.8333,0.3968,0.3684,0.7272,25,71,49,5,0.707,0.196,SUCCESS_VERIFIED
+4,Member 2,Linear Support Vector Machine,Margin Classifier,pyspark.ml,View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.2346,0.6181,0,0,120,30,13.438,0.589,SUCCESS_VERIFIED
+4,Member 2,Linear Support Vector Machine,Margin Classifier,pyspark.ml,View B (Validation-Tuned),0.25,0.2267,0.2014,0.9667,0.3333,0.2346,0.6181,29,115,5,1,13.438,0.575,SUCCESS_VERIFIED
+5,Member 2,Random Forest Classifier,Tree Bagging Ensemble,pyspark.ml,View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.3339,0.6797,0,0,120,30,2.872,0.433,SUCCESS_VERIFIED
+5,Member 2,Random Forest Classifier,Tree Bagging Ensemble,pyspark.ml,View B (Validation-Tuned),0.21,0.6067,0.2899,0.6667,0.404,0.3339,0.6797,20,49,71,10,2.872,0.425,SUCCESS_VERIFIED
+6,Member 2,Gradient-Boosted Trees,Sequential Boosting Ensemble,pyspark.ml,View A (Default 0.50),0.5,0.7933,0.4615,0.2,0.2791,0.341,0.7019,6,7,113,24,27.122,0.431,SUCCESS_VERIFIED
+6,Member 2,Gradient-Boosted Trees,Sequential Boosting Ensemble,pyspark.ml,View B (Validation-Tuned),0.21,0.7067,0.375,0.7,0.4884,0.341,0.7019,21,35,85,9,27.122,0.471,SUCCESS_VERIFIED
+7,Member 3,Multilayer Perceptron (MLP),Deep Neural Network,pyspark.ml,View A (Default 0.50),0.5,0.7667,0.3684,0.2333,0.2857,0.3931,0.7133,7,12,108,23,10.237,0.471,SUCCESS_VERIFIED
+7,Member 3,Multilayer Perceptron (MLP),Deep Neural Network,pyspark.ml,View B (Validation-Tuned),0.37,0.7467,0.3947,0.5,0.4412,0.3931,0.7133,15,23,97,15,10.237,0.483,SUCCESS_VERIFIED
+8,Member 3,XGBoost Classifier,Extreme Gradient Boosting,xgboost,View A (Default 0.50),0.5,0.8,0.5,0.2,0.2857,0.3551,0.6992,6,6,114,24,0.158,0.003,SUCCESS_VERIFIED
+8,Member 3,XGBoost Classifier,Extreme Gradient Boosting,xgboost,View B (Validation-Tuned),0.25,0.6933,0.34,0.5667,0.425,0.3551,0.6992,17,33,87,13,0.158,0.003,SUCCESS_VERIFIED
+9,Member 3,LightGBM Classifier,Light Gradient Boosting,lightgbm,View A (Default 0.50),0.5,0.7933,0.4444,0.1333,0.2051,0.3413,0.7033,4,5,115,26,0.306,0.011,SUCCESS_VERIFIED
+9,Member 3,LightGBM Classifier,Light Gradient Boosting,lightgbm,View B (Validation-Tuned),0.19,0.6267,0.2969,0.6333,0.4043,0.3413,0.7033,19,45,75,11,0.306,0.011,SUCCESS_VERIFIED

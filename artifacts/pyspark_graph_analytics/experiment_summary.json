@@ -1,0 +1,202 @@
+{
+  "execution_metadata": {
+    "timestamp_utc": "2026-10-19T04:09:50Z",
+    "spark_version": "3.5.9",
+    "dataset_path": "E:\\SentinelGraph\\dataset_bundle\\processed",
+    "runtime_only_filter": true,
+    "allow_self_loops": false
+  },
+  "graph_topology": {
+    "total_canonical_packages": 1000,
+    "total_runtime_edges": 2223,
+    "dangling_nodes_count": 447,
+    "max_bfs_depth_observed": 6
+  },
+  "model_1_in_degree": {
+    "model_name": "In-Degree Centrality Ranking",
+    "execution_time_seconds": 2.366,
+    "max_in_degree": 49,
+    "mean_in_degree": 2.22,
+    "zero_in_degree_count": 418,
+    "top_10": [
+      {
+        "rank": 1,
+        "package_name": "semver",
+        "in_degree": 49
+      },
+      {
+        "rank": 2,
+        "package_name": "debug",
+        "in_degree": 42
+      },
+      {
+        "rank": 3,
+        "package_name": "chalk",
+        "in_degree": 41
+      },
+      {
+        "rank": 4,
+        "package_name": "minimatch",
+        "in_degree": 29
+      },
+      {
+        "rank": 5,
+        "package_name": "commander",
+        "in_degree": 25
+      },
+      {
+        "rank": 6,
+        "package_name": "lodash",
+        "in_degree": 25
+      },
+      {
+        "rank": 7,
+        "package_name": "tinyglobby",
+        "in_degree": 25
+      },
+      {
+        "rank": 8,
+        "package_name": "glob",
+        "in_degree": 23
+      },
+      {
+        "rank": 9,
+        "package_name": "picomatch",
+        "in_degree": 23
+      },
+      {
+        "rank": 10,
+        "package_name": "magic-string",
+        "in_degree": 21
+      }
+    ]
+  },
+  "model_2_pagerank": {
+    "model_name": "Power-Iteration PageRank Centrality Ranking",
+    "execution_time_seconds": 18.671,
+    "damping_factor_alpha": 0.85,
+    "tolerance": 1e-06,
+    "iterations_completed": 6,
+    "converged": true,
+    "final_l1_error": 0.000300125,
+    "sum_of_pagerank_mass": 1.0,
+    "top_10": [
+      {
+        "rank": 1,
+        "package_name": "picomatch",
+        "pagerank": 0.00861753
+      },
+      {
+        "rank": 2,
+        "package_name": "ms",
+        "pagerank": 0.00798753
+      },
+      {
+        "rank": 3,
+        "package_name": "debug",
+        "pagerank": 0.00789477
+      },
+      {
+        "rank": 4,
+        "package_name": "chalk",
+        "pagerank": 0.00695463
+      },
+      {
+        "rank": 5,
+        "package_name": "@jridgewell/sourcemap-codec",
+        "pagerank": 0.00687743
+      },
+      {
+        "rank": 6,
+        "package_name": "minimatch",
+        "pagerank": 0.00687503
+      },
+      {
+        "rank": 7,
+        "package_name": "@babel/helper-plugin-utils",
+        "pagerank": 0.00629638
+      },
+      {
+        "rank": 8,
+        "package_name": "@types/estree",
+        "pagerank": 0.00625703
+      },
+      {
+        "rank": 9,
+        "package_name": "semver",
+        "pagerank": 0.0061364
+      },
+      {
+        "rank": 10,
+        "package_name": "undici-types",
+        "pagerank": 0.0054486
+      }
+    ]
+  },
+  "model_3_downstream_reach": {
+    "model_name": "Downstream BFS Reachability Ranking",
+    "execution_time_seconds": 5.543,
+    "max_depth_limit": 20,
+    "max_reach": 96,
+    "mean_reach": 4.75,
+    "zero_reach_count": 418,
+    "top_10": [
+      {
+        "rank": 1,
+        "package_name": "picomatch",
+        "downstream_reach": 96
+      },
+      {
+        "rank": 2,
+        "package_name": "ms",
+        "downstream_reach": 84
+      },
+      {
+        "rank": 3,
+        "package_name": "minimatch",
+        "downstream_reach": 82
+      },
+      {
+        "rank": 4,
+        "package_name": "debug",
+        "downstream_reach": 81
+      },
+      {
+        "rank": 5,
+        "package_name": "semver",
+        "downstream_reach": 67
+      },
+      {
+        "rank": 6,
+        "package_name": "chalk",
+        "downstream_reach": 54
+      },
+      {
+        "rank": 7,
+        "package_name": "@jridgewell/sourcemap-codec",
+        "downstream_reach": 51
+      },
+      {
+        "rank": 8,
+        "package_name": "fdir",
+        "downstream_reach": 50
+      },
+      {
+        "rank": 9,
+        "package_name": "@types/estree",
+        "downstream_reach": 48
+      },
+      {
+        "rank": 10,
+        "package_name": "tinyglobby",
+        "downstream_reach": 47
+      }
+    ]
+  },
+  "comparative_correlations": {
+    "spearman_in_degree_vs_pagerank": 0.9514,
+    "spearman_in_degree_vs_downstream_reach": 0.9679,
+    "spearman_pagerank_vs_downstream_reach": 0.9626
+  },
+  "total_graph_analytics_time_seconds": 26.58
+}

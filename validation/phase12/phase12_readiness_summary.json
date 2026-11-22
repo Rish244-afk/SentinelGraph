@@ -1,0 +1,32 @@
+{
+  "phase": "12.0",
+  "phase_title": "Historical Vulnerability Benchmark Design and Feasibility Audit",
+  "execution_timestamp": "2026-10-20T10:45:00Z",
+  "overall_status": "READY WITH EVIDENCE GAPS",
+  "status_rationale": "Design specifications, schemas, labeling rules, and risk registers are fully articulated and verified against local data. The local repository contains 56,129 historical versions and 20,330 OSV range records, making Tasks A and B fully feasible offline. An evidence gap exists for Task C/D regarding historical ecosystem-wide whole-graph snapshots and exact release timestamps, which require either packument timestamp enrichment or synthetic modern-graph injection framing.",
+  "feasible_research_tasks": {
+    "Task_A_Advisory_Range_Classification": {
+      "status": "FEASIBLE",
+      "evidence": "100% supported by local OSV range records and npm version manifests; deterministic SemVer matching."
+    },
+    "Task_B_Vulnerability_Aware_Ranking": {
+      "status": "FEASIBLE_WITH_BOUNDED_APPROXIMATION",
+      "evidence": "Paired vulnerable vs. fixed version ranking (e.g. M1-M7) is feasible using local packument dependencies; graph metrics require modern graph injection framing or local ego-tree synthesis."
+    },
+    "Task_C_Downstream_Impact_Analysis": {
+      "status": "CONDITIONALLY_FEASIBLE",
+      "evidence": "Requires historical application lockfiles or synthetic dependency trees; feasible as case study rather than whole-ecosystem benchmark."
+    },
+    "Task_D_Future_Vulnerability_Prediction": {
+      "status": "OUT_OF_SCOPE_AND_METHODOLOGICALLY_UNSUPPORTED",
+      "evidence": "SentinelGraph is a triage prioritization system, not a zero-day predictive ML engine. Conflating triage matching with predictive discovery is scientifically invalid."
+    }
+  },
+  "recommended_benchmark_strategy": "Boundary-Paired Historical Contrast Benchmark (Strategy 1): Pair known-vulnerable boundary versions (earliest, last_affected) with immediate fixed/patched versions across the 186 advisory packages, evaluated in modern graph topology under explicit synthetic injection framing.",
+  "blocking_evidence_gaps": [
+    "Local packuments in dataset_bundle/raw/npm/packages/ omit top-level 'time' dictionary, requiring external npm fetch if exact release dates are needed for temporal cutoffs.",
+    "Whole-ecosystem dependency graph is frozen at October 2026 state; historical graphs from prior years are not pre-computed."
+  ],
+  "baseline_integrity_verified": true,
+  "recommended_next_action": "Proceed to Phase 12.1 for prototype implementation of the Boundary-Paired Historical Contrast Benchmark (Strategy 1), maintaining complete directory isolation under dataset_bundle/experiments/phase12/."
+}

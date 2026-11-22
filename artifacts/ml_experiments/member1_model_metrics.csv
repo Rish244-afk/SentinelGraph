@@ -1,0 +1,13 @@
+model_id,model_name,evaluation_view,dataset_split,decision_threshold,total_records,positive_count,negative_count,true_positives,false_positives,true_negatives,false_negatives,accuracy,precision,recall,f1_score,pr_auc,roc_auc,training_time_seconds,inference_time_seconds
+"1","Model 1: Logistic Regression","default_0.50","validation",0.5000,150,29,121,0,0,121,29,0.8067,0.0000,0.0000,0.0000,0.3152,0.6723,5.6830,0.3830
+"1","Model 1: Logistic Regression","validation_selected","validation",0.1900,150,29,121,25,82,39,4,0.4267,0.2336,0.8621,0.3676,0.3152,0.6723,5.6830,0.3830
+"1","Model 1: Logistic Regression","default_0.50","test",0.5000,150,30,120,0,0,120,30,0.8000,0.0000,0.0000,0.0000,0.2905,0.6061,5.6830,0.3540
+"1","Model 1: Logistic Regression","validation_selected","test",0.1900,150,30,120,23,82,38,7,0.4067,0.2190,0.7667,0.3407,0.2905,0.6061,5.6830,0.3540
+"2","Model 2: Decision Tree","default_0.50","validation",0.5000,150,29,121,1,6,115,28,0.7733,0.1429,0.0345,0.0556,0.3322,0.6526,2.1270,0.2350
+"2","Model 2: Decision Tree","validation_selected","validation",0.1300,150,29,121,23,48,73,6,0.6400,0.3239,0.7931,0.4600,0.3322,0.6526,2.1270,0.2350
+"2","Model 2: Decision Tree","default_0.50","test",0.5000,150,30,120,2,4,116,28,0.7867,0.3333,0.0667,0.1111,0.2723,0.5854,2.1270,0.2190
+"2","Model 2: Decision Tree","validation_selected","test",0.1300,150,30,120,19,50,70,11,0.5933,0.2754,0.6333,0.3838,0.2723,0.5854,2.1270,0.2190
+"3","Model 3: Naive Bayes (Gaussian)","default_0.50","validation",0.5000,150,29,121,27,76,45,2,0.4800,0.2621,0.9310,0.4091,0.3385,0.7512,0.7930,0.2300
+"3","Model 3: Naive Bayes (Gaussian)","validation_selected","validation",0.9300,150,29,121,26,60,61,3,0.5800,0.3023,0.8966,0.4522,0.3385,0.7512,0.7930,0.2300
+"3","Model 3: Naive Bayes (Gaussian)","default_0.50","test",0.5000,150,30,120,27,90,30,3,0.3800,0.2308,0.9000,0.3673,0.3684,0.7272,0.7930,0.2240
+"3","Model 3: Naive Bayes (Gaussian)","validation_selected","test",0.9300,150,30,120,25,71,49,5,0.4933,0.2604,0.8333,0.3968,0.3684,0.7272,0.7930,0.2240

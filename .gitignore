@@ -71,3 +71,24 @@ metastore_db/
 derby.log
 checkpoint/
 .spark-staging/
+
+# Frontend dependencies & cache (do not commit bulky node_modules)
+node_modules/
+application/frontend/node_modules/
+.npm/
+.eslintcache
+
+# Production frontend bundle explicitly included for plug-and-play dashboard
+!application/frontend/dist/
+!application/frontend/dist/**
+
+# Temporary scratch parquet, Gephi workspaces, duplicate dirs and zip archives
+dataset_bundle/processed/*.zip
+dataset_bundle/processed/SentinelGraph_Corrected_GraphML_Files/
+dataset_bundle/processed/*.gephi
+dataset_bundle/checkpoints/
+dataset_bundle/experiments/
+dataset_bundle/validation/
+dataset_bundle/vulnerabilities/
+validation/spark_worksheet/temp_parquet/
+

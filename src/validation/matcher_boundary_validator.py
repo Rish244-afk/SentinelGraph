@@ -22,6 +22,8 @@ from datetime import datetime, timezone
 from src.vulnerabilities.vulnerability_matcher import VulnerabilityMatcher
 from src.utils.logger import get_logger
 
+DEFAULT_DATASET_BUNDLE_DIR: Path = Path(__file__).resolve().parents[2] / "dataset_bundle"
+
 logger = get_logger("sentinelgraph.validation.boundary_validator")
 
 
@@ -313,7 +315,7 @@ BOUNDARY_TEST_CASES = [
 
 
 def run_boundary_validation(
-    dataset_bundle_dir: str = r"E:\SentinelGraph\dataset_bundle",
+    dataset_bundle_dir: str = str(DEFAULT_DATASET_BUNDLE_DIR),
     output_dir: Optional[str] = None,
 ) -> Dict[str, Any]:
     bundle_path = Path(dataset_bundle_dir)

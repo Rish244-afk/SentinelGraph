@@ -26,6 +26,8 @@ from datetime import datetime, timezone
 
 from src.utils.logger import get_logger
 
+DEFAULT_SEED_MANIFEST_PATH: Path = Path(__file__).resolve().parents[2] / "dataset_bundle" / "manifests" / "seed_packages.json"
+
 logger = get_logger("sentinelgraph.ingestion.seeds")
 
 CATEGORIES = {
@@ -74,7 +76,7 @@ class SeedSelector:
     def __init__(
         self,
         target_seed_count: int = 1000,
-        manifest_path: str = r"E:\SentinelGraph\dataset_bundle\manifests\seed_packages.json"
+        manifest_path: str = str(DEFAULT_SEED_MANIFEST_PATH)
     ):
         self.target_seed_count = target_seed_count
         self.manifest_path = Path(manifest_path)

@@ -45,6 +45,8 @@ from src.simulation.simulation_engine import (
 )
 from src.utils.logger import get_logger
 
+DEFAULT_DATASET_BUNDLE_DIR: Path = Path(__file__).resolve().parents[2] / "dataset_bundle"
+
 logger = get_logger("sentinelgraph.optimization")
 
 
@@ -192,7 +194,7 @@ class RemediationOptimizationEngine:
 
     def __init__(
         self,
-        dataset_bundle_dir: str = r"E:\SentinelGraph\dataset_bundle",
+        dataset_bundle_dir: str = str(DEFAULT_DATASET_BUNDLE_DIR),
         sim_engine: Optional[DependencySimulationEngine] = None,
         output_dir: Optional[str] = None,
         validation_dir: Optional[str] = None,
@@ -1524,7 +1526,7 @@ class RemediationOptimizationEngine:
 # Pipeline Entrypoint
 # =============================================================================
 
-def run_optimization_pipeline(dataset_bundle_dir: str = r"E:\SentinelGraph\dataset_bundle") -> Dict[str, Any]:
+def run_optimization_pipeline(dataset_bundle_dir: str = str(DEFAULT_DATASET_BUNDLE_DIR)) -> Dict[str, Any]:
     """
     Executes the full Phase 8.0 remediation optimization pipeline:
     evaluation, artifact export, and deterministic validation.

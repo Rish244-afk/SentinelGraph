@@ -40,6 +40,8 @@ from src.simulation.simulation_engine import (
 )
 from src.utils.logger import get_logger
 
+DEFAULT_DATASET_BUNDLE_DIR: Path = Path(__file__).resolve().parents[2] / "dataset_bundle"
+
 logger = get_logger("sentinelgraph.counterfactual")
 
 
@@ -148,7 +150,7 @@ class CounterfactualEngine:
 
     def __init__(
         self,
-        dataset_bundle_dir: str = r"E:\SentinelGraph\dataset_bundle",
+        dataset_bundle_dir: str = str(DEFAULT_DATASET_BUNDLE_DIR),
         sim_engine: Optional[DependencySimulationEngine] = None,
         output_dir: Optional[str] = None,
         validation_dir: Optional[str] = None,
@@ -1085,7 +1087,7 @@ class CounterfactualEngine:
 # CLI / Pipeline Entrypoint
 # =============================================================================
 
-def run_counterfactual_analysis(dataset_bundle_dir: str = r"E:\SentinelGraph\dataset_bundle") -> Dict[str, Any]:
+def run_counterfactual_analysis(dataset_bundle_dir: str = str(DEFAULT_DATASET_BUNDLE_DIR)) -> Dict[str, Any]:
     """
     Executes the complete Phase 7.0 counterfactual analysis pipeline:
     evaluation, artifact export, and deterministic validation.

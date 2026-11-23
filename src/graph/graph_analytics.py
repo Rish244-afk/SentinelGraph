@@ -133,12 +133,15 @@ def categorize_reachability_tier(reach_count: int, direct_dependents_count: int)
     return "CASCADE_HIGH"
 
 
+DEFAULT_DATASET_BUNDLE_DIR: Path = PROJECT_ROOT / "dataset_bundle"
+
+
 class GraphAnalyticsEngine:
     """
     Executes baseline structural graph analytics on SentinelGraph's dependency graphs.
     """
 
-    def __init__(self, dataset_bundle_dir: str = r"E:\SentinelGraph\dataset_bundle"):
+    def __init__(self, dataset_bundle_dir: str = str(DEFAULT_DATASET_BUNDLE_DIR)):
         self.dataset_bundle_dir = Path(dataset_bundle_dir)
         self.processed_dir = self.dataset_bundle_dir / "processed"
         self.validation_dir = self.dataset_bundle_dir / "validation"
@@ -726,7 +729,7 @@ class GraphAnalyticsEngine:
         }
 
 
-def run_graph_analytics(dataset_bundle_dir: str = r"E:\SentinelGraph\dataset_bundle") -> Dict[str, Any]:
+def run_graph_analytics(dataset_bundle_dir: str = str(DEFAULT_DATASET_BUNDLE_DIR)) -> Dict[str, Any]:
     engine = GraphAnalyticsEngine(dataset_bundle_dir=dataset_bundle_dir)
     return engine.run_full_analytics()
 

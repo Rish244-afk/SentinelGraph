@@ -30,13 +30,16 @@ from src.utils.logger import get_logger
 logger = get_logger("sentinelgraph.graph")
 
 
+DEFAULT_DATASET_BUNDLE_DIR: Path = PROJECT_ROOT / "dataset_bundle"
+
+
 class DependencyGraphBuilder:
     """
     Constructs, analyzes, serializes, and validates directed dependency graphs
     from SentinelGraph's processed dataset tables.
     """
 
-    def __init__(self, dataset_bundle_dir: str = r"E:\SentinelGraph\dataset_bundle"):
+    def __init__(self, dataset_bundle_dir: str = str(DEFAULT_DATASET_BUNDLE_DIR)):
         self.dataset_bundle_dir = Path(dataset_bundle_dir)
         self.processed_dir = self.dataset_bundle_dir / "processed"
         self.validation_dir = self.dataset_bundle_dir / "validation"
@@ -644,7 +647,7 @@ class DependencyGraphBuilder:
         }
 
 
-def run_graph_construction(dataset_bundle_dir: str = r"E:\SentinelGraph\dataset_bundle") -> Dict[str, Any]:
+def run_graph_construction(dataset_bundle_dir: str = str(DEFAULT_DATASET_BUNDLE_DIR)) -> Dict[str, Any]:
     builder = DependencyGraphBuilder(dataset_bundle_dir=dataset_bundle_dir)
     return builder.run_full_graph_construction()
 

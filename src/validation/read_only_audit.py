@@ -31,6 +31,8 @@ from src.utils.logger import get_logger
 
 logger = get_logger("sentinelgraph.audit")
 
+DEFAULT_DATASET_BUNDLE_DIR: Path = PROJECT_ROOT / "dataset_bundle"
+
 
 def parse_semver_lenient(v_str: str):
     if not v_str or not str(v_str).strip():
@@ -124,7 +126,7 @@ def is_version_affected(
     return True, True, f"Version {v_clean} satisfies range: {' and '.join(evidence_parts)}"
 
 
-def run_audit(dataset_bundle_dir: str = r"E:\SentinelGraph\dataset_bundle") -> Dict[str, Any]:
+def run_audit(dataset_bundle_dir: str = str(DEFAULT_DATASET_BUNDLE_DIR)) -> Dict[str, Any]:
     base = Path(dataset_bundle_dir)
     raw_npm_packages = base / "raw" / "npm" / "packages"
     raw_osv_records = base / "raw" / "osv" / "records"

@@ -37,6 +37,8 @@ from src.utils.logger import get_logger
 
 logger = get_logger("sentinelgraph.acquisition")
 
+DEFAULT_DATASET_BUNDLE_DIR: Path = PROJECT_ROOT / "dataset_bundle"
+
 
 def check_disk_space(drive_path: Optional[str] = None) -> Dict[str, Any]:
     target = drive_path if drive_path else str(PROJECT_ROOT.anchor or PROJECT_ROOT)
@@ -258,7 +260,7 @@ class DatasetAcquisitionRunner:
 
 if __name__ == "__main__":
     runner = DatasetAcquisitionRunner(
-        dataset_bundle_dir=r"E:\SentinelGraph\dataset_bundle",
+        dataset_bundle_dir=str(DEFAULT_DATASET_BUNDLE_DIR),
         seed_target=1000,
         package_hard_cap=5000,
         max_depth=2

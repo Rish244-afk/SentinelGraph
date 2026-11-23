@@ -111,15 +111,30 @@ OK
 
 ---
 
-## 5. Development Phases
+## 5. Development Phases & Milestone Delivery Status
 
-- [x] **Phase 0:** Read-Only Workspace Audit & Historical Baseline Discovery
-- [x] **Phase 1:** Workspace Scaffolding, Environment, Configuration & Base Schemas
-- [ ] **Phase 2:** Authentic npm Registry Data Ingestion & Provenance Logging
-- [ ] **Phase 3:** OSV & GitHub Vulnerability Ingestion with 5-State Verification
-- [ ] **Phase 4:** Data Cleaning, Normalization & Common Tabular Schema
-- [ ] **Phase 5:** Directed Dependency Graph Construction & Graph Analytics
-- [ ] **Phase 6:** Explainable Risk Prioritization & Baseline Benchmarking
-- [ ] **Phase 7:** Simulation, Counterfactual Analysis & Remediation Optimization
-- [ ] **Phase 8:** Experimental Evaluation, Visualizations & Scalability Profiling
-- [ ] **Phase 9:** Academic Deliverables, Final Research Report & Viva Demonstration
+- [x] **Phase 0: Read-Only Workspace Audit & Historical Baseline Discovery**
+  - Audited historical artifacts, established immutability protocols, and verified SHA-256 baselines.
+- [x] **Phase 1: Workspace Scaffolding, Environment, Configuration & Base Schemas**
+  - Configured typed schemas, YAML loaders, structured logging, and verified deterministic unit test suite.
+- [x] **Phase 2: Authentic npm Registry Data Ingestion & Provenance Logging**
+  - Collected canonical 1,000 package manifests and 14,733 declared dependency edges with full audit manifests.
+- [x] **Phase 3: OSV & GitHub Vulnerability Ingestion with 5-State Verification**
+  - Implemented 5-state Open-World matching protocol; isolated 6 confirmed live matches (`hoek`, `ammo`, `hapi`, `node-forge`, `urllib`, `request`), 994 `NO_KNOWN_MATCH`, and 2 `QUERY_FAILED`.
+- [x] **Phase 4: Data Cleaning, Normalization & Common Tabular Schema**
+  - Case-insensitive canonical key normalization, self-loop pruning (3,986 induced / 2,223 unique runtime edges), 98.5% giant connected component.
+- [x] **Phase 5: Directed Dependency Graph Construction & Graph Analytics**
+  - Distributed PySpark analytics: In-Degree Centrality ($C_{\text{in}}$), Power-Iteration PageRank ($PR$), and Downstream BFS Reachability (Blast Radius).
+- [x] **Phase 6: Explainable Risk Prioritization & Baseline Benchmarking**
+  - Assembled 11 anti-leakage manifest features; implemented 9-model supervised ML suite (Team 21); developed **Dual-View Threshold Calibration ($\tau^*$)** resolving class-imbalance zero-recall collapse.
+- [x] **Phase 7: Simulation, Counterfactual Analysis & Remediation Optimization**
+  - Evaluated 15 graph intervention scenarios ($\Delta\text{Reach}$); implemented Integer Linear Programming (ILP) and greedy heuristic knapsack solvers showing Pareto-optimal risk reduction.
+- [x] **Phase 8: Experimental Evaluation, Visualizations & Scalability Profiling**
+  - Generated 6 publication figures (`artifacts/figures/`); profiled PySpark shuffle partition scaling, local[*] throughput, and memory bounds.
+- [x] **Phase 9: Academic Deliverables, Final Research Report & Viva Demonstration**
+  - Authored comprehensive final scientific report ([SentinelGraph_LA2_Final_Report.md](docs/SentinelGraph_LA2_Final_Report.md)), submission dossiers, and complete Jupyter notebook ([SentinelGraph_LA2.ipynb](notebooks/SentinelGraph_LA2.ipynb)).
+- [x] **Phase 10–13: Full-Stack Cyber Command Center Application**
+  - Production FastAPI analytical backend + React 18 TypeScript Three.js 3D Force Galaxy dashboard running live on port 8000 ([Application Guide](docs/application/README.md)).
+- [x] **Laboratory Deliverable: Apache Spark Performance Analysis Worksheet**
+  - Executed automated PySpark benchmark suite, captured 6 high-res Spark UI screenshots, and compiled completed Word document deliverable ([validation/spark_worksheet/](validation/spark_worksheet/)).
+

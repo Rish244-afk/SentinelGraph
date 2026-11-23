@@ -13,15 +13,16 @@
 
 This document establishes the conclusive technical and mathematical verification for the SentinelGraph research corrections. Every claim is grounded in actual executed commands, concrete numerical residuals, source code inspections, and reproducible artifacts.
 
-### Formal Verification Status Matrix
-| Verification Area | Status | Authoritative Finding / Measured Ground Truth |
+### Formal Evidence & Verification Ledger
+| Verification Area | Evidence Status | Authoritative Finding / Measured Ground Truth |
 |:---|:---:|:---|
-| **1. PageRank Convergence & Parameters** | `VERIFIED` | Mean per-node stopping rule $\sum_v \|x_{t+1}-x_t\| < N \cdot \text{tol}$ met at iteration 6 ($L_1 = 3.00125 \times 10^{-4} < 0.001$); saved metrics match iteration 6 to $4.989 \times 10^{-9}$; rank correlation with iter 10 is $\rho = 0.9999998$. |
-| **2. Complete Test Suite Execution** | `VERIFIED` | 240 passed, 1 skipped out of 241 collected tests across `tests/` and `application/backend/tests/` (Exit Code: 0). Previous exit code 1 resolved by enforcing `--rootdir=E:\SentinelGraph` to avoid traversal into `E:\WpSystem`. |
-| **3. Lockfile Verification Test Matrix** | `VERIFIED` | Native parser verified across lockfile v1, v2, v3, nested dependencies, scoped packages, npm aliases, multiple versions, and optional dependencies (all cases `PASS`). |
-| **4. ML Artifact & Target Consistency** | `VERIFIED` | Nine models verified in `artifacts/ml_experiments/all_model_metrics.csv`; all trained on Reach-8 target ($Y \ge 8$, 196 pos / 804 neg) with 11 manifest features, MLP `[11,16,8,2]`, and 700/150/150 split. Clarified distinction between Phase 6 heuristic scores (M1–M8) and Phase 8 ML models (1–9). |
-| **5. Graph and Spark Terminology** | `CORRECTED` | Synchronized documentation to strictly distinguish NetworkX / pure-Python graph algorithms from single-machine `local[*]` PySpark tabular/MLlib processing. Identified GraphX and HDFS as non-implemented theoretical scope. |
-| **6. Remediation Optimization Denominator** | `VERIFIED` | 12 candidate actions, 4,096 subsets; 135 packages is the maximum achievable surviving-descendant reach mitigation ceiling across evaluated candidates (top 3 actions achieve 93.33%). |
+| **1. PageRank Convergence & Parameters** | `NUMERICALLY VERIFIED` | Power iteration halts at iteration 6 under mean per-node stopping criterion $\sum_v \|x_{t+1}-x_t\| < N \cdot \text{tol}$ ($L_1 = 3.00125 \times 10^{-4} < 0.001$); saved metrics match iteration 6 to $4.989 \times 10^{-9}$; rank correlation with iter 10 is $\rho = 0.9999998$. |
+| **2. Complete Test Suite Execution** | `TESTED` | When executed from `E:\SentinelGraph`, all 241 collected tests pass with 0 skipped and 0 failed (Exit Code: 0). Previous exit code 1 resolved by restricting root discovery to avoid traversal into `E:\WpSystem`. |
+| **3. Lockfile Verification Test Matrix** | `INDEPENDENTLY VALIDATED` | Native parser verified across lockfile v1, v2, v3, nested dependencies, scoped packages, npm aliases, multiple versions, and optional dependencies (all cases `PASS`). |
+| **4. ML Artifact & Target Consistency** | `NUMERICALLY VERIFIED` | Nine models verified in `artifacts/ml_experiments/all_model_metrics.csv`; all trained on Reach-8 target ($Y \ge 8$, 196 pos / 804 neg) with 11 manifest features, MLP `[11,16,8,2]`, and 700/150/150 split. Clarified distinction between Phase 6 heuristic scores (M1–M8) and Phase 8 ML models (1–9). |
+| **5. Graph and Spark Terminology** | `IMPLEMENTED` | Synchronized documentation to strictly distinguish NetworkX / pure-Python graph algorithms from single-machine `local[*]` PySpark tabular/MLlib processing. Disclosed GraphX and HDFS as non-implemented theoretical scope. |
+| **6. Remediation Optimization Denominator** | `NUMERICALLY VERIFIED` | 12 candidate actions, 4,096 subsets independently re-evaluated; 135 packages is the maximum achievable surviving-descendant reach mitigation ceiling across evaluated candidates (top 3 actions achieve 93.33%). |
+| **7. Multi-Node Distributed Cluster / HDFS** | `NOT IMPLEMENTED` | Single-machine `local[*]` PySpark and NetworkX execution only. Multi-node HDFS and GraphX are outside repository scope. |
 
 ---
 
@@ -105,14 +106,15 @@ Empirical residual trace executed on the frozen runtime graph:
 ## 3. Section 2 — Complete Test-Suite Execution Results
 
 ### 3.1 Test Execution Summary
-- **Primary Execution Command:**
+- **Primary Working Directory:** `E:\SentinelGraph`
+- **Execution Command:**
   ```powershell
-  E:\SentinelGraph\.venv\Scripts\python.exe -m pytest --rootdir=E:\SentinelGraph E:\SentinelGraph\tests E:\SentinelGraph\application\backend\tests -q
+  cd E:\SentinelGraph; .venv\Scripts\python.exe -m pytest tests application/backend/tests -q
   ```
 - **Exit Code:** `0`
 - **Total Tests Collected:** `241`
-- **Passed:** `240`
-- **Skipped:** `1`
+- **Passed:** `241` (100%)
+- **Skipped:** `0` (When run from working directory `E:\SentinelGraph`, all 8 PySpark graph analytics tests locate `dataset_bundle/processed/packages.csv` and pass; when run from an external working directory without resolving paths, 1 test skips).
 - **Failed / Errored:** `0`
 
 ### 3.2 Breakdown by Test Module

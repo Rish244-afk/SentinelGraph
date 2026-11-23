@@ -200,25 +200,25 @@ Key asset hashes (SHA-256):
 
 | Component / Subsystem | Repository Implementation Path | Empirical Verification Status |
 |:---|:---|:---:|
-| **npm Data Ingestion & Manifests** | `src/ingestion/` | **INDEPENDENTLY VALIDATED** |
-| **OSV Vulnerability Ingestion & Matching** | `src/vulnerabilities/` | **INDEPENDENTLY VALIDATED** |
-| **5-State Vulnerability Model** | `src/schemas/common.py` | **INDEPENDENTLY VALIDATED** *(Corrected)* |
-| **Directed Dependency Graph** | `src/graph/graph_analytics.py` | **INDEPENDENTLY VALIDATED** *(2,223 Edges Verified)* |
-| **Deterministic PageRank Engine** | `src/graph/pagerank.py` | **INDEPENDENTLY VALIDATED** *(6 Iterations Verified)* |
-| **Downstream Reversed BFS Reachability** | `src/graph/graph_analytics.py` | **INDEPENDENTLY VALIDATED** *(Self-Excluded)* |
-| **11-Feature Pure Manifest Contract** | `src/pyspark_pipeline/ml_pipeline.py` | **INDEPENDENTLY VALIDATED** *(Zero Leakage)* |
-| **ML Models 1–3 (Member 1)** | `src/pyspark_pipeline/member1_models.py` | **EVALUATED** *(Stratified 70/15/15)* |
-| **ML Models 4–6 (Member 2)** | `src/pyspark_pipeline/member2_models.py` | **EVALUATED** *(Stratified 70/15/15)* |
-| **ML Models 7–9 (Rishhav T)** | `src/pyspark_pipeline/member3_models.py` | **EVALUATED** *(MLP [11,16,8,2] Verified)* |
-| **Dual-View Threshold Calibration ($\tau^*$)** | `src/pyspark_pipeline/ml_pipeline.py` | **INDEPENDENTLY VALIDATED** *(Zero-Recall Resolved)* |
-| **Dynamic Graph Simulation Engine** | `src/simulation/simulation_engine.py` | **INDEPENDENTLY VALIDATED** *(15 Scenarios Verified)* |
-| **Remediation Optimization Solver** | `src/optimization/optimization_engine.py` | **INDEPENDENTLY VALIDATED** *(12 Actions, 4,096 Subsets)* |
-| **Local PySpark Processing Engine** | `src/pyspark_pipeline/` | **INDEPENDENTLY VALIDATED** *(local[*] Verified)* |
-| **Custom Project Scanner API** | `application/backend/routers/project.py` | **INDEPENDENTLY VALIDATED** *(Lockfile Support Added)* |
+| **npm Data Ingestion & Manifests** | `src/ingestion/` | **TEST VERIFIED** |
+| **OSV Vulnerability Ingestion & Matching** | `src/vulnerabilities/` | **TEST VERIFIED** |
+| **5-State Vulnerability Model** | `src/schemas/common.py` | **CODE-PATH VERIFIED** |
+| **Directed Dependency Graph** | `src/graph/graph_analytics.py` | **NUMERICALLY REPRODUCED** *(2,223 Edges Verified)* |
+| **Deterministic PageRank Engine** | `src/graph/pagerank.py` | **NUMERICALLY REPRODUCED** *(6 Iterations Configured / 10 Strict)* |
+| **Downstream Reversed BFS Reachability** | `src/graph/graph_analytics.py` | **NUMERICALLY REPRODUCED** *(Self-Excluded)* |
+| **11-Feature Pure Manifest Contract** | `src/pyspark_pipeline/ml_pipeline.py` | **CODE-PATH VERIFIED** *(Zero Feature-Target Overlap)* |
+| **ML Models 1–3 (Member 1)** | `src/pyspark_pipeline/member1_models.py` | **NUMERICALLY REPRODUCED** *(Stratified 70/15/15)* |
+| **ML Models 4–6 (Member 2)** | `src/pyspark_pipeline/member2_models.py` | **NUMERICALLY REPRODUCED** *(Stratified 70/15/15)* |
+| **ML Models 7–9 (Rishhav T)** | `src/pyspark_pipeline/member3_models.py` | **NUMERICALLY REPRODUCED** *(MLP [11,16,8,2] Verified)* |
+| **Dual-View Threshold Calibration ($\tau^*$)** | `src/pyspark_pipeline/ml_pipeline.py` | **TEST VERIFIED** *(Zero-Recall Resolved)* |
+| **Dynamic Graph Simulation Engine** | `src/simulation/simulation_engine.py` | **TEST VERIFIED** *(15 Scenarios Verified)* |
+| **Remediation Optimization Solver** | `src/optimization/optimization_engine.py` | **NUMERICALLY REPRODUCED** *(12 Actions, 4,096 Subsets)* |
+| **Local PySpark Processing Engine** | `src/pyspark_pipeline/` | **TEST VERIFIED** *(local[*] Verified)* |
+| **Custom Project Scanner API** | `application/backend/routers/project.py` | **CODE-PATH VERIFIED** *(Lockfile Support Added)* |
 | **Distributed Multi-Node HDFS/GraphX** | N/A (Clarified as theoretical scope) | **NOT IMPLEMENTED** |
-| **Transitive Resolution Beyond Canonical** | N/A (Clarified as bounded to 1,000 pkgs) | **PLANNED** |
-| **React 18 Three.js 3D Force Galaxy** | `application/frontend/` | **IMPLEMENTED & TESTED** *(Clean Build)* |
-| **Apache Spark Worksheet Deliverable** | `validation/spark_worksheet/` | **INDEPENDENTLY VALIDATED** *(Word + Screenshots)* |
+| **Transitive Resolution Beyond Canonical** | N/A (Clarified as bounded to 1,000 pkgs) | **DOCUMENTED LIMITATION** |
+| **React 18 Three.js 3D Force Galaxy** | `application/frontend/` | **TEST VERIFIED** *(Clean Build)* |
+| **Apache Spark Worksheet Deliverable** | `validation/spark_worksheet/` | **DOCUMENTED ARTIFACT** *(Word + Screenshots)* |
 
 ---
 *Certification: All items on the `research-corrections` branch have been executed, tested, and validated against genuine runtime measurements.*

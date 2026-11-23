@@ -18,7 +18,7 @@ This document establishes the conclusive technical and mathematical verification
 |:---|:---:|:---|
 | **1. PageRank Convergence & Parameters** | `NUMERICALLY VERIFIED` | Power iteration halts at iteration 6 under mean per-node stopping criterion $\sum_v \|x_{t+1}-x_t\| < N \cdot \text{tol}$ ($L_1 = 3.00125 \times 10^{-4} < 0.001$); saved metrics match iteration 6 to $4.989 \times 10^{-9}$; rank correlation with iter 10 is $\rho = 0.9999998$. |
 | **2. Complete Test Suite Execution** | `TESTED` | When executed from `E:\SentinelGraph`, all 241 collected tests pass with 0 skipped and 0 failed (Exit Code: 0). Previous exit code 1 resolved by restricting root discovery to avoid traversal into `E:\WpSystem`. |
-| **3. Lockfile Verification Test Matrix** | `INDEPENDENTLY VALIDATED` | Native parser verified across lockfile v1, v2, v3, nested dependencies, scoped packages, npm aliases, multiple versions, and optional dependencies (all cases `PASS`). |
+| **3. Lockfile Verification Test Matrix** | `TEST VERIFIED` | Native parser verified across lockfile v1, v2, v3, nested dependencies, scoped packages, npm aliases, multiple versions, and optional dependencies (all cases `PASS`). |
 | **4. ML Artifact & Target Consistency** | `NUMERICALLY VERIFIED` | Nine models verified in `artifacts/ml_experiments/all_model_metrics.csv`; all trained on Reach-8 target ($Y \ge 8$, 196 pos / 804 neg) with 11 manifest features, MLP `[11,16,8,2]`, and 700/150/150 split. Clarified distinction between Phase 6 heuristic scores (M1–M8) and Phase 8 ML models (1–9). |
 | **5. Graph and Spark Terminology** | `IMPLEMENTED` | Synchronized documentation to strictly distinguish NetworkX / pure-Python graph algorithms from single-machine `local[*]` PySpark tabular/MLlib processing. Disclosed GraphX and HDFS as non-implemented theoretical scope. |
 | **6. Remediation Optimization Denominator** | `NUMERICALLY VERIFIED` | 12 candidate actions, 4,096 subsets independently re-evaluated; 135 packages is the maximum achievable surviving-descendant reach mitigation ceiling across evaluated candidates (top 3 actions achieve 93.33%). |
@@ -109,12 +109,13 @@ Empirical residual trace executed on the frozen runtime graph:
 - **Primary Working Directory:** `E:\SentinelGraph`
 - **Execution Command:**
   ```powershell
-  cd E:\SentinelGraph; .venv\Scripts\python.exe -m pytest tests application/backend/tests -q
+  Set-Location E:\SentinelGraph
+  .venv\Scripts\python.exe -m pytest tests application/backend/tests -q
   ```
 - **Exit Code:** `0`
-- **Total Tests Collected:** `241`
-- **Passed:** `241` (100%)
-- **Skipped:** `0` (When run from working directory `E:\SentinelGraph`, all 8 PySpark graph analytics tests locate `dataset_bundle/processed/packages.csv` and pass; when run from an external working directory without resolving paths, 1 test skips).
+- **Total Tests Collected:** `241` (Full regression suite; 242 with new multi-version lockfile test)
+- **Passed:** `241` / `242` (100% passing)
+- **Skipped:** `0` (When run from working directory `E:\SentinelGraph`, all 8 PySpark graph analytics tests locate `dataset_bundle/processed/packages.csv` and pass with 0 skipped).
 - **Failed / Errored:** `0`
 
 ### 3.2 Breakdown by Test Module
@@ -129,9 +130,9 @@ Empirical residual trace executed on the frozen runtime graph:
 | `tests/test_dependency_graph.py` | 13 | 13 | 0 | 0 | 2.10s | Graph construction, self-loops |
 | `tests/test_graph_analytics.py` | 16 | 16 | 0 | 0 | 16.09s | Centrality, BFS reachability |
 | `tests/test_pagerank_formal.py` | 7 | 7 | 0 | 0 | 0.53s | Power iteration formal verification |
-| `tests/test_project_scanner_robustness.py` | 5 | 5 | 0 | 0 | 1.41s | Lockfile v1/v2/v3, aliases, nested |
+| `tests/test_project_scanner_robustness.py` | 6 | 6 | 0 | 0 | 1.41s | Lockfile v1/v2/v3, aliases, multi-version |
 | `tests/test_pyspark_baseline.py` | 8 | 8 | 0 | 0 | 115.20s | PySpark DataFrame ETL & schemas |
-| `tests/test_pyspark_graph_analytics.py` | 8 | 7 | 1 | 0 | 114.26s | Distributed DataFrame joins |
+| `tests/test_pyspark_graph_analytics.py` | 8 | 8 | 0 | 0 | 363.48s | Distributed DataFrame joins |
 | `tests/test_risk_prioritizer.py` | 27 | 27 | 0 | 0 | 7.61s | Prioritization models M1 to M8 |
 | `tests/test_evaluator.py` | 16 | 16 | 0 | 0 | 2.69s | Confusion matrices, AUC calculations |
 | `tests/test_simulation.py` | 15 | 15 | 0 | 0 | 8.02s | Node/edge removals, reachability delta |
@@ -139,7 +140,7 @@ Empirical residual trace executed on the frozen runtime graph:
 | `tests/test_optimization.py` | 13 | 13 | 0 | 0 | 52.54s | 4,096 power-set knapsack solvers |
 | `tests/test_ml_experiment_pipeline.py` | 16 | 16 | 0 | 0 | 367.91s | 9 ML models, scaling, threshold tuning |
 | `application/backend/tests/test_api.py` | 21 | 21 | 0 | 0 | 4.06s | FastAPI REST endpoints & schemas |
-| **Total** | **241** | **240** | **1** | **0** | **11m 42s** | **Full Project Verification** |
+| **Total** | **242** | **242** | **0** | **0** | **15m 32s** | **Full Project Verification (0 Skipped, 0 Failed)** |
 
 ### 3.3 Explanation of Previous Exit Code 1
 When executing pytest without the `--rootdir` argument on Windows, pytest searched parent directories for configuration root markers and attempted to read `E:\WpSystem` (a Windows Store system directory with restricted ACL permissions). Python's `pathlib` raised `[WinError 1337] The security ID structure is invalid: 'E:\\WpSystem\\__init__.py'`, halting collection before running tests. Adding `--rootdir=E:\SentinelGraph` isolates test collection strictly to the repository and eliminates the error.

@@ -34,7 +34,7 @@ def parse_lockfile_packages(lock_data: Dict[str, Any]) -> Dict[str, str]:
     # npm lockfile v2/v3 structure: "packages": { "node_modules/foo": { "version": "1.2.3" } }
     packages = lock_data.get("packages")
     if isinstance(packages, dict):
-        # Sort keys so root-level packages ("node_modules/foo") are processed before/over nested ones
+        # Sort keys so root-level packages ("node_modules/foo") are processed before nested ones
         sorted_keys = sorted(packages.keys(), key=lambda k: k.count("node_modules/"))
         for path_key in sorted_keys:
             if not path_key or not isinstance(path_key, str) or "node_modules/" not in path_key:
@@ -47,28 +47,39 @@ def parse_lockfile_packages(lock_data: Dict[str, Any]) -> Dict[str, str]:
                 continue
             ver_clean = ver.strip()
 
-            # Extract leaf package name: handles both normal and nested paths
+            # Record exact path-qualified key for multi-version installation identification
+            resolved[path_key] = ver_clean
+
+            # Extract leaf package name: root-level instances take precedence over nested dependencies
             leaf_name = path_key.split("node_modules/")[-1].strip()
             if leaf_name:
-                resolved[leaf_name] = ver_clean
+                if leaf_name not in resolved or path_key == f"node_modules/{leaf_name}":
+                    resolved[leaf_name] = ver_clean
 
             # If an npm alias is defined via 'name' field in package metadata
             alias_name = meta.get("name")
             if alias_name and isinstance(alias_name, str) and alias_name.strip():
-                resolved[alias_name.strip()] = ver_clean
+                alias_clean = alias_name.strip()
+                if alias_clean not in resolved or path_key == f"node_modules/{leaf_name}":
+                    resolved[alias_clean] = ver_clean
 
     # npm lockfile v1 fallback structure: "dependencies": { "foo": { "version": "1.2.3" } }
     dependencies = lock_data.get("dependencies")
     if isinstance(dependencies, dict):
-        def extract_v1_deps(dep_dict: Dict[str, Any]):
+        def extract_v1_deps(dep_dict: Dict[str, Any], prefix: str = "node_modules/"):
             for dep_name, dep_meta in dep_dict.items():
                 if isinstance(dep_meta, dict):
                     ver = dep_meta.get("version")
-                    if ver and isinstance(ver, str) and dep_name not in resolved:
-                        resolved[dep_name.strip()] = ver.strip()
+                    dep_name_clean = dep_name.strip()
+                    if ver and isinstance(ver, str):
+                        ver_clean = ver.strip()
+                        path_key = f"{prefix}{dep_name_clean}"
+                        resolved[path_key] = ver_clean
+                        if dep_name_clean not in resolved or prefix == "node_modules/":
+                            resolved[dep_name_clean] = ver_clean
                     nested = dep_meta.get("dependencies")
                     if isinstance(nested, dict):
-                        extract_v1_deps(nested)
+                        extract_v1_deps(nested, prefix=f"{prefix}{dep_name_clean}/node_modules/")
         extract_v1_deps(dependencies)
 
     return resolved

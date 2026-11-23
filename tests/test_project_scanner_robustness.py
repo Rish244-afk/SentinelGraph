@@ -114,6 +114,30 @@ class TestProjectScannerRobustness(unittest.TestCase):
         self.assertEqual(resolved.get("nested-pkg"), "1.0.0")
         self.assertEqual(resolved.get("sub-dep"), "2.0.0")
 
+    def test_parse_lockfile_v2_v3_multi_version_and_scoped(self):
+        """Test v2/v3 lockfile multi-version resolution, root precedence, and scoped packages."""
+        lock_v3 = {
+            "name": "multi-version-app",
+            "lockfileVersion": 3,
+            "packages": {
+                "": {"name": "multi-version-app", "version": "1.0.0"},
+                "node_modules/foo": {"version": "1.0.0"},
+                "node_modules/bar/node_modules/foo": {"version": "2.0.0"},
+                "node_modules/@babel/core": {"version": "7.20.0"},
+                "node_modules/my-alias": {"name": "chalk", "version": "4.1.2"}
+            }
+        }
+        resolved = parse_lockfile_packages(lock_v3)
+        # Root-level precedence for flat package name
+        self.assertEqual(resolved.get("foo"), "1.0.0")
+        # Scoped package resolved
+        self.assertEqual(resolved.get("@babel/core"), "7.20.0")
+        # Exact path keys preserved for multi-version identification
+        self.assertEqual(resolved.get("node_modules/foo"), "1.0.0")
+        self.assertEqual(resolved.get("node_modules/bar/node_modules/foo"), "2.0.0")
+        # Alias resolved to target package name
+        self.assertEqual(resolved.get("chalk"), "4.1.2")
+
     def test_analyze_invalid_json(self):
         """Invalid JSON input must raise HTTP 400."""
         res = self.client.post("/api/project/analyze", json={"manifest_content": "{invalid_json: true"})

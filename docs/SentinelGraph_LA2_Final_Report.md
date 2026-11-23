@@ -92,11 +92,13 @@ The empirical dataset bundle was acquired from the live npm registry and the Ope
 
 ## 4. Graph Analytics Engine & Topological Findings
 
-### 4.1 PySpark & NetworkX Analytic Implementation
-The graph engine executes deterministic graph analytics over the verified induced dependency graph:
+### 4.1 Graph Analytics Implementation (NetworkX & Pure-Python)
+The production graph engine executes deterministic graph analytics over the verified induced dependency graph using NetworkX and custom pure-Python algorithms in `src/graph/`:
 - **In-Degree Centrality:** Measures direct citation count (incoming dependencies).
-- **PageRank:** Implemented via deterministic power iteration with damping factor $\alpha = 0.85$, uniform teleportation, and convergence tolerance $1.0 \times 10^{-6}$ (converging in exactly 6 iterations with $L_1$ residual $3.00 \times 10^{-4}$).
+- **PageRank:** Implemented via custom deterministic power iteration (`src/graph/pagerank.py`) with damping factor $\alpha = 0.85$, uniform teleportation, and mean per-node stopping tolerance $1.0 \times 10^{-6}$ (stopping at iteration 6 with total $L_1$ residual $3.001 \times 10^{-4} < 10^{-3}$; unscaled total $L_1 < 10^{-6}$ reached at iteration 10 with identical top rankings, $\rho = 0.9999998$).
 - **Downstream BFS Reachability:** Implemented via cycle-safe breadth-first search on the reversed dependency graph ($B \rightarrow A$), counting distinct reachable upstream consumers (excluding self).
+
+*(Architectural Distinction: Graph construction and graph traversals are executed natively via NetworkX and pure-Python algorithms. PySpark 3.5.9 is utilized in single-machine `local[*]` mode for tabular DataFrame ETL, manifest feature transformation, data partitioning, and Spark MLlib model training. Multi-node distributed Spark GraphX and HDFS clustering are theoretical and not implemented).*
 
 ### 4.2 Top Foundational Hub Packages
 The empirical graph metrics reveal extreme structural concentration in the npm ecosystem:
@@ -240,7 +242,7 @@ Extrapolating to production registry scale ($|V| \approx 3.2 \times 10^6, |E| \a
 
 ## 10. Conclusion & Future Work
 
-SentinelGraph delivers an end-to-end Big Data Analytics solution for software supply chain risk detection and prioritization. By coupling distributed PySpark graph analytics with nine distinct machine learning classifiers and dual-view threshold calibration, the framework solves CVSS triage ties, overcomes class-imbalance collapse, and establishes an academically defensible foundation for DevSecOps triage. Future work will investigate dynamic call-graph reachability, temporal dependency deprecation patterns, and graph neural networks (GNNs).
+SentinelGraph delivers an end-to-end Big Data Analytics solution for software supply chain risk detection and prioritization. By coupling NetworkX topological graph analytics and single-machine PySpark tabular/MLlib pipelines with nine distinct machine learning classifiers and dual-view threshold calibration, the framework solves CVSS triage ties, overcomes class-imbalance collapse, and establishes an academically defensible foundation for DevSecOps triage. Future work will investigate dynamic call-graph reachability, temporal dependency deprecation patterns, and graph neural networks (GNNs).
 
 ---
 

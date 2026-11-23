@@ -55,7 +55,7 @@ E:\SentinelGraph\
 │   ├── ingestion/                   # (Phase 2) npm Registry ingestion client
 │   ├── vulnerabilities/             # (Phase 3) OSV & GitHub Advisory API integration
 │   ├── normalization/               # (Phase 4) Data validation, cleaning, and normalization
-│   ├── graph/                       # (Phase 5) Directed graph construction & PySpark analytics
+│   ├── graph/                       # (Phase 5) Directed graph construction, NetworkX analytics & custom PageRank
 │   ├── prioritization/              # (Phase 6) Explainable package prioritization engine
 │   ├── simulation/                  # (Phase 7) Edge removal & patch counterfactual simulation
 │   ├── optimization/                # (Phase 7) Budget-constrained knapsack remediation
@@ -124,7 +124,8 @@ OK
 - [x] **Phase 4: Data Cleaning, Normalization & Common Tabular Schema**
   - Case-insensitive canonical key normalization, self-loop pruning, isolating exactly 2,223 unique induced runtime edges (out of 4,113 runtime / 14,733 total declarations) across 1,000 canonical packages; 85.0% giant WCC (850 packages) in runtime graph, 99.5% (995 packages) in all-declarations graph.
 - [x] **Phase 5: Directed Dependency Graph Construction & Graph Analytics**
-  - Distributed PySpark analytics: In-Degree Centrality ($C_{\text{in}}$), Power-Iteration PageRank ($PR$), and Downstream BFS Reachability (Blast Radius).
+  - NetworkX & Pure-Python Graph Analytics: Built directed graph (`DiGraph`, `MultiDiGraph`) via NetworkX. Implemented custom deterministic power-iteration PageRank ($PR$, damping $\alpha=0.85$, $tol=10^{-6}$), in-degree centrality, and downstream reversed BFS reachability in `src/graph/`.
+  - Tabular PySpark ETL & MLlib Engine: PySpark 3.5.9 used in single-machine `local[*]` mode for DataFrame ETL, manifest feature transformation, and Spark MLlib model training in `src/pyspark_pipeline/`. (Note: Multi-node Spark GraphX and HDFS are theoretical and not implemented).
 - [x] **Phase 6: Explainable Risk Prioritization & Baseline Benchmarking**
   - Assembled 11 anti-leakage manifest features; implemented 9-model supervised ML suite (Team 21); developed **Dual-View Threshold Calibration ($\tau^*$)** resolving class-imbalance zero-recall collapse.
 - [x] **Phase 7: Simulation, Counterfactual Analysis & Remediation Optimization**

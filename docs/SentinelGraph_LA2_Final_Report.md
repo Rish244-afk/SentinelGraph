@@ -123,26 +123,26 @@ The empirical graph metrics reveal extreme structural concentration in the npm e
 ## 5. Supervised Machine Learning Pipeline & 9-Model Architecture
 
 ### 5.1 Team 21 Allocation & Model Quota
-To satisfy the mandatory LA2 team requirements, each member implements three distinct classifiers:
+To satisfy the mandatory LA2 team requirements, each member implements three distinct classifiers. The experimental pipeline executes on single-machine PySpark in `local[*]` mode. Seven models (Models 1–6 plus Model 7 Multilayer Perceptron) are implemented using Spark MLlib (`pyspark.ml`); Models 8 and 9 are implemented using native Python libraries (`xgboost` and `lightgbm`):
 
-| Member | Functional Domain | Model ID | Model Name | Optimization Algorithm |
+| Member | Functional Domain | Model ID | Model Name | Framework / Optimization Algorithm |
 |:---|:---|:---:|:---|:---|
-| **Member 1** | Baseline Classifiers | **Model 1** | Logistic Regression | Quasi-Newton L-BFGS |
-| | | **Model 2** | Decision Tree Classifier | Recursive Information Gain Partitioning |
-| | | **Model 3** | Gaussian Naive Bayes | Univariate Maximum Likelihood $\mathcal{N}(\mu, \sigma^2)$ |
-| **Member 2** | Margin & Ensemble Classifiers | **Model 4** | Linear Support Vector Machine | Soft-Margin Hinge L-BFGS + Sigmoid Calibration |
-| | | **Model 5** | Random Forest Classifier | Bootstrap Bagging (50 trees, maxDepth=6) |
-| | | **Model 6** | Gradient-Boosted Trees | Sequential Residual Boosting (30 iterations) |
-| **Rishhav T (Team 21)** | Neural Networks & Advanced Boosting | **Model 7** | Multilayer Perceptron (MLP) | Mini-Block Neural Net (Topology `[11, 16, 8, 2]`) |
-| | | **Model 8** | XGBoost Classifier | Scalable Tree Boosting (`xgboost`, Native Local + Colab-ready) |
-| | | **Model 9** | LightGBM Classifier | Leaf-wise Gradient Boosting (`lightgbm`, Native Local + Colab-ready) |
+| **Member 1** | Baseline Classifiers | **Model 1** | Logistic Regression | Spark MLlib (`pyspark.ml`) / Quasi-Newton L-BFGS |
+| | | **Model 2** | Decision Tree Classifier | Spark MLlib (`pyspark.ml`) / Information Gain |
+| | | **Model 3** | Gaussian Naive Bayes | Spark MLlib (`pyspark.ml`) / Maximum Likelihood $\mathcal{N}(\mu, \sigma^2)$ |
+| **Member 2** | Margin & Ensemble Classifiers | **Model 4** | Linear Support Vector Machine | Spark MLlib (`pyspark.ml`) / Soft-Margin Hinge L-BFGS |
+| | | **Model 5** | Random Forest Classifier | Spark MLlib (`pyspark.ml`) / Bootstrap Bagging (50 trees, maxDepth=6) |
+| | | **Model 6** | Gradient-Boosted Trees | Spark MLlib (`pyspark.ml`) / Sequential Residual Boosting (30 iterations) |
+| **Rishhav T (Team 21)** | Neural Networks & Advanced Boosting | **Model 7** | Multilayer Perceptron (MLP) | Spark MLlib (`pyspark.ml`) / Neural Net (Topology `[11, 16, 8, 2]`) |
+| | | **Model 8** | XGBoost Classifier | Native Python (`xgboost`) / Scalable Histogram Boosting |
+| | | **Model 9** | LightGBM Classifier | Native Python (`lightgbm`) / Leaf-wise Gradient Boosting |
 
 ### 5.2 Target Definition & Anti-Leakage Feature Engineering
 - **High Systemic Exposure Target ($Y \in \{0, 1\}$):**
   $$Y_i = \mathbb{I}\big(\text{downstream\_dependents\_count\_runtime}_i \ge 8\big)$$
   This establishes the binary proxy target for high systemic supply chain exposure, classifying packages occupying the top ~20% of the cascading blast radius under the verified runtime dependency graph: exactly **196 Positives (19.6%)** and **804 Negatives (80.4%)**.
   *(Academic Demarcation: This task classifies graph-derived topological exposure from pre-publication manifest declarations. It does NOT predict zero-day vulnerabilities, malicious intent, or exploitability).*
-- **Feature Assembly (11 Permitted Manifest Predictors):** Manifest features (`direct_dependencies_count`, `dev_dependencies_count`, `peer_dependencies_count`, `optional_dependencies_count`, `total_dependencies_count`, `dev_to_direct_ratio`, `is_scoped`, `version_major`, `is_pre_release`, `name_length`, `has_hyphen`) are assembled via `VectorAssembler`. Direct graph centrality metrics (`in_degree`, `out_degree`, `pagerank`, `betweenness`, `downstream`) and vulnerability labels are strictly excluded from the feature vector to prevent direct target leakage. *(Scope Note: While direct graph metrics are excluded, the target itself is derived from the graph topology within the 1,000-package cohort; claims of anti-leakage apply to feature-target column isolation, and models do not claim future-package generalization or ecosystem-wide predictive validity without broader longitudinal evaluation).*
+- **Feature Assembly (11 Permitted Manifest Predictors):** Manifest features (`direct_dependencies_count`, `dev_dependencies_count`, `peer_dependencies_count`, `optional_dependencies_count`, `total_dependencies_count`, `dev_to_direct_ratio`, `is_scoped`, `version_major`, `is_pre_release`, `name_length`, `has_hyphen`) are assembled via `VectorAssembler`. Direct graph centrality metrics (`in_degree`, `out_degree`, `pagerank`, `betweenness`, `downstream`) and vulnerability labels are strictly excluded from the feature vector to prevent direct target leakage. *(Scope Note: While direct graph metrics are excluded, the target itself is derived from the graph topology within the 1,000-package cohort; claims of anti-leakage apply to feature-target column isolation, and models do not claim zero statistical information leakage, future-package generalization, or ecosystem-wide predictive validity without broader longitudinal evaluation).*
 - **Strict Anti-Leakage Scaling:** PySpark `MaxAbsScaler` fits column extrema strictly on the 700-row training set, preventing validation/test information leakage.
 - **Deterministic Stratified Partitioning:** Using window-ranked stratification with fixed seed `42`:
   - **Training Set (70%):** 700 packages (137 Positives / 563 Negatives — 19.57%)

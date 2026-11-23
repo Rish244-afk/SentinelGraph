@@ -169,30 +169,38 @@ All lockfile parsing and package version extraction routines are implemented in 
 | **Unresolved Ranges** | Manifest-Only | When lockfile is omitted, versions remain unpinned (`is_version_resolved = False`, `version_status = "VERSION_UNRESOLVED_RANGE"`). | `application/backend/tests/test_api.py::test_project_analyzer_manifest` | **PASS** |
 | **Malformed JSON** | Any | Invalid JSON string triggers HTTP 400 with structured JSON error payload. | `tests/test_project_scanner_robustness.py::test_analyze_invalid_json` | **PASS** |
 
+### 4.1 Exact Lockfile Assessment Boundary Analysis
+To establish the exact boundary between lockfile parsing and vulnerability assessment, consider a package-lock.json with two installed versions of the same package (e.g., `node_modules/foo` at v1.0.0 and `node_modules/a/node_modules/foo` at v2.0.0):
+1. **Parser-Level Path Distinction:** In `parse_lockfile_packages`, both installation paths remain distinct as dictionary keys (`resolved["node_modules/foo"] = "1.0.0"` and `resolved["node_modules/a/node_modules/foo"] = "2.0.0"`).
+2. **Parser-Level Version Distinction:** Both versions remain distinct within their path keys in the returned dictionary. For the bare package key (`"foo"`), root-level precedence is strictly enforced, mapping `"foo"` to `"1.0.0"`.
+3. **Vulnerability Matching Pass-Through:** In `/api/project/analyze`, the scanner iterates over top-level direct dependencies declared in `package.json` (`raw_deps`, `raw_dev_deps`, `raw_peer_deps`, `raw_opt_deps`). The nested transitive version (`2.0.0`) is **NOT** passed to vulnerability matching. Only the root-resolved version (`1.0.0`) is queried against the canonical database.
+4. **API Response Representation:** The final API response aggregates/flattens dependencies to top-level package declarations (`len(res["dependencies"]) == 1`). The nested installation is omitted from the dependency list and is not assessed independently.
+5. **Canonical Database Multi-Version Constraint:** SentinelGraph's canonical knowledge base (`assessments_by_pkg`) is indexed by unique package name (`package_name`) across the 1,000-package corpus. It contains exactly one canonical record and evaluated version per package name, and does not support multi-version entries for the same package.
+
 ---
 
 ## 5. Section 4 — Machine Learning Artifact & Target Consistency
 
 ### 5.1 Confirmation of Nine Models
-All nine models exist, are trained, and have saved evaluation artifacts in `artifacts/ml_experiments/all_model_metrics.csv` and `all_model_summary.json`:
+All nine models exist, are trained, and have saved evaluation artifacts in `artifacts/ml_experiments/all_model_metrics.csv` and `all_model_summary.json`. The experimental pipeline executes on single-machine PySpark in `local[*]` mode. Seven models use Spark MLlib (`pyspark.ml`), while XGBoost and LightGBM use native Python library implementations:
 
 | Model ID | Member | Model Name | Algorithm Family | Framework | Test Set PR-AUC | Test Set ROC-AUC | Optimal $\tau^*$ | View B $F_1$ |
 |:---:|:---|:---|:---|:---|:---:|:---:|:---:|:---:|
-| **1** | Member 1 | Logistic Regression | Linear Baseline | `pyspark.ml` | 0.2905 | 0.6061 | 0.19 | 0.3407 |
-| **2** | Member 1 | Decision Tree Classifier | Tree Baseline | `pyspark.ml` | 0.2723 | 0.5854 | 0.13 | 0.3838 |
-| **3** | Member 1 | Gaussian Naive Bayes | Probabilistic | `pyspark.ml` | 0.3684 | 0.7272 | 0.93 | 0.3968 |
-| **4** | Member 2 | Linear Support Vector Machine | Margin Classifier | `pyspark.ml` | 0.2346 | 0.6181 | 0.25 | 0.3333 |
-| **5** | Member 2 | Random Forest Classifier | Tree Bagging | `pyspark.ml` | 0.3339 | 0.6797 | 0.21 | 0.4040 |
-| **6** | Member 2 | Gradient-Boosted Trees | Sequential Boosting | `pyspark.ml` | 0.3410 | 0.7019 | 0.21 | **0.4884** |
-| **7** | Rishhav T | Multilayer Perceptron (MLP) | Neural Network `[11,16,8,2]` | `pyspark.ml` | **0.3931** | **0.7133** | 0.37 | 0.4412 |
-| **8** | Rishhav T | XGBoost Classifier | Histogram Boosting | `xgboost` | 0.3551 | 0.6992 | 0.25 | 0.4250 |
-| **9** | Rishhav T | LightGBM Classifier | Leaf-wise GOSS | `lightgbm` | 0.3413 | 0.7033 | 0.19 | 0.4043 |
+| **1** | Member 1 | Logistic Regression | Linear Baseline | Spark MLlib (`pyspark.ml`) | 0.2905 | 0.6061 | 0.19 | 0.3407 |
+| **2** | Member 1 | Decision Tree Classifier | Tree Baseline | Spark MLlib (`pyspark.ml`) | 0.2723 | 0.5854 | 0.13 | 0.3838 |
+| **3** | Member 1 | Gaussian Naive Bayes | Probabilistic | Spark MLlib (`pyspark.ml`) | 0.3684 | 0.7272 | 0.93 | 0.3968 |
+| **4** | Member 2 | Linear Support Vector Machine | Margin Classifier | Spark MLlib (`pyspark.ml`) | 0.2346 | 0.6181 | 0.25 | 0.3333 |
+| **5** | Member 2 | Random Forest Classifier | Tree Bagging | Spark MLlib (`pyspark.ml`) | 0.3339 | 0.6797 | 0.21 | 0.4040 |
+| **6** | Member 2 | Gradient-Boosted Trees | Sequential Boosting | Spark MLlib (`pyspark.ml`) | 0.3410 | 0.7019 | 0.21 | **0.4884** |
+| **7** | Rishhav T | Multilayer Perceptron (MLP) | Neural Network `[11,16,8,2]` | Spark MLlib (`pyspark.ml`) | **0.3931** | **0.7133** | 0.37 | 0.4412 |
+| **8** | Rishhav T | XGBoost Classifier | Histogram Boosting | Native Python (`xgboost`) | 0.3551 | 0.6992 | 0.25 | 0.4250 |
+| **9** | Rishhav T | LightGBM Classifier | Leaf-wise GOSS | Native Python (`lightgbm`) | 0.3413 | 0.7033 | 0.19 | 0.4043 |
 
 ### 5.2 Verification of ML Pipeline Invariants
 1. **Target Definition:** All 9 models were trained on the reach-8 target:
    $$Y_i = \mathbb{I}\big(\text{downstream\_dependents\_count\_runtime}_i \ge 8\big)$$
    yielding exactly **196 Positives (19.6%)** and **804 Negatives (80.4%)**.
-2. **11 Manifest Features (Zero Leakage):** Features are strictly limited to manifest-observable declarations (`direct_dependencies_count`, `dev_dependencies_count`, `peer_dependencies_count`, `optional_dependencies_count`, `total_dependencies_count`, `dev_to_direct_ratio`, `is_scoped`, `version_major`, `is_pre_release`, `name_length`, `has_hyphen`). Graph metrics and vulnerability labels are completely excluded.
+2. **11 Manifest Predictors (Target Isolation):** Features are strictly limited to manifest-observable declarations (`direct_dependencies_count`, `dev_dependencies_count`, `peer_dependencies_count`, `optional_dependencies_count`, `total_dependencies_count`, `dev_to_direct_ratio`, `is_scoped`, `version_major`, `is_pre_release`, `name_length`, `has_hyphen`). Direct graph centrality metrics and vulnerability labels are completely excluded from the feature vector to prevent direct target leakage. Claims of anti-leakage apply strictly to feature-target column isolation within the canonical cohort; models do not claim zero statistical information leakage or external generalization beyond the dataset.
 3. **MLP Architecture:** Verified as `[11, 16, 8, 2]` (11 inputs $\rightarrow$ 16 hidden $\rightarrow$ 8 hidden $\rightarrow$ 2 outputs) in `src/pyspark_pipeline/member3_models.py`.
 4. **Stratified Split (Seed 42):**
    - Train (70%): 700 packages (137 positive, 563 negative — 19.57%)

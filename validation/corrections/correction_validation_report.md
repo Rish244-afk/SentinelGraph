@@ -16,7 +16,7 @@ This validation document certifies that all confirmed defects, mathematical disc
 ### Strict Invariants Maintained
 1. **Zero Baseline Mutation:** All 21 canonical dataset files in `dataset_bundle/processed/` match their original SHA-256 hashes 100% against `validation/phase13/pre_audit_baseline_hashes.json`. No frozen research data was altered or deleted.
 2. **Dedicated Branch Isolation:** All corrections, schema additions, bug fixes, and documentation synchronizations are isolated on the dedicated branch `research-corrections`.
-3. **Reproducibility Guarantee:** All 241 unit, integration, graph, and API tests executed natively across Python 3.11, PySpark 3.5.9, and React 18 TypeScript with **0 failures and 0 skips**.
+3. **Reproducibility Guarantee:** All 242 unit, integration, graph, and API tests executed natively across Python 3.11, PySpark 3.5.9, and React 18 TypeScript with **0 failures and 0 skips** (expanded from baseline 241 with dedicated lockfile multi-version test).
 4. **No Unrequested Remote Pushes:** Zero changes pushed to GitHub remote `origin`.
 
 ---

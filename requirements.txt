@@ -1,23 +1,21 @@
-# SentinelGraph - Dependency Manifest
+# SentinelGraph - Core Dependency Manifest
 # Large-Scale Dependency Graph Analytics for Software Supply Chain Risk Detection and Prioritization
-# Python 3.11+
+# Pinned to verified project Python 3.11.9 environment
 
-# --- Phase 1: Core Configuration & Schema Baseline ---
+# --- Core Configuration & Data Validation Baseline ---
 pyyaml==6.0.3
 
-# --- Phase 2 & 3: Ingestion, Semver Normalization & Graph Analytics ---
+# --- Graph Analytics, Ingestion & SemVer Normalization ---
 networkx==3.6.1
 semver==3.1.0
 packaging==26.3
 
-# --- Technical Architecture Note on Scientific Dependencies ---
-# Note: numpy and scipy are intentionally excluded. SentinelGraph vendors and uses
-# pure-Python implementations (e.g. src/graph/pagerank.py for deterministic power iteration)
-# to avoid 50+ MB compiled C-extensions, ensuring lightweight execution, environment
-# portability, and exact numerical determinism without external binary dependencies.
+# --- Numerical & Scientific Dependencies ---
+# Note: Core graph algorithms in src/graph/ (e.g. custom deterministic power-iteration PageRank
+# in src/graph/pagerank.py and reversed BFS reachability) are implemented in pure Python.
+# NumPy is included in the project environment for scientific array processing and data exchange
+# across tabular and machine learning subsystems.
+numpy==2.4.6
 
-# --- Optional / Future Phases (Visualization & Big Data) ---
-# pyspark>=3.5.0
-# matplotlib>=3.8.0
-# plotly>=5.18.0
-# pytest>=8.0.0
+# --- Testing & Verification Suite ---
+pytest==9.1.1

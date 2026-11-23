@@ -1,0 +1,15 @@
+# SentinelGraph - Web Application & Backend API Dependencies
+# Pinned to verified project Python 3.11.9 environment
+
+# --- Core Baseline ---
+-r requirements.txt
+
+# --- FastAPI & ASGI Web Server ---
+fastapi==0.150.0
+uvicorn==0.54.0
+starlette==1.9.0
+pydantic==2.14.1
+anyio==4.15.1
+
+# --- HTTP Client & Integration Testing ---
+httpx==0.28.1

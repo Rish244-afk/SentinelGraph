@@ -1,0 +1,13 @@
+# SentinelGraph - Machine Learning & Distributed Analytics Dependencies
+# Pinned to verified project Python 3.11.9 environment
+
+# --- Core Baseline ---
+-r requirements.txt
+
+# --- Apache Spark & PySpark MLlib (local[*] mode) ---
+pyspark==3.5.9
+pyarrow==26.0.1
+
+# --- Gradient Boosting & Tree Ensembles ---
+xgboost==3.2.0
+lightgbm==4.7.0

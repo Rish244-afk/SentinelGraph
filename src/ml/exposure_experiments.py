@@ -252,6 +252,7 @@ def run_exposure_experiments(
         exp_records: List[ExposureEvaluationRecord] = []
         trained_models: Dict[str, Any] = {}
         calibrated_thresholds: Dict[str, float] = {}
+        val_records: Dict[str, ExposureEvaluationRecord] = {}
 
         for model_name, clf in models.items():
             t0 = time.time()
@@ -263,9 +264,22 @@ def run_exposure_experiments(
             calibrated_thresholds[model_name] = tau_star
             trained_models[model_name] = clf
 
+            # Validation record evaluated strictly on validation set for model selection
+            rec_val = evaluate_classifier_predictions(
+                y_true=y_val,
+                y_prob=val_probs,
+                threshold=tau_star,
+                experiment_id=exp_id,
+                feature_count=len(feature_names),
+                model_name=model_name,
+                view=f"Validation (tau*={tau_star:.2f})",
+                train_time=t_fit,
+            )
+            val_records[model_name] = rec_val
+
             test_probs = clf.predict_proba(X_test_s)[:, 1]
 
-            # View A (Default 0.50)
+            # View A (Default 0.50) - Exploratory test comparison
             rec_a = evaluate_classifier_predictions(
                 y_true=y_test,
                 y_prob=test_probs,
@@ -278,7 +292,7 @@ def run_exposure_experiments(
             )
             exp_records.append(rec_a)
 
-            # View B (Calibrated tau*)
+            # View B (Calibrated tau*) - Single-pass test evaluation with frozen tau*
             rec_b = evaluate_classifier_predictions(
                 y_true=y_test,
                 y_prob=test_probs,
@@ -291,9 +305,14 @@ def run_exposure_experiments(
             )
             exp_records.append(rec_b)
 
-        # Select best model for this experiment under View B
-        view_b_records = [r for r in exp_records if "View B" in r.view]
-        best_exp_rec = max(view_b_records, key=lambda r: (r.f1_score, r.pr_auc, r.roc_auc))
+        # Select best model for this experiment STRICTLY on validation performance
+        best_model_name = max(
+            val_records.keys(),
+            key=lambda m: (val_records[m].f1_score, val_records[m].pr_auc, val_records[m].roc_auc)
+        )
+        best_val_rec = val_records[best_model_name]
+        best_threshold = calibrated_thresholds[best_model_name]
+        best_test_rec = next(r for r in exp_records if r.model_name == best_model_name and "View B" in r.view)
 
         trained_artifacts["experiments"][exp_id] = {
             "feature_names": feature_names,
@@ -301,27 +320,41 @@ def run_exposure_experiments(
             "scaler": scaler,
             "models": trained_models,
             "calibrated_thresholds": calibrated_thresholds,
-            "best_model_name": best_exp_rec.model_name,
-            "best_threshold": best_exp_rec.decision_threshold,
-            "best_metrics": best_exp_rec.to_dict(),
+            "best_model_name": best_model_name,
+            "best_threshold": best_threshold,
+            "validation_metrics": best_val_rec.to_dict(),
+            "untouched_test_metrics": best_test_rec.to_dict(),
+            "best_metrics": best_test_rec.to_dict(),
         }
         all_records.extend(exp_records)
 
-    # Global Best Model across all experiments
-    view_b_all = [r for r in all_records if "View B" in r.view]
-    overall_best_rec = max(view_b_all, key=lambda r: (r.f1_score, r.pr_auc, r.roc_auc))
+    # Global Best Model across all experiments selected STRICTLY on validation metrics
+    overall_best_exp = max(
+        trained_artifacts["experiments"].keys(),
+        key=lambda e: (
+            trained_artifacts["experiments"][e]["validation_metrics"]["f1_score"],
+            trained_artifacts["experiments"][e]["validation_metrics"]["pr_auc"],
+            trained_artifacts["experiments"][e]["validation_metrics"]["roc_auc"],
+        ),
+    )
+    overall_best_model_name = trained_artifacts["experiments"][overall_best_exp]["best_model_name"]
+    overall_best_rec = next(
+        r for r in all_records
+        if r.experiment_id == overall_best_exp and r.model_name == overall_best_model_name and "View B" in r.view
+    )
+    overall_best_val = trained_artifacts["experiments"][overall_best_exp]["validation_metrics"]
+
     logger.info(
-        "Overall Best Model: %s (%s) with F1=%.4f (PR=%.4f, ROC=%.4f) at tau*=%.2f",
-        overall_best_rec.model_name,
-        overall_best_rec.experiment_id,
+        "Overall Best Model (Validation-Selected): %s (%s) with Val-F1=%.4f, Test-F1=%.4f at tau*=%.2f",
+        overall_best_model_name,
+        overall_best_exp,
+        overall_best_val["f1_score"],
         overall_best_rec.f1_score,
-        overall_best_rec.pr_auc,
-        overall_best_rec.roc_auc,
         overall_best_rec.decision_threshold,
     )
 
     # Serialize artifacts
-    _save_exposure_artifacts(out_dir, all_records, trained_artifacts, overall_best_rec)
+    _save_exposure_artifacts(out_dir, all_records, trained_artifacts, overall_best_rec, overall_best_val)
 
     return all_records, trained_artifacts
 
@@ -331,6 +364,7 @@ def _save_exposure_artifacts(
     records: List[ExposureEvaluationRecord],
     trained_artifacts: Dict[str, Any],
     overall_best_rec: ExposureEvaluationRecord,
+    overall_best_val: Dict[str, Any],
 ) -> None:
     """Save metrics JSON, metrics CSV, models, and metadata."""
     # 1. Full exposure experiments metrics JSON & CSV
@@ -368,37 +402,48 @@ def _save_exposure_artifacts(
     # 2. Save experiment package models bundle
     joblib.dump(trained_artifacts, out_dir / "exposure_models_bundle.joblib")
 
-    # 3. Save best model and preprocessor (overall and baseline E1 compatibility)
+    # 3. Save research winning model and preprocessor
     best_exp_data = trained_artifacts["experiments"][overall_best_rec.experiment_id]
     best_model_obj = best_exp_data["models"][overall_best_rec.model_name]
-    joblib.dump(best_model_obj, out_dir / "best_model.joblib")
-    joblib.dump(best_exp_data["scaler"], out_dir / "preprocessor.joblib")
+    joblib.dump(best_model_obj, out_dir / "exposure_best_model.joblib")
+    joblib.dump(best_exp_data["scaler"], out_dir / "exposure_best_preprocessor.joblib")
 
-    # 4. Save model metadata
+    # 4. Save research model metadata
     metadata = {
         "version": "2.0.0",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "task": "Systemic Exposure Prediction (downstream_dependents_count_runtime >= 8)",
+        "selection_protocol": "Validation-Only Selection (Model and tau* selected on 150-instance validation partition; test evaluated once)",
         "selected_model": overall_best_rec.model_name,
         "selected_experiment": overall_best_rec.experiment_id,
         "selected_feature_count": overall_best_rec.feature_count,
         "calibrated_decision_threshold": overall_best_rec.decision_threshold,
+        "validation_performance": overall_best_val,
+        "untouched_test_performance": overall_best_rec.to_dict(),
         "selection_rationale": (
-            f"{overall_best_rec.model_name} on {overall_best_rec.experiment_id} achieved the highest "
-            f"F1-score ({overall_best_rec.f1_score:.4f}) with precision {overall_best_rec.precision:.4f}, "
-            f"recall {overall_best_rec.recall:.4f}, PR-AUC {overall_best_rec.pr_auc:.4f}, and ROC-AUC "
-            f"{overall_best_rec.roc_auc:.4f} at tau*={overall_best_rec.decision_threshold:.2f}."
+            f"{overall_best_rec.model_name} on {overall_best_rec.experiment_id} was selected based strictly on validation partition "
+            f"F1-score ({overall_best_val['f1_score']:.4f}) with PR-AUC {overall_best_val['pr_auc']:.4f} and ROC-AUC {overall_best_val['roc_auc']:.4f} "
+            f"at tau*={overall_best_rec.decision_threshold:.2f}. On the frozen test partition evaluated once, it achieved F1={overall_best_rec.f1_score:.4f}."
         ),
-        "best_metrics": overall_best_rec.to_dict(),
-        "academic_limitation": (
-            "Predicts dependency-network systemic exposure based on observed topological and "
-            "metadata features. Does NOT predict vulnerability exploitability or code malice."
+        "graph_transductive_disclosure": (
+            "E3, E4, and E5 graph topological features were constructed over the full observed dependency graph, "
+            "operating under a transductive evaluation setting. Inductive cold-start generalization to unobserved "
+            "nodes is not claimed without re-linking."
+        ),
+        "vulnerability_relevance_disclosure": (
+            "Adding available OSV vulnerability features (E5 vs E4) did not produce a measurable improvement in the "
+            "evaluated exposure experiment. Vulnerability defect status remains distinct from structural dependency exposure "
+            "and composite risk prioritization."
+        ),
+        "temporal_validity_disclosure": (
+            "Enhanced metadata features such as total_releases_count reflect the cross-sectional repository snapshot at dataset capture date. "
+            "Prospective initial-publish predictions at T0 cannot assume cumulative lifetime release counts."
         ),
     }
-    with open(out_dir / "model_metadata.json", "w", encoding="utf-8") as f:
+    with open(out_dir / "exposure_model_metadata.json", "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
 
-    # 5. Save feature schema for the selected experiment
+    # 5. Save feature schema for the research selected experiment
     schema = {
         "experiment_id": overall_best_rec.experiment_id,
         "feature_count": overall_best_rec.feature_count,
@@ -410,7 +455,7 @@ def _save_exposure_artifacts(
             "policy": "downstream_dependents_count_runtime >= 8",
         },
     }
-    with open(out_dir / "feature_schema.json", "w", encoding="utf-8") as f:
+    with open(out_dir / "exposure_feature_schema.json", "w", encoding="utf-8") as f:
         json.dump(schema, f, indent=2)
 
     # 6. Backward compatibility: six_model_metrics.json / csv for E1 baseline

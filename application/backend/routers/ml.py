@@ -41,6 +41,8 @@ ARTIFACTS_ML_DIR = REPO_ROOT / "artifacts" / "ml_models"
 EXPOSURE_EXPERIMENTS_JSON = ARTIFACTS_ML_DIR / "exposure_experiments_metrics.json"
 EXPOSURE_METADATA_JSON = ARTIFACTS_ML_DIR / "model_metadata.json"
 EXPOSURE_SCHEMA_JSON = ARTIFACTS_ML_DIR / "feature_schema.json"
+EXPOSURE_RESEARCH_METADATA_JSON = ARTIFACTS_ML_DIR / "exposure_model_metadata.json"
+EXPOSURE_RESEARCH_SCHEMA_JSON = ARTIFACTS_ML_DIR / "exposure_feature_schema.json"
 SIX_MODELS_JSON_PATH = ARTIFACTS_ML_DIR / "six_model_metrics.json"
 HISTORICAL_METRICS_CSV_PATH = REPO_ROOT / "artifacts" / "ml_experiments" / "all_model_metrics.csv"
 
@@ -174,7 +176,8 @@ def load_nine_model_metrics() -> List[Dict[str, Any]]:
 def get_exposure_experiments() -> Dict[str, Any]:
     """Retrieve all Task 1 exposure experiment results across E1..E5."""
     metrics = load_json_file(EXPOSURE_EXPERIMENTS_JSON, "Exposure experiments metrics")
-    metadata = load_json_file(EXPOSURE_METADATA_JSON, "Exposure model metadata")
+    meta_path = EXPOSURE_RESEARCH_METADATA_JSON if EXPOSURE_RESEARCH_METADATA_JSON.exists() else EXPOSURE_METADATA_JSON
+    metadata = load_json_file(meta_path, "Exposure model metadata")
     return {
         "task": "Systemic Exposure Prediction (downstream_dependents_count_runtime >= 8)",
         "experiments": ["E1", "E2", "E3", "E4", "E5"],
@@ -196,8 +199,10 @@ def get_exposure_experiments() -> Dict[str, Any]:
 @router.get("/ml/exposure/best-model")
 def get_exposure_best_model() -> Dict[str, Any]:
     """Retrieve Task 1 best model details, selection rationale, and feature schema."""
-    metadata = load_json_file(EXPOSURE_METADATA_JSON, "Exposure model metadata")
-    schema = load_json_file(EXPOSURE_SCHEMA_JSON, "Exposure feature schema")
+    meta_path = EXPOSURE_RESEARCH_METADATA_JSON if EXPOSURE_RESEARCH_METADATA_JSON.exists() else EXPOSURE_METADATA_JSON
+    schema_path = EXPOSURE_RESEARCH_SCHEMA_JSON if EXPOSURE_RESEARCH_SCHEMA_JSON.exists() else EXPOSURE_SCHEMA_JSON
+    metadata = load_json_file(meta_path, "Exposure model metadata")
+    schema = load_json_file(schema_path, "Exposure feature schema")
     return {
         "model_metadata": metadata,
         "feature_schema": schema,

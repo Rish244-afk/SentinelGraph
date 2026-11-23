@@ -1,25 +1,25 @@
 experiment_id,feature_count,model_name,mae,rmse,r2_score,spearman_rho,training_time_seconds
-R1,21,CatBoost,10.6459,12.4655,0.1166,0.3697,0.5439
-R1,21,Extra Trees,10.3608,12.1683,0.1582,0.4245,0.1015
-R1,21,HistGradientBoosting,10.5081,12.4884,0.1133,0.3739,0.4034
-R1,21,Gradient Boosting,10.6653,12.6009,0.0973,0.3561,0.1458
-R1,21,CatBoost + Extra Trees (Hybrid),10.4021,12.1877,0.1555,0.4226,0.5152
-R1,21,HistGradientBoosting + AdaBoost (Hybrid),10.4547,12.2449,0.1475,0.4155,0.6142
-R2,32,CatBoost,0.9783,1.5081,0.9871,0.9632,0.434
+R1,21,CatBoost,10.6459,12.4655,0.1166,0.3697,0.6484
+R1,21,Extra Trees,10.3608,12.1683,0.1582,0.4245,0.3123
+R1,21,HistGradientBoosting,10.5081,12.4884,0.1133,0.3739,0.2698
+R1,21,Gradient Boosting,10.6653,12.6009,0.0973,0.3561,0.1862
+R1,21,CatBoost + Extra Trees (Hybrid),10.4021,12.1877,0.1555,0.4226,0.6262
+R1,21,HistGradientBoosting + AdaBoost (Hybrid),10.4547,12.2449,0.1475,0.4155,0.5345
+R2,32,CatBoost,0.9783,1.5081,0.9871,0.9632,0.4106
 R2,32,Extra Trees,0.9607,1.2622,0.9909,0.9645,0.1707
-R2,32,HistGradientBoosting,0.8778,1.2148,0.9916,0.9637,0.4674
-R2,32,Gradient Boosting,0.8148,1.1503,0.9925,0.9641,0.1886
-R2,32,CatBoost + Extra Trees (Hybrid),0.9259,1.2757,0.9907,0.9643,0.6741
-R2,32,HistGradientBoosting + AdaBoost (Hybrid),1.278,1.8606,0.9803,0.9604,0.6094
-R3,29,CatBoost,10.6996,12.4554,0.118,0.3654,0.4266
-R3,29,Extra Trees,10.3462,12.1186,0.165,0.4324,0.1523
-R3,29,HistGradientBoosting,10.5081,12.4884,0.1133,0.3739,0.2406
-R3,29,Gradient Boosting,10.659,12.5461,0.1051,0.3694,0.1542
-R3,29,CatBoost + Extra Trees (Hybrid),10.4588,12.1816,0.1563,0.4171,0.7746
-R3,29,HistGradientBoosting + AdaBoost (Hybrid),10.4341,12.207,0.1528,0.413,0.5525
-R4,40,CatBoost,0.7003,1.0329,0.9939,0.965,0.224
-R4,40,Extra Trees,0.8317,1.203,0.9918,0.9659,0.1423
-R4,40,HistGradientBoosting,0.8778,1.2148,0.9916,0.9637,0.387
-R4,40,Gradient Boosting,0.6384,0.9535,0.9948,0.996,0.2598
-R4,40,CatBoost + Extra Trees (Hybrid),0.7258,1.0665,0.9935,0.965,0.5408
-R4,40,HistGradientBoosting + AdaBoost (Hybrid),1.1194,1.6543,0.9844,0.9616,0.4114
+R2,32,HistGradientBoosting,0.8778,1.2148,0.9916,0.9637,0.3216
+R2,32,Gradient Boosting,0.8148,1.1503,0.9925,0.9641,0.2192
+R2,32,CatBoost + Extra Trees (Hybrid),0.9259,1.2757,0.9907,0.9643,0.7962
+R2,32,HistGradientBoosting + AdaBoost (Hybrid),1.278,1.8606,0.9803,0.9604,0.6081
+R3,29,CatBoost,10.6996,12.4554,0.118,0.3654,0.4286
+R3,29,Extra Trees,10.3462,12.1186,0.165,0.4324,0.1147
+R3,29,HistGradientBoosting,10.5081,12.4884,0.1133,0.3739,0.2291
+R3,29,Gradient Boosting,10.659,12.5461,0.1051,0.3694,0.1559
+R3,29,CatBoost + Extra Trees (Hybrid),10.4588,12.1816,0.1563,0.4171,0.5805
+R3,29,HistGradientBoosting + AdaBoost (Hybrid),10.4341,12.207,0.1528,0.413,0.3392
+R4,40,CatBoost,0.7003,1.0329,0.9939,0.965,0.3152
+R4,40,Extra Trees,0.8317,1.203,0.9918,0.9659,0.2202
+R4,40,HistGradientBoosting,0.8778,1.2148,0.9916,0.9637,0.2547
+R4,40,Gradient Boosting,0.6384,0.9535,0.9948,0.996,0.2231
+R4,40,CatBoost + Extra Trees (Hybrid),0.7258,1.0665,0.9935,0.965,0.7934
+R4,40,HistGradientBoosting + AdaBoost (Hybrid),1.1194,1.6543,0.9844,0.9616,0.6842

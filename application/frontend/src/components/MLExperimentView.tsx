@@ -339,11 +339,16 @@ export const MLExperimentView: React.FC = () => {
           {/* Academic Limitation Banner */}
           <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-start space-x-3 text-amber-200 text-xs">
             <Info className="w-5 h-5 flex-shrink-0 text-amber-400 mt-0.5" />
-            <div>
-              <span className="font-bold text-amber-300 uppercase tracking-wide mr-2">Scientific Framing:</span>
-              Task 1 predicts <strong>graph-derived systemic exposure</strong> (downstream dependents blast radius &ge; 8)
-              derived from the induced runtime dependency network. It does <em>not</em> predict software vulnerability
-              presence or malware. Graph features describe positions in the observed 1,000-node runtime network (transductive evaluation).
+            <div className="space-y-1">
+              <div>
+                <span className="font-bold text-amber-300 uppercase tracking-wide mr-2">Scientific Framing:</span>
+                Task 1 predicts <strong>graph-derived systemic exposure</strong> (downstream dependents blast radius &ge; 8)
+                derived from the induced runtime dependency network. It does <em>not</em> predict software vulnerability
+                presence or malware.
+              </div>
+              <div className="text-amber-200/80">
+                <strong>Transductive &amp; Temporal Disclosures:</strong> Graph metrics (E3–E5) are evaluated in a transductive setting on the observed 1,000-node graph (inductive cold-start generalization to unobserved external nodes is not claimed). Enhanced metadata features reflect cumulative cross-sectional snapshot state. Adding available OSV vulnerability features (E5 vs E4) did not produce a measurable improvement in exposure prediction.
+              </div>
             </div>
           </div>
 
@@ -599,14 +604,19 @@ export const MLExperimentView: React.FC = () => {
           {/* Scientific Disclaimer Alert */}
           <div className="p-4 bg-indigo-950/40 border border-indigo-500/30 rounded-xl flex items-start space-x-3 text-indigo-200 text-xs">
             <Info className="w-5 h-5 flex-shrink-0 text-indigo-400 mt-0.5" />
-            <div>
-              <span className="font-bold text-white uppercase tracking-wide mr-2">M7 Surrogate Framing:</span>
-              Task 2 investigates learning SentinelGraph's multi-metric risk ranking formula:
-              <code className="mx-1 px-1.5 py-0.5 bg-slate-800 rounded text-amber-300 font-mono">
-                M7 = 0.5 &times; S_vuln + 0.5 &times; S_graph
-              </code>
-              This operates as an explicit machine learning surrogate to evaluate whether ML models can approximate
-              analytical multi-metric cybersecurity triage when graph or vulnerability features are withheld or provided.
+            <div className="space-y-1">
+              <div>
+                <span className="font-bold text-white uppercase tracking-wide mr-2">M7 Surrogate Framing:</span>
+                Task 2 investigates learning SentinelGraph's multi-metric risk ranking formula:
+                <code className="mx-1 px-1.5 py-0.5 bg-slate-800 rounded text-amber-300 font-mono">
+                  M7 = 0.5 &times; S_vuln + 0.5 &times; S_graph
+                </code>
+                This operates as an explicit machine learning surrogate to evaluate whether ML models can approximate
+                analytical multi-metric cybersecurity triage when graph or vulnerability features are withheld or provided.
+              </div>
+              <div className="text-indigo-200/80">
+                <strong>Cutoff &amp; Real-World Disclosures:</strong> Evaluated across retrospective cohort-relative cutoffs (Top 20% = 40.17) and prospective-safe training-derived cutoffs (Top 20% = 40.34, F1=0.9388). High surrogate accuracy demonstrates formula learnability without direct target leakage, NOT real-world incident probabilities.
+              </div>
             </div>
           </div>
 

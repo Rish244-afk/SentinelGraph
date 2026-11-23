@@ -8,7 +8,7 @@
       "rmse": 12.4655,
       "r2_score": 0.1166,
       "spearman_rho": 0.3697,
-      "training_time_seconds": 0.5439
+      "training_time_seconds": 0.6484
     },
     {
       "experiment_id": "R1",
@@ -18,7 +18,7 @@
       "rmse": 12.1683,
       "r2_score": 0.1582,
       "spearman_rho": 0.4245,
-      "training_time_seconds": 0.1015
+      "training_time_seconds": 0.3123
     },
     {
       "experiment_id": "R1",
@@ -28,7 +28,7 @@
       "rmse": 12.4884,
       "r2_score": 0.1133,
       "spearman_rho": 0.3739,
-      "training_time_seconds": 0.4034
+      "training_time_seconds": 0.2698
     },
     {
       "experiment_id": "R1",
@@ -38,7 +38,7 @@
       "rmse": 12.6009,
       "r2_score": 0.0973,
       "spearman_rho": 0.3561,
-      "training_time_seconds": 0.1458
+      "training_time_seconds": 0.1862
     },
     {
       "experiment_id": "R1",
@@ -48,7 +48,7 @@
       "rmse": 12.1877,
       "r2_score": 0.1555,
       "spearman_rho": 0.4226,
-      "training_time_seconds": 0.5152
+      "training_time_seconds": 0.6262
     },
     {
       "experiment_id": "R1",
@@ -58,7 +58,7 @@
       "rmse": 12.2449,
       "r2_score": 0.1475,
       "spearman_rho": 0.4155,
-      "training_time_seconds": 0.6142
+      "training_time_seconds": 0.5345
     },
     {
       "experiment_id": "R2",
@@ -68,7 +68,7 @@
       "rmse": 1.5081,
       "r2_score": 0.9871,
       "spearman_rho": 0.9632,
-      "training_time_seconds": 0.434
+      "training_time_seconds": 0.4106
     },
     {
       "experiment_id": "R2",
@@ -88,7 +88,7 @@
       "rmse": 1.2148,
       "r2_score": 0.9916,
       "spearman_rho": 0.9637,
-      "training_time_seconds": 0.4674
+      "training_time_seconds": 0.3216
     },
     {
       "experiment_id": "R2",
@@ -98,7 +98,7 @@
       "rmse": 1.1503,
       "r2_score": 0.9925,
       "spearman_rho": 0.9641,
-      "training_time_seconds": 0.1886
+      "training_time_seconds": 0.2192
     },
     {
       "experiment_id": "R2",
@@ -108,7 +108,7 @@
       "rmse": 1.2757,
       "r2_score": 0.9907,
       "spearman_rho": 0.9643,
-      "training_time_seconds": 0.6741
+      "training_time_seconds": 0.7962
     },
     {
       "experiment_id": "R2",
@@ -118,7 +118,7 @@
       "rmse": 1.8606,
       "r2_score": 0.9803,
       "spearman_rho": 0.9604,
-      "training_time_seconds": 0.6094
+      "training_time_seconds": 0.6081
     },
     {
       "experiment_id": "R3",
@@ -128,7 +128,7 @@
       "rmse": 12.4554,
       "r2_score": 0.118,
       "spearman_rho": 0.3654,
-      "training_time_seconds": 0.4266
+      "training_time_seconds": 0.4286
     },
     {
       "experiment_id": "R3",
@@ -138,7 +138,7 @@
       "rmse": 12.1186,
       "r2_score": 0.165,
       "spearman_rho": 0.4324,
-      "training_time_seconds": 0.1523
+      "training_time_seconds": 0.1147
     },
     {
       "experiment_id": "R3",
@@ -148,7 +148,7 @@
       "rmse": 12.4884,
       "r2_score": 0.1133,
       "spearman_rho": 0.3739,
-      "training_time_seconds": 0.2406
+      "training_time_seconds": 0.2291
     },
     {
       "experiment_id": "R3",
@@ -158,7 +158,7 @@
       "rmse": 12.5461,
       "r2_score": 0.1051,
       "spearman_rho": 0.3694,
-      "training_time_seconds": 0.1542
+      "training_time_seconds": 0.1559
     },
     {
       "experiment_id": "R3",
@@ -168,7 +168,7 @@
       "rmse": 12.1816,
       "r2_score": 0.1563,
       "spearman_rho": 0.4171,
-      "training_time_seconds": 0.7746
+      "training_time_seconds": 0.5805
     },
     {
       "experiment_id": "R3",
@@ -178,7 +178,7 @@
       "rmse": 12.207,
       "r2_score": 0.1528,
       "spearman_rho": 0.413,
-      "training_time_seconds": 0.5525
+      "training_time_seconds": 0.3392
     },
     {
       "experiment_id": "R4",
@@ -188,7 +188,7 @@
       "rmse": 1.0329,
       "r2_score": 0.9939,
       "spearman_rho": 0.965,
-      "training_time_seconds": 0.224
+      "training_time_seconds": 0.3152
     },
     {
       "experiment_id": "R4",
@@ -198,7 +198,7 @@
       "rmse": 1.203,
       "r2_score": 0.9918,
       "spearman_rho": 0.9659,
-      "training_time_seconds": 0.1423
+      "training_time_seconds": 0.2202
     },
     {
       "experiment_id": "R4",
@@ -208,7 +208,7 @@
       "rmse": 1.2148,
       "r2_score": 0.9916,
       "spearman_rho": 0.9637,
-      "training_time_seconds": 0.387
+      "training_time_seconds": 0.2547
     },
     {
       "experiment_id": "R4",
@@ -218,7 +218,7 @@
       "rmse": 0.9535,
       "r2_score": 0.9948,
       "spearman_rho": 0.996,
-      "training_time_seconds": 0.2598
+      "training_time_seconds": 0.2231
     },
     {
       "experiment_id": "R4",
@@ -228,7 +228,7 @@
       "rmse": 1.0665,
       "r2_score": 0.9935,
       "spearman_rho": 0.965,
-      "training_time_seconds": 0.5408
+      "training_time_seconds": 0.7934
     },
     {
       "experiment_id": "R4",
@@ -238,7 +238,7 @@
       "rmse": 1.6543,
       "r2_score": 0.9844,
       "spearman_rho": 0.9616,
-      "training_time_seconds": 0.4114
+      "training_time_seconds": 0.6842
     }
   ],
   "classification": [
@@ -260,7 +260,7 @@
       "false_positives": 2,
       "true_negatives": 122,
       "false_negatives": 22,
-      "training_time_seconds": 0.3453
+      "training_time_seconds": 0.3526
     },
     {
       "experiment_id": "R1",
@@ -280,7 +280,7 @@
       "false_positives": 34,
       "true_negatives": 90,
       "false_negatives": 13,
-      "training_time_seconds": 0.3453
+      "training_time_seconds": 0.3526
     },
     {
       "experiment_id": "R1",
@@ -300,7 +300,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 26,
-      "training_time_seconds": 0.1872
+      "training_time_seconds": 0.1154
     },
     {
       "experiment_id": "R1",
@@ -320,7 +320,7 @@
       "false_positives": 48,
       "true_negatives": 76,
       "false_negatives": 7,
-      "training_time_seconds": 0.1872
+      "training_time_seconds": 0.1154
     },
     {
       "experiment_id": "R1",
@@ -340,7 +340,7 @@
       "false_positives": 4,
       "true_negatives": 120,
       "false_negatives": 21,
-      "training_time_seconds": 0.3693
+      "training_time_seconds": 0.2156
     },
     {
       "experiment_id": "R1",
@@ -360,7 +360,7 @@
       "false_positives": 33,
       "true_negatives": 91,
       "false_negatives": 12,
-      "training_time_seconds": 0.3693
+      "training_time_seconds": 0.2156
     },
     {
       "experiment_id": "R1",
@@ -380,7 +380,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 24,
-      "training_time_seconds": 0.2426
+      "training_time_seconds": 0.1854
     },
     {
       "experiment_id": "R1",
@@ -400,7 +400,7 @@
       "false_positives": 63,
       "true_negatives": 61,
       "false_negatives": 6,
-      "training_time_seconds": 0.2426
+      "training_time_seconds": 0.1854
     },
     {
       "experiment_id": "R1",
@@ -420,7 +420,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 25,
-      "training_time_seconds": 0.9617
+      "training_time_seconds": 0.6779
     },
     {
       "experiment_id": "R1",
@@ -440,7 +440,7 @@
       "false_positives": 67,
       "true_negatives": 57,
       "false_negatives": 5,
-      "training_time_seconds": 0.9617
+      "training_time_seconds": 0.6779
     },
     {
       "experiment_id": "R1",
@@ -460,7 +460,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 26,
-      "training_time_seconds": 0.3123
+      "training_time_seconds": 0.325
     },
     {
       "experiment_id": "R1",
@@ -480,47 +480,47 @@
       "false_positives": 34,
       "true_negatives": 90,
       "false_negatives": 11,
-      "training_time_seconds": 0.3123
+      "training_time_seconds": 0.325
     },
     {
       "experiment_id": "R1",
       "cutoff_tier": "Top 10% (Sensitivity)",
       "cutoff_score": 44.1942,
       "feature_count": 21,
-      "model_name": "Extra Trees",
-      "view": "View B (Tuned tau*=0.22)",
-      "decision_threshold": 0.22,
-      "accuracy": 0.54,
-      "precision": 0.1216,
-      "recall": 0.6923,
-      "f1_score": 0.2069,
-      "roc_auc": 0.6867,
-      "pr_auc": 0.2327,
-      "true_positives": 9,
-      "false_positives": 65,
-      "true_negatives": 72,
-      "false_negatives": 4,
-      "training_time_seconds": 0.1872
+      "model_name": "CatBoost + Extra Trees (Hybrid)",
+      "view": "View B (Tuned tau*=0.30)",
+      "decision_threshold": 0.3,
+      "accuracy": 0.7867,
+      "precision": 0.1724,
+      "recall": 0.3846,
+      "f1_score": 0.2381,
+      "roc_auc": 0.6485,
+      "pr_auc": 0.2405,
+      "true_positives": 5,
+      "false_positives": 24,
+      "true_negatives": 113,
+      "false_negatives": 8,
+      "training_time_seconds": 0.6779
     },
     {
       "experiment_id": "R1",
       "cutoff_tier": "Top 25% (Sensitivity)",
       "cutoff_score": 37.6293,
       "feature_count": 21,
-      "model_name": "Extra Trees",
-      "view": "View B (Tuned tau*=0.23)",
-      "decision_threshold": 0.23,
-      "accuracy": 0.6333,
-      "precision": 0.3433,
-      "recall": 0.6765,
-      "f1_score": 0.4554,
-      "roc_auc": 0.7168,
-      "pr_auc": 0.496,
-      "true_positives": 23,
-      "false_positives": 44,
-      "true_negatives": 72,
-      "false_negatives": 11,
-      "training_time_seconds": 0.1872
+      "model_name": "CatBoost + Extra Trees (Hybrid)",
+      "view": "View B (Tuned tau*=0.19)",
+      "decision_threshold": 0.19,
+      "accuracy": 0.5333,
+      "precision": 0.2955,
+      "recall": 0.7647,
+      "f1_score": 0.4262,
+      "roc_auc": 0.6717,
+      "pr_auc": 0.5035,
+      "true_positives": 26,
+      "false_positives": 62,
+      "true_negatives": 54,
+      "false_negatives": 8,
+      "training_time_seconds": 0.6779
     },
     {
       "experiment_id": "R2",
@@ -540,7 +540,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 1,
-      "training_time_seconds": 0.2962
+      "training_time_seconds": 0.5642
     },
     {
       "experiment_id": "R2",
@@ -560,7 +560,7 @@
       "false_positives": 3,
       "true_negatives": 121,
       "false_negatives": 1,
-      "training_time_seconds": 0.2962
+      "training_time_seconds": 0.5642
     },
     {
       "experiment_id": "R2",
@@ -580,7 +580,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 8,
-      "training_time_seconds": 0.1625
+      "training_time_seconds": 0.264
     },
     {
       "experiment_id": "R2",
@@ -600,7 +600,7 @@
       "false_positives": 2,
       "true_negatives": 122,
       "false_negatives": 2,
-      "training_time_seconds": 0.1625
+      "training_time_seconds": 0.264
     },
     {
       "experiment_id": "R2",
@@ -620,7 +620,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 1,
-      "training_time_seconds": 0.2602
+      "training_time_seconds": 0.2458
     },
     {
       "experiment_id": "R2",
@@ -640,7 +640,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 3,
-      "training_time_seconds": 0.2602
+      "training_time_seconds": 0.2458
     },
     {
       "experiment_id": "R2",
@@ -660,7 +660,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 2,
-      "training_time_seconds": 0.3415
+      "training_time_seconds": 0.2412
     },
     {
       "experiment_id": "R2",
@@ -680,7 +680,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 3,
-      "training_time_seconds": 0.3415
+      "training_time_seconds": 0.2412
     },
     {
       "experiment_id": "R2",
@@ -700,7 +700,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 3,
-      "training_time_seconds": 0.6378
+      "training_time_seconds": 0.8504
     },
     {
       "experiment_id": "R2",
@@ -720,7 +720,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 2,
-      "training_time_seconds": 0.6378
+      "training_time_seconds": 0.8504
     },
     {
       "experiment_id": "R2",
@@ -740,7 +740,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 2,
-      "training_time_seconds": 0.4552
+      "training_time_seconds": 0.3463
     },
     {
       "experiment_id": "R2",
@@ -760,16 +760,16 @@
       "false_positives": 6,
       "true_negatives": 118,
       "false_negatives": 0,
-      "training_time_seconds": 0.4552
+      "training_time_seconds": 0.3463
     },
     {
       "experiment_id": "R2",
       "cutoff_tier": "Top 10% (Sensitivity)",
       "cutoff_score": 44.1942,
       "feature_count": 32,
-      "model_name": "CatBoost + Extra Trees (Hybrid)",
-      "view": "View B (Tuned tau*=0.80)",
-      "decision_threshold": 0.8,
+      "model_name": "Extra Trees",
+      "view": "View B (Tuned tau*=0.58)",
+      "decision_threshold": 0.58,
       "accuracy": 0.9733,
       "precision": 0.8,
       "recall": 0.9231,
@@ -780,27 +780,27 @@
       "false_positives": 3,
       "true_negatives": 134,
       "false_negatives": 1,
-      "training_time_seconds": 0.6378
+      "training_time_seconds": 0.264
     },
     {
       "experiment_id": "R2",
       "cutoff_tier": "Top 25% (Sensitivity)",
       "cutoff_score": 37.6293,
       "feature_count": 32,
-      "model_name": "CatBoost + Extra Trees (Hybrid)",
-      "view": "View B (Tuned tau*=0.22)",
-      "decision_threshold": 0.22,
+      "model_name": "Extra Trees",
+      "view": "View B (Tuned tau*=0.25)",
+      "decision_threshold": 0.25,
       "accuracy": 0.9533,
-      "precision": 0.9655,
-      "recall": 0.8235,
-      "f1_score": 0.8889,
-      "roc_auc": 0.9914,
-      "pr_auc": 0.9739,
-      "true_positives": 28,
-      "false_positives": 1,
-      "true_negatives": 115,
-      "false_negatives": 6,
-      "training_time_seconds": 0.6378
+      "precision": 0.9091,
+      "recall": 0.8824,
+      "f1_score": 0.8955,
+      "roc_auc": 0.9916,
+      "pr_auc": 0.9726,
+      "true_positives": 30,
+      "false_positives": 3,
+      "true_negatives": 113,
+      "false_negatives": 4,
+      "training_time_seconds": 0.264
     },
     {
       "experiment_id": "R3",
@@ -820,7 +820,7 @@
       "false_positives": 2,
       "true_negatives": 122,
       "false_negatives": 25,
-      "training_time_seconds": 0.4023
+      "training_time_seconds": 0.3866
     },
     {
       "experiment_id": "R3",
@@ -840,7 +840,7 @@
       "false_positives": 48,
       "true_negatives": 76,
       "false_negatives": 9,
-      "training_time_seconds": 0.4023
+      "training_time_seconds": 0.3866
     },
     {
       "experiment_id": "R3",
@@ -860,7 +860,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 26,
-      "training_time_seconds": 0.1278
+      "training_time_seconds": 0.146
     },
     {
       "experiment_id": "R3",
@@ -880,7 +880,7 @@
       "false_positives": 55,
       "true_negatives": 69,
       "false_negatives": 6,
-      "training_time_seconds": 0.1278
+      "training_time_seconds": 0.146
     },
     {
       "experiment_id": "R3",
@@ -900,7 +900,7 @@
       "false_positives": 4,
       "true_negatives": 120,
       "false_negatives": 21,
-      "training_time_seconds": 0.2207
+      "training_time_seconds": 0.2199
     },
     {
       "experiment_id": "R3",
@@ -920,7 +920,7 @@
       "false_positives": 33,
       "true_negatives": 91,
       "false_negatives": 12,
-      "training_time_seconds": 0.2207
+      "training_time_seconds": 0.2199
     },
     {
       "experiment_id": "R3",
@@ -940,7 +940,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 24,
-      "training_time_seconds": 0.1921
+      "training_time_seconds": 0.2754
     },
     {
       "experiment_id": "R3",
@@ -960,7 +960,7 @@
       "false_positives": 92,
       "true_negatives": 32,
       "false_negatives": 3,
-      "training_time_seconds": 0.1921
+      "training_time_seconds": 0.2754
     },
     {
       "experiment_id": "R3",
@@ -980,7 +980,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 26,
-      "training_time_seconds": 0.8027
+      "training_time_seconds": 0.8791
     },
     {
       "experiment_id": "R3",
@@ -1000,7 +1000,7 @@
       "false_positives": 66,
       "true_negatives": 58,
       "false_negatives": 5,
-      "training_time_seconds": 0.8027
+      "training_time_seconds": 0.8791
     },
     {
       "experiment_id": "R3",
@@ -1020,7 +1020,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 26,
-      "training_time_seconds": 0.5151
+      "training_time_seconds": 0.4693
     },
     {
       "experiment_id": "R3",
@@ -1040,47 +1040,47 @@
       "false_positives": 34,
       "true_negatives": 90,
       "false_negatives": 11,
-      "training_time_seconds": 0.5151
+      "training_time_seconds": 0.4693
     },
     {
       "experiment_id": "R3",
       "cutoff_tier": "Top 10% (Sensitivity)",
       "cutoff_score": 44.1942,
       "feature_count": 29,
-      "model_name": "HistGradientBoosting + AdaBoost (Hybrid)",
-      "view": "View B (Tuned tau*=0.25)",
-      "decision_threshold": 0.25,
-      "accuracy": 0.7933,
-      "precision": 0.1786,
-      "recall": 0.3846,
-      "f1_score": 0.2439,
-      "roc_auc": 0.6261,
-      "pr_auc": 0.1931,
-      "true_positives": 5,
-      "false_positives": 23,
-      "true_negatives": 114,
-      "false_negatives": 8,
-      "training_time_seconds": 0.5151
+      "model_name": "HistGradientBoosting",
+      "view": "View B (Tuned tau*=0.42)",
+      "decision_threshold": 0.42,
+      "accuracy": 0.8467,
+      "precision": 0.2222,
+      "recall": 0.3077,
+      "f1_score": 0.2581,
+      "roc_auc": 0.6204,
+      "pr_auc": 0.1926,
+      "true_positives": 4,
+      "false_positives": 14,
+      "true_negatives": 123,
+      "false_negatives": 9,
+      "training_time_seconds": 0.2199
     },
     {
       "experiment_id": "R3",
       "cutoff_tier": "Top 25% (Sensitivity)",
       "cutoff_score": 37.6293,
       "feature_count": 29,
-      "model_name": "HistGradientBoosting + AdaBoost (Hybrid)",
-      "view": "View B (Tuned tau*=0.16)",
-      "decision_threshold": 0.16,
+      "model_name": "HistGradientBoosting",
+      "view": "View B (Tuned tau*=0.18)",
+      "decision_threshold": 0.18,
       "accuracy": 0.5733,
       "precision": 0.3077,
       "recall": 0.7059,
       "f1_score": 0.4286,
-      "roc_auc": 0.6412,
-      "pr_auc": 0.3475,
+      "roc_auc": 0.6306,
+      "pr_auc": 0.3448,
       "true_positives": 24,
       "false_positives": 54,
       "true_negatives": 62,
       "false_negatives": 10,
-      "training_time_seconds": 0.5151
+      "training_time_seconds": 0.2199
     },
     {
       "experiment_id": "R4",
@@ -1100,7 +1100,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 1,
-      "training_time_seconds": 0.4122
+      "training_time_seconds": 0.878
     },
     {
       "experiment_id": "R4",
@@ -1120,7 +1120,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 1,
-      "training_time_seconds": 0.4122
+      "training_time_seconds": 0.878
     },
     {
       "experiment_id": "R4",
@@ -1140,7 +1140,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 10,
-      "training_time_seconds": 0.1279
+      "training_time_seconds": 0.26
     },
     {
       "experiment_id": "R4",
@@ -1160,7 +1160,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 3,
-      "training_time_seconds": 0.1279
+      "training_time_seconds": 0.26
     },
     {
       "experiment_id": "R4",
@@ -1180,7 +1180,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 1,
-      "training_time_seconds": 0.4172
+      "training_time_seconds": 0.4144
     },
     {
       "experiment_id": "R4",
@@ -1200,7 +1200,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 3,
-      "training_time_seconds": 0.4172
+      "training_time_seconds": 0.4144
     },
     {
       "experiment_id": "R4",
@@ -1220,7 +1220,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 2,
-      "training_time_seconds": 0.4131
+      "training_time_seconds": 0.366
     },
     {
       "experiment_id": "R4",
@@ -1240,7 +1240,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 5,
-      "training_time_seconds": 0.4131
+      "training_time_seconds": 0.366
     },
     {
       "experiment_id": "R4",
@@ -1260,7 +1260,7 @@
       "false_positives": 0,
       "true_negatives": 124,
       "false_negatives": 2,
-      "training_time_seconds": 0.677
+      "training_time_seconds": 0.7706
     },
     {
       "experiment_id": "R4",
@@ -1280,7 +1280,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 1,
-      "training_time_seconds": 0.677
+      "training_time_seconds": 0.7706
     },
     {
       "experiment_id": "R4",
@@ -1300,7 +1300,7 @@
       "false_positives": 1,
       "true_negatives": 123,
       "false_negatives": 1,
-      "training_time_seconds": 0.5075
+      "training_time_seconds": 0.5803
     },
     {
       "experiment_id": "R4",
@@ -1320,47 +1320,47 @@
       "false_positives": 6,
       "true_negatives": 118,
       "false_negatives": 0,
-      "training_time_seconds": 0.5075
+      "training_time_seconds": 0.5803
     },
     {
       "experiment_id": "R4",
       "cutoff_tier": "Top 10% (Sensitivity)",
       "cutoff_score": 44.1942,
       "feature_count": 40,
-      "model_name": "CatBoost + Extra Trees (Hybrid)",
-      "view": "View B (Tuned tau*=0.80)",
-      "decision_threshold": 0.8,
-      "accuracy": 0.98,
-      "precision": 0.8571,
+      "model_name": "Extra Trees",
+      "view": "View B (Tuned tau*=0.59)",
+      "decision_threshold": 0.59,
+      "accuracy": 0.9733,
+      "precision": 0.8,
       "recall": 0.9231,
-      "f1_score": 0.8889,
+      "f1_score": 0.8571,
       "roc_auc": 0.9949,
       "pr_auc": 0.9424,
       "true_positives": 12,
-      "false_positives": 2,
-      "true_negatives": 135,
+      "false_positives": 3,
+      "true_negatives": 134,
       "false_negatives": 1,
-      "training_time_seconds": 0.677
+      "training_time_seconds": 0.26
     },
     {
       "experiment_id": "R4",
       "cutoff_tier": "Top 25% (Sensitivity)",
       "cutoff_score": 37.6293,
       "feature_count": 40,
-      "model_name": "CatBoost + Extra Trees (Hybrid)",
-      "view": "View B (Tuned tau*=0.13)",
-      "decision_threshold": 0.13,
-      "accuracy": 0.96,
-      "precision": 0.9118,
-      "recall": 0.9118,
-      "f1_score": 0.9118,
-      "roc_auc": 0.9924,
-      "pr_auc": 0.976,
-      "true_positives": 31,
+      "model_name": "Extra Trees",
+      "view": "View B (Tuned tau*=0.24)",
+      "decision_threshold": 0.24,
+      "accuracy": 0.9533,
+      "precision": 0.9091,
+      "recall": 0.8824,
+      "f1_score": 0.8955,
+      "roc_auc": 0.9914,
+      "pr_auc": 0.9703,
+      "true_positives": 30,
       "false_positives": 3,
       "true_negatives": 113,
-      "false_negatives": 3,
-      "training_time_seconds": 0.677
+      "false_negatives": 4,
+      "training_time_seconds": 0.26
     }
   ],
   "best_regressor": {
@@ -1371,26 +1371,55 @@
     "rmse": 0.9535,
     "r2_score": 0.9948,
     "spearman_rho": 0.996,
-    "training_time_seconds": 0.2598
+    "training_time_seconds": 0.2231
   },
   "best_classifier": {
-    "experiment_id": "R4",
+    "experiment_id": "R2",
     "cutoff_tier": "Top 20% (Primary)",
     "cutoff_score": 40.1735,
-    "feature_count": 40,
-    "model_name": "CatBoost + Extra Trees (Hybrid)",
-    "view": "View B (Tuned tau*=0.38)",
-    "decision_threshold": 0.38,
-    "accuracy": 0.9867,
-    "precision": 0.9615,
-    "recall": 0.9615,
-    "f1_score": 0.9615,
-    "roc_auc": 0.9988,
-    "pr_auc": 0.9948,
-    "true_positives": 25,
-    "false_positives": 1,
-    "true_negatives": 123,
-    "false_negatives": 1,
-    "training_time_seconds": 0.677
+    "feature_count": 32,
+    "model_name": "Extra Trees",
+    "view": "View B (Tuned tau*=0.35)",
+    "decision_threshold": 0.35,
+    "accuracy": 0.9733,
+    "precision": 0.9231,
+    "recall": 0.9231,
+    "f1_score": 0.9231,
+    "roc_auc": 0.9978,
+    "pr_auc": 0.9903,
+    "true_positives": 24,
+    "false_positives": 2,
+    "true_negatives": 122,
+    "false_negatives": 2,
+    "training_time_seconds": 0.264
+  },
+  "prospective_safe_sensitivity": {
+    "Top 10% (Prospective)": {
+      "training_derived_cutoff_score": 44.0774,
+      "decision_threshold": 0.59,
+      "f1_score": 0.8571,
+      "precision": 0.8,
+      "recall": 0.9231,
+      "roc_auc": 0.9949,
+      "pr_auc": 0.9424
+    },
+    "Top 20% (Prospective)": {
+      "training_derived_cutoff_score": 40.3354,
+      "decision_threshold": 0.36,
+      "f1_score": 0.9388,
+      "precision": 0.9583,
+      "recall": 0.92,
+      "roc_auc": 0.9971,
+      "pr_auc": 0.9878
+    },
+    "Top 25% (Prospective)": {
+      "training_derived_cutoff_score": 37.8149,
+      "decision_threshold": 0.24,
+      "f1_score": 0.9231,
+      "precision": 0.9091,
+      "recall": 0.9375,
+      "roc_auc": 0.9942,
+      "pr_auc": 0.9777
+    }
   }
 }

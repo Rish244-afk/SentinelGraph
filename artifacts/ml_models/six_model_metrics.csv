@@ -1,13 +1,13 @@
 model_name,view,decision_threshold,accuracy,precision,recall,f1_score,roc_auc,pr_auc,true_positives,false_positives,true_negatives,false_negatives,training_time_seconds
-CatBoost,View A (Default 0.50),0.5,0.7733,0.1667,0.0333,0.0556,0.6778,0.3149,1,5,115,29,0.6416
-CatBoost,View B (Tuned tau*=0.29),0.29,0.7267,0.3659,0.5,0.4225,0.6778,0.3149,15,26,94,15,0.6416
-Extra Trees,View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.6779,0.3244,0,0,120,30,0.1473
-Extra Trees,View B (Tuned tau*=0.23),0.23,0.6267,0.2759,0.5333,0.3636,0.6779,0.3244,16,42,78,14,0.1473
-HistGradientBoosting,View A (Default 0.50),0.5,0.78,0.2,0.0333,0.0571,0.6676,0.2996,1,4,116,29,0.1784
-HistGradientBoosting,View B (Tuned tau*=0.28),0.28,0.64,0.25,0.4,0.3077,0.6676,0.2996,12,36,84,18,0.1784
-Gradient Boosting,View A (Default 0.50),0.5,0.7733,0.0,0.0,0.0,0.6596,0.297,0,4,116,30,0.1565
-Gradient Boosting,View B (Tuned tau*=0.26),0.26,0.7067,0.3409,0.5,0.4054,0.6596,0.297,15,29,91,15,0.1565
-CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.6789,0.3125,0,0,120,30,0.674
-CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.27),0.27,0.7,0.3171,0.4333,0.3662,0.6789,0.3125,13,28,92,17,0.674
-HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.6615,0.2971,0,0,120,30,1.0023
-HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.22),0.22,0.6533,0.2885,0.5,0.3659,0.6615,0.2971,15,37,83,15,1.0023
+CatBoost,View A (Default 0.50),0.5,0.7867,0.0,0.0,0.0,0.6663,0.2895,0,2,118,30,0.8014
+CatBoost,View B (Tuned tau*=0.27),0.27,0.7067,0.3478,0.5333,0.4211,0.6663,0.2895,16,30,90,14,0.8014
+Extra Trees,View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.6418,0.288,0,0,120,30,0.1578
+Extra Trees,View B (Tuned tau*=0.22),0.22,0.6333,0.3288,0.8,0.466,0.6418,0.288,24,49,71,6,0.1578
+HistGradientBoosting,View A (Default 0.50),0.5,0.7867,0.0,0.0,0.0,0.6779,0.3056,0,2,118,30,0.3768
+HistGradientBoosting,View B (Tuned tau*=0.29),0.29,0.7,0.3333,0.5,0.4,0.6779,0.3056,15,30,90,15,0.3768
+Gradient Boosting,View A (Default 0.50),0.5,0.7933,0.0,0.0,0.0,0.7149,0.3311,0,1,119,30,0.1845
+Gradient Boosting,View B (Tuned tau*=0.29),0.29,0.76,0.4167,0.5,0.4545,0.7149,0.3311,15,21,99,15,0.1845
+CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.6754,0.3007,0,0,120,30,0.7164
+CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.25),0.25,0.7,0.3529,0.6,0.4444,0.6754,0.3007,18,33,87,12,0.7164
+HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.6771,0.3054,0,0,120,30,0.2629
+HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.21),0.21,0.7,0.3333,0.5,0.4,0.6771,0.3054,15,30,90,15,0.2629

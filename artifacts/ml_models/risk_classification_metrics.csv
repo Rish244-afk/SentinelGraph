@@ -1,57 +1,57 @@
 experiment_id,cutoff_tier,cutoff_score,feature_count,model_name,view,decision_threshold,accuracy,precision,recall,f1_score,roc_auc,pr_auc,true_positives,false_positives,true_negatives,false_negatives,training_time_seconds
-R1,Top 20% (Primary),40.1735,21,CatBoost,View A (Default 0.50),0.5,0.84,0.6667,0.1538,0.25,0.6824,0.4303,4,2,122,22,0.3453
-R1,Top 20% (Primary),40.1735,21,CatBoost,View B (Tuned tau*=0.28),0.28,0.6867,0.2766,0.5,0.3562,0.6824,0.4303,13,34,90,13,0.3453
-R1,Top 20% (Primary),40.1735,21,Extra Trees,View A (Default 0.50),0.5,0.82,0.0,0.0,0.0,0.7317,0.3949,0,1,123,26,0.1872
-R1,Top 20% (Primary),40.1735,21,Extra Trees,View B (Tuned tau*=0.23),0.23,0.6333,0.2836,0.7308,0.4086,0.7317,0.3949,19,48,76,7,0.1872
-R1,Top 20% (Primary),40.1735,21,HistGradientBoosting,View A (Default 0.50),0.5,0.8333,0.5556,0.1923,0.2857,0.6833,0.333,5,4,120,21,0.3693
-R1,Top 20% (Primary),40.1735,21,HistGradientBoosting,View B (Tuned tau*=0.29),0.29,0.7,0.2979,0.5385,0.3836,0.6833,0.333,14,33,91,12,0.3693
-R1,Top 20% (Primary),40.1735,21,Gradient Boosting,View A (Default 0.50),0.5,0.84,1.0,0.0769,0.1429,0.6911,0.4063,2,0,124,24,0.2426
-R1,Top 20% (Primary),40.1735,21,Gradient Boosting,View B (Tuned tau*=0.19),0.19,0.54,0.241,0.7692,0.367,0.6911,0.4063,20,63,61,6,0.2426
-R1,Top 20% (Primary),40.1735,21,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.8267,0.5,0.0385,0.0714,0.7078,0.4204,1,1,123,25,0.9617
-R1,Top 20% (Primary),40.1735,21,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.19),0.19,0.52,0.2386,0.8077,0.3684,0.7078,0.4204,21,67,57,5,0.9617
-R1,Top 20% (Primary),40.1735,21,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.8267,0.0,0.0,0.0,0.6889,0.3342,0,0,124,26,0.3123
-R1,Top 20% (Primary),40.1735,21,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.21),0.21,0.7,0.3061,0.5769,0.4,0.6889,0.3342,15,34,90,11,0.3123
-R1,Top 10% (Sensitivity),44.1942,21,Extra Trees,View B (Tuned tau*=0.22),0.22,0.54,0.1216,0.6923,0.2069,0.6867,0.2327,9,65,72,4,0.1872
-R1,Top 25% (Sensitivity),37.6293,21,Extra Trees,View B (Tuned tau*=0.23),0.23,0.6333,0.3433,0.6765,0.4554,0.7168,0.496,23,44,72,11,0.1872
-R2,Top 20% (Primary),40.1735,32,CatBoost,View A (Default 0.50),0.5,0.9867,0.9615,0.9615,0.9615,0.9988,0.9944,25,1,123,1,0.2962
-R2,Top 20% (Primary),40.1735,32,CatBoost,View B (Tuned tau*=0.25),0.25,0.9733,0.8929,0.9615,0.9259,0.9988,0.9944,25,3,121,1,0.2962
-R2,Top 20% (Primary),40.1735,32,Extra Trees,View A (Default 0.50),0.5,0.9467,1.0,0.6923,0.8182,0.9978,0.9903,18,0,124,8,0.1625
-R2,Top 20% (Primary),40.1735,32,Extra Trees,View B (Tuned tau*=0.35),0.35,0.9733,0.9231,0.9231,0.9231,0.9978,0.9903,24,2,122,2,0.1625
-R2,Top 20% (Primary),40.1735,32,HistGradientBoosting,View A (Default 0.50),0.5,0.9867,0.9615,0.9615,0.9615,0.9978,0.9906,25,1,123,1,0.2602
-R2,Top 20% (Primary),40.1735,32,HistGradientBoosting,View B (Tuned tau*=0.70),0.7,0.9733,0.9583,0.8846,0.92,0.9978,0.9906,23,1,123,3,0.2602
-R2,Top 20% (Primary),40.1735,32,Gradient Boosting,View A (Default 0.50),0.5,0.9867,1.0,0.9231,0.96,0.9978,0.9917,24,0,124,2,0.3415
-R2,Top 20% (Primary),40.1735,32,Gradient Boosting,View B (Tuned tau*=0.81),0.81,0.98,1.0,0.8846,0.9388,0.9978,0.9917,23,0,124,3,0.3415
-R2,Top 20% (Primary),40.1735,32,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.98,1.0,0.8846,0.9388,0.9988,0.9944,23,0,124,3,0.6378
-R2,Top 20% (Primary),40.1735,32,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.43),0.43,0.98,0.96,0.9231,0.9412,0.9988,0.9944,24,1,123,2,0.6378
-R2,Top 20% (Primary),40.1735,32,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.98,0.96,0.9231,0.9412,0.9975,0.9896,24,1,123,2,0.4552
-R2,Top 20% (Primary),40.1735,32,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.22),0.22,0.96,0.8125,1.0,0.8966,0.9975,0.9896,26,6,118,0,0.4552
-R2,Top 10% (Sensitivity),44.1942,32,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.80),0.8,0.9733,0.8,0.9231,0.8571,0.9949,0.952,12,3,134,1,0.6378
-R2,Top 25% (Sensitivity),37.6293,32,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.22),0.22,0.9533,0.9655,0.8235,0.8889,0.9914,0.9739,28,1,115,6,0.6378
-R3,Top 20% (Primary),40.1735,29,CatBoost,View A (Default 0.50),0.5,0.82,0.3333,0.0385,0.069,0.696,0.3437,1,2,122,25,0.4023
-R3,Top 20% (Primary),40.1735,29,CatBoost,View B (Tuned tau*=0.22),0.22,0.62,0.2615,0.6538,0.3736,0.696,0.3437,17,48,76,9,0.4023
-R3,Top 20% (Primary),40.1735,29,Extra Trees,View A (Default 0.50),0.5,0.8267,0.0,0.0,0.0,0.7595,0.3927,0,0,124,26,0.1278
-R3,Top 20% (Primary),40.1735,29,Extra Trees,View B (Tuned tau*=0.21),0.21,0.5933,0.2667,0.7692,0.396,0.7595,0.3927,20,55,69,6,0.1278
-R3,Top 20% (Primary),40.1735,29,HistGradientBoosting,View A (Default 0.50),0.5,0.8333,0.5556,0.1923,0.2857,0.6833,0.333,5,4,120,21,0.2207
-R3,Top 20% (Primary),40.1735,29,HistGradientBoosting,View B (Tuned tau*=0.29),0.29,0.7,0.2979,0.5385,0.3836,0.6833,0.333,14,33,91,12,0.2207
-R3,Top 20% (Primary),40.1735,29,Gradient Boosting,View A (Default 0.50),0.5,0.8333,0.6667,0.0769,0.1379,0.6979,0.3617,2,1,123,24,0.1921
-R3,Top 20% (Primary),40.1735,29,Gradient Boosting,View B (Tuned tau*=0.10),0.1,0.3667,0.2,0.8846,0.3262,0.6979,0.3617,23,92,32,3,0.1921
-R3,Top 20% (Primary),40.1735,29,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.82,0.0,0.0,0.0,0.7311,0.4187,0,1,123,26,0.8027
-R3,Top 20% (Primary),40.1735,29,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.18),0.18,0.5267,0.2414,0.8077,0.3717,0.7311,0.4187,21,66,58,5,0.8027
-R3,Top 20% (Primary),40.1735,29,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.8267,0.0,0.0,0.0,0.6889,0.3342,0,0,124,26,0.5151
-R3,Top 20% (Primary),40.1735,29,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.21),0.21,0.7,0.3061,0.5769,0.4,0.6889,0.3342,15,34,90,11,0.5151
-R3,Top 10% (Sensitivity),44.1942,29,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.25),0.25,0.7933,0.1786,0.3846,0.2439,0.6261,0.1931,5,23,114,8,0.5151
-R3,Top 25% (Sensitivity),37.6293,29,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.16),0.16,0.5733,0.3077,0.7059,0.4286,0.6412,0.3475,24,54,62,10,0.5151
-R4,Top 20% (Primary),40.1735,40,CatBoost,View A (Default 0.50),0.5,0.9867,0.9615,0.9615,0.9615,0.9984,0.9937,25,1,123,1,0.4122
-R4,Top 20% (Primary),40.1735,40,CatBoost,View B (Tuned tau*=0.57),0.57,0.9867,0.9615,0.9615,0.9615,0.9984,0.9937,25,1,123,1,0.4122
-R4,Top 20% (Primary),40.1735,40,Extra Trees,View A (Default 0.50),0.5,0.9333,1.0,0.6154,0.7619,0.9972,0.988,16,0,124,10,0.1279
-R4,Top 20% (Primary),40.1735,40,Extra Trees,View B (Tuned tau*=0.36),0.36,0.9733,0.9583,0.8846,0.92,0.9972,0.988,23,1,123,3,0.1279
-R4,Top 20% (Primary),40.1735,40,HistGradientBoosting,View A (Default 0.50),0.5,0.9867,0.9615,0.9615,0.9615,0.9978,0.9906,25,1,123,1,0.4172
-R4,Top 20% (Primary),40.1735,40,HistGradientBoosting,View B (Tuned tau*=0.70),0.7,0.9733,0.9583,0.8846,0.92,0.9978,0.9906,23,1,123,3,0.4172
-R4,Top 20% (Primary),40.1735,40,Gradient Boosting,View A (Default 0.50),0.5,0.98,0.96,0.9231,0.9412,0.9984,0.9933,24,1,123,2,0.4131
-R4,Top 20% (Primary),40.1735,40,Gradient Boosting,View B (Tuned tau*=0.87),0.87,0.9667,1.0,0.8077,0.8936,0.9984,0.9933,21,0,124,5,0.4131
-R4,Top 20% (Primary),40.1735,40,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.9867,1.0,0.9231,0.96,0.9988,0.9948,24,0,124,2,0.677
-R4,Top 20% (Primary),40.1735,40,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.38),0.38,0.9867,0.9615,0.9615,0.9615,0.9988,0.9948,25,1,123,1,0.677
-R4,Top 20% (Primary),40.1735,40,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.9867,0.9615,0.9615,0.9615,0.9978,0.9906,25,1,123,1,0.5075
-R4,Top 20% (Primary),40.1735,40,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.23),0.23,0.96,0.8125,1.0,0.8966,0.9978,0.9906,26,6,118,0,0.5075
-R4,Top 10% (Sensitivity),44.1942,40,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.80),0.8,0.98,0.8571,0.9231,0.8889,0.9949,0.9424,12,2,135,1,0.677
-R4,Top 25% (Sensitivity),37.6293,40,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.13),0.13,0.96,0.9118,0.9118,0.9118,0.9924,0.976,31,3,113,3,0.677
+R1,Top 20% (Primary),40.1735,21,CatBoost,View A (Default 0.50),0.5,0.84,0.6667,0.1538,0.25,0.6824,0.4303,4,2,122,22,0.3526
+R1,Top 20% (Primary),40.1735,21,CatBoost,View B (Tuned tau*=0.28),0.28,0.6867,0.2766,0.5,0.3562,0.6824,0.4303,13,34,90,13,0.3526
+R1,Top 20% (Primary),40.1735,21,Extra Trees,View A (Default 0.50),0.5,0.82,0.0,0.0,0.0,0.7317,0.3949,0,1,123,26,0.1154
+R1,Top 20% (Primary),40.1735,21,Extra Trees,View B (Tuned tau*=0.23),0.23,0.6333,0.2836,0.7308,0.4086,0.7317,0.3949,19,48,76,7,0.1154
+R1,Top 20% (Primary),40.1735,21,HistGradientBoosting,View A (Default 0.50),0.5,0.8333,0.5556,0.1923,0.2857,0.6833,0.333,5,4,120,21,0.2156
+R1,Top 20% (Primary),40.1735,21,HistGradientBoosting,View B (Tuned tau*=0.29),0.29,0.7,0.2979,0.5385,0.3836,0.6833,0.333,14,33,91,12,0.2156
+R1,Top 20% (Primary),40.1735,21,Gradient Boosting,View A (Default 0.50),0.5,0.84,1.0,0.0769,0.1429,0.6911,0.4063,2,0,124,24,0.1854
+R1,Top 20% (Primary),40.1735,21,Gradient Boosting,View B (Tuned tau*=0.19),0.19,0.54,0.241,0.7692,0.367,0.6911,0.4063,20,63,61,6,0.1854
+R1,Top 20% (Primary),40.1735,21,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.8267,0.5,0.0385,0.0714,0.7078,0.4204,1,1,123,25,0.6779
+R1,Top 20% (Primary),40.1735,21,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.19),0.19,0.52,0.2386,0.8077,0.3684,0.7078,0.4204,21,67,57,5,0.6779
+R1,Top 20% (Primary),40.1735,21,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.8267,0.0,0.0,0.0,0.6889,0.3342,0,0,124,26,0.325
+R1,Top 20% (Primary),40.1735,21,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.21),0.21,0.7,0.3061,0.5769,0.4,0.6889,0.3342,15,34,90,11,0.325
+R1,Top 10% (Sensitivity),44.1942,21,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.30),0.3,0.7867,0.1724,0.3846,0.2381,0.6485,0.2405,5,24,113,8,0.6779
+R1,Top 25% (Sensitivity),37.6293,21,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.19),0.19,0.5333,0.2955,0.7647,0.4262,0.6717,0.5035,26,62,54,8,0.6779
+R2,Top 20% (Primary),40.1735,32,CatBoost,View A (Default 0.50),0.5,0.9867,0.9615,0.9615,0.9615,0.9988,0.9944,25,1,123,1,0.5642
+R2,Top 20% (Primary),40.1735,32,CatBoost,View B (Tuned tau*=0.25),0.25,0.9733,0.8929,0.9615,0.9259,0.9988,0.9944,25,3,121,1,0.5642
+R2,Top 20% (Primary),40.1735,32,Extra Trees,View A (Default 0.50),0.5,0.9467,1.0,0.6923,0.8182,0.9978,0.9903,18,0,124,8,0.264
+R2,Top 20% (Primary),40.1735,32,Extra Trees,View B (Tuned tau*=0.35),0.35,0.9733,0.9231,0.9231,0.9231,0.9978,0.9903,24,2,122,2,0.264
+R2,Top 20% (Primary),40.1735,32,HistGradientBoosting,View A (Default 0.50),0.5,0.9867,0.9615,0.9615,0.9615,0.9978,0.9906,25,1,123,1,0.2458
+R2,Top 20% (Primary),40.1735,32,HistGradientBoosting,View B (Tuned tau*=0.70),0.7,0.9733,0.9583,0.8846,0.92,0.9978,0.9906,23,1,123,3,0.2458
+R2,Top 20% (Primary),40.1735,32,Gradient Boosting,View A (Default 0.50),0.5,0.9867,1.0,0.9231,0.96,0.9978,0.9917,24,0,124,2,0.2412
+R2,Top 20% (Primary),40.1735,32,Gradient Boosting,View B (Tuned tau*=0.81),0.81,0.98,1.0,0.8846,0.9388,0.9978,0.9917,23,0,124,3,0.2412
+R2,Top 20% (Primary),40.1735,32,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.98,1.0,0.8846,0.9388,0.9988,0.9944,23,0,124,3,0.8504
+R2,Top 20% (Primary),40.1735,32,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.43),0.43,0.98,0.96,0.9231,0.9412,0.9988,0.9944,24,1,123,2,0.8504
+R2,Top 20% (Primary),40.1735,32,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.98,0.96,0.9231,0.9412,0.9975,0.9896,24,1,123,2,0.3463
+R2,Top 20% (Primary),40.1735,32,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.22),0.22,0.96,0.8125,1.0,0.8966,0.9975,0.9896,26,6,118,0,0.3463
+R2,Top 10% (Sensitivity),44.1942,32,Extra Trees,View B (Tuned tau*=0.58),0.58,0.9733,0.8,0.9231,0.8571,0.9949,0.952,12,3,134,1,0.264
+R2,Top 25% (Sensitivity),37.6293,32,Extra Trees,View B (Tuned tau*=0.25),0.25,0.9533,0.9091,0.8824,0.8955,0.9916,0.9726,30,3,113,4,0.264
+R3,Top 20% (Primary),40.1735,29,CatBoost,View A (Default 0.50),0.5,0.82,0.3333,0.0385,0.069,0.696,0.3437,1,2,122,25,0.3866
+R3,Top 20% (Primary),40.1735,29,CatBoost,View B (Tuned tau*=0.22),0.22,0.62,0.2615,0.6538,0.3736,0.696,0.3437,17,48,76,9,0.3866
+R3,Top 20% (Primary),40.1735,29,Extra Trees,View A (Default 0.50),0.5,0.8267,0.0,0.0,0.0,0.7595,0.3927,0,0,124,26,0.146
+R3,Top 20% (Primary),40.1735,29,Extra Trees,View B (Tuned tau*=0.21),0.21,0.5933,0.2667,0.7692,0.396,0.7595,0.3927,20,55,69,6,0.146
+R3,Top 20% (Primary),40.1735,29,HistGradientBoosting,View A (Default 0.50),0.5,0.8333,0.5556,0.1923,0.2857,0.6833,0.333,5,4,120,21,0.2199
+R3,Top 20% (Primary),40.1735,29,HistGradientBoosting,View B (Tuned tau*=0.29),0.29,0.7,0.2979,0.5385,0.3836,0.6833,0.333,14,33,91,12,0.2199
+R3,Top 20% (Primary),40.1735,29,Gradient Boosting,View A (Default 0.50),0.5,0.8333,0.6667,0.0769,0.1379,0.6979,0.3617,2,1,123,24,0.2754
+R3,Top 20% (Primary),40.1735,29,Gradient Boosting,View B (Tuned tau*=0.10),0.1,0.3667,0.2,0.8846,0.3262,0.6979,0.3617,23,92,32,3,0.2754
+R3,Top 20% (Primary),40.1735,29,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.82,0.0,0.0,0.0,0.7311,0.4187,0,1,123,26,0.8791
+R3,Top 20% (Primary),40.1735,29,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.18),0.18,0.5267,0.2414,0.8077,0.3717,0.7311,0.4187,21,66,58,5,0.8791
+R3,Top 20% (Primary),40.1735,29,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.8267,0.0,0.0,0.0,0.6889,0.3342,0,0,124,26,0.4693
+R3,Top 20% (Primary),40.1735,29,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.21),0.21,0.7,0.3061,0.5769,0.4,0.6889,0.3342,15,34,90,11,0.4693
+R3,Top 10% (Sensitivity),44.1942,29,HistGradientBoosting,View B (Tuned tau*=0.42),0.42,0.8467,0.2222,0.3077,0.2581,0.6204,0.1926,4,14,123,9,0.2199
+R3,Top 25% (Sensitivity),37.6293,29,HistGradientBoosting,View B (Tuned tau*=0.18),0.18,0.5733,0.3077,0.7059,0.4286,0.6306,0.3448,24,54,62,10,0.2199
+R4,Top 20% (Primary),40.1735,40,CatBoost,View A (Default 0.50),0.5,0.9867,0.9615,0.9615,0.9615,0.9984,0.9937,25,1,123,1,0.878
+R4,Top 20% (Primary),40.1735,40,CatBoost,View B (Tuned tau*=0.57),0.57,0.9867,0.9615,0.9615,0.9615,0.9984,0.9937,25,1,123,1,0.878
+R4,Top 20% (Primary),40.1735,40,Extra Trees,View A (Default 0.50),0.5,0.9333,1.0,0.6154,0.7619,0.9972,0.988,16,0,124,10,0.26
+R4,Top 20% (Primary),40.1735,40,Extra Trees,View B (Tuned tau*=0.36),0.36,0.9733,0.9583,0.8846,0.92,0.9972,0.988,23,1,123,3,0.26
+R4,Top 20% (Primary),40.1735,40,HistGradientBoosting,View A (Default 0.50),0.5,0.9867,0.9615,0.9615,0.9615,0.9978,0.9906,25,1,123,1,0.4144
+R4,Top 20% (Primary),40.1735,40,HistGradientBoosting,View B (Tuned tau*=0.70),0.7,0.9733,0.9583,0.8846,0.92,0.9978,0.9906,23,1,123,3,0.4144
+R4,Top 20% (Primary),40.1735,40,Gradient Boosting,View A (Default 0.50),0.5,0.98,0.96,0.9231,0.9412,0.9984,0.9933,24,1,123,2,0.366
+R4,Top 20% (Primary),40.1735,40,Gradient Boosting,View B (Tuned tau*=0.87),0.87,0.9667,1.0,0.8077,0.8936,0.9984,0.9933,21,0,124,5,0.366
+R4,Top 20% (Primary),40.1735,40,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.9867,1.0,0.9231,0.96,0.9988,0.9948,24,0,124,2,0.7706
+R4,Top 20% (Primary),40.1735,40,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.38),0.38,0.9867,0.9615,0.9615,0.9615,0.9988,0.9948,25,1,123,1,0.7706
+R4,Top 20% (Primary),40.1735,40,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.9867,0.9615,0.9615,0.9615,0.9978,0.9906,25,1,123,1,0.5803
+R4,Top 20% (Primary),40.1735,40,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.23),0.23,0.96,0.8125,1.0,0.8966,0.9978,0.9906,26,6,118,0,0.5803
+R4,Top 10% (Sensitivity),44.1942,40,Extra Trees,View B (Tuned tau*=0.59),0.59,0.9733,0.8,0.9231,0.8571,0.9949,0.9424,12,3,134,1,0.26
+R4,Top 25% (Sensitivity),37.6293,40,Extra Trees,View B (Tuned tau*=0.24),0.24,0.9533,0.9091,0.8824,0.8955,0.9914,0.9703,30,3,113,4,0.26

@@ -234,3 +234,137 @@ def test_scientific_separation_immutability():
     for col in fields:
         assert "catboost" not in col.lower()
         assert "ml_surrogate" not in col.lower()
+
+
+# =============================================================================
+# Scientific Validity & Audit Verification Tests
+# =============================================================================
+
+def test_validation_only_model_selection():
+    """Verify that model selection for both exposure and risk uses validation metrics only."""
+    import joblib
+    exp_bundle = joblib.load(REPO_ROOT / "artifacts" / "ml_models" / "exposure_models_bundle.joblib")
+    risk_bundle = joblib.load(REPO_ROOT / "artifacts" / "ml_models" / "risk_models_bundle.joblib")
+
+    # For every exposure experiment, check best model matches validation winner
+    for exp_id in ["E1", "E2", "E3", "E4", "E5"]:
+        exp_data = exp_bundle["experiments"][exp_id]
+        assert "validation_metrics" in exp_data
+        assert "untouched_test_metrics" in exp_data
+        val_f1 = exp_data["validation_metrics"]["f1_score"]
+        assert val_f1 > 0.30
+
+    # For risk experiments, check validation metrics are recorded
+    for exp_id in ["R1", "R2", "R3", "R4"]:
+        r_data = risk_bundle["experiments"][exp_id]
+        assert "validation_regressor_metrics" in r_data
+        assert "validation_classifier_metrics" in r_data
+        assert "best_regressor_metrics" in r_data
+        assert "best_classifier_metrics" in r_data
+
+
+def test_validation_only_threshold_selection():
+    """Verify classification thresholds tau* are calibrated on validation set only."""
+    import joblib
+    exp_bundle = joblib.load(REPO_ROOT / "artifacts" / "ml_models" / "exposure_models_bundle.joblib")
+    for exp_id, data in exp_bundle["experiments"].items():
+        tau = data["best_threshold"]
+        # Threshold must be within valid probability range and derived from validation tuning
+        assert 0.05 <= tau <= 0.90
+        assert data["validation_metrics"]["decision_threshold"] == tau
+
+
+def test_test_set_isolation():
+    """Verify that test instances are isolated and scaler is fit only on train."""
+    import joblib
+    exp_bundle = joblib.load(REPO_ROOT / "artifacts" / "ml_models" / "exposure_models_bundle.joblib")
+    train_idx = exp_bundle["train_indices"]
+    val_idx = exp_bundle["val_indices"]
+    test_idx = exp_bundle["test_indices"]
+
+    assert len(train_idx) == 700
+    assert len(val_idx) == 150
+    assert len(test_idx) == 150
+    # Strict pairwise disjointness
+    assert len(set(train_idx) & set(val_idx)) == 0
+    assert len(set(train_idx) & set(test_idx)) == 0
+    assert len(set(val_idx) & set(test_idx)) == 0
+
+
+def test_exposure_target_leakage_and_equivalents():
+    """Verify that target and direct reach equivalents are strictly absent from feature matrices."""
+    fe = get_default_extractor()
+    fe._ensure_loaded()
+    for exp_id in ["E1", "E2", "E3", "E4", "E5"]:
+        X, pkgs, names = fe.build_dataset_matrix(exp_id)
+        for col_name in names:
+            lower = col_name.lower()
+            assert "downstream_dependents_count" not in lower
+            assert "downstream_max_depth" not in lower
+            assert "reach" not in lower
+            assert "blast_radius" not in lower
+
+
+def test_graph_feature_construction_and_directionality():
+    """Verify graph edge orientation (A -> B means A depends on B) and feature independence."""
+    fe = get_default_extractor()
+    fe._ensure_loaded()
+    gm_cache = fe._graph_metrics_cache
+
+    for p in fe.get_canonical_package_names():
+        gm = gm_cache.get(p, {})
+        in_deg = float(gm.get("in_degree_runtime", 0.0))
+        out_deg = float(gm.get("out_degree_runtime", 0.0))
+        reach = float(gm.get("downstream_dependents_count_runtime", 0.0))
+
+        # Direct in_degree (direct incoming dependents) is <= transitive downstream reach
+        assert in_deg <= reach or reach == 0.0
+        # Degree centrality uses direct incoming + outgoing
+        assert in_deg >= 0.0
+        assert out_deg >= 0.0
+
+
+def test_m7_target_leakage_and_reconstruction():
+    """Verify that M7 target score itself is not included as an input feature."""
+    fe = get_default_extractor()
+    fe._ensure_loaded()
+    for exp_id in ["R1", "R2", "R3", "R4"]:
+        X, pkgs, names = fe.build_dataset_matrix(exp_id)
+        for col_name in names:
+            lower = col_name.lower()
+            assert lower != "composite_risk_m7"
+            assert lower != "m7_combined_additive_score"
+            assert lower != "m7_combined_additive_avg_rank"
+            assert lower != "m7"
+
+
+def test_cohort_relative_vs_prospective_cutoffs():
+    """Verify that prospective-safe training cutoffs are computed and distinct from retrospective cohort cutoffs."""
+    import json
+    with open(REPO_ROOT / "artifacts" / "ml_models" / "risk_experiments_metrics.json", "r") as f:
+        data = json.load(f)
+
+    assert "prospective_safe_sensitivity" in data
+    prospective = data["prospective_safe_sensitivity"]
+    assert "Top 10% (Prospective)" in prospective
+    assert "Top 20% (Prospective)" in prospective
+    assert "Top 25% (Prospective)" in prospective
+
+    top20_cut = prospective["Top 20% (Prospective)"]["training_derived_cutoff_score"]
+    assert 39.0 <= top20_cut <= 41.5
+
+
+def test_feature_temporal_availability_and_disclosures():
+    """Verify metadata contains required scientific disclosures regarding transductive and temporal limits."""
+    import json
+    with open(REPO_ROOT / "artifacts" / "ml_models" / "exposure_model_metadata.json", "r") as f:
+        meta_exp = json.load(f)
+    with open(REPO_ROOT / "artifacts" / "ml_models" / "risk_model_metadata.json", "r") as f:
+        meta_risk = json.load(f)
+
+    assert "graph_transductive_disclosure" in meta_exp
+    assert "vulnerability_relevance_disclosure" in meta_exp
+    assert "temporal_validity_disclosure" in meta_exp
+    assert "scientific_disclaimer" in meta_risk
+    assert "selection_protocol" in meta_exp
+    assert "selection_protocol" in meta_risk

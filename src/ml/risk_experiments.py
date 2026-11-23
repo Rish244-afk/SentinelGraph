@@ -275,16 +275,33 @@ def run_risk_experiments(
 
         # 2. Continuous Regression
         y_train_cont = m7_continuous[train_indices]
+        y_val_cont = m7_continuous[val_indices]
         y_test_cont = m7_continuous[test_indices]
 
         regs = build_regressors()
         trained_regs: Dict[str, Any] = {}
+        val_reg_records: Dict[str, Dict[str, float]] = {}
+
         for name, reg in regs.items():
             t0 = time.time()
             reg.fit(X_train_s, y_train_cont)
             t_fit = time.time() - t0
             trained_regs[name] = reg
 
+            # Validation evaluation for regressor selection
+            val_pred = reg.predict(X_val_s)
+            v_mae = float(mean_absolute_error(y_val_cont, val_pred))
+            v_rmse = float(np.sqrt(mean_squared_error(y_val_cont, val_pred)))
+            v_r2 = float(r2_score(y_val_cont, val_pred))
+            v_rho, _ = spearmanr(y_val_cont, val_pred)
+            val_reg_records[name] = {
+                "mae": round(v_mae, 4),
+                "rmse": round(v_rmse, 4),
+                "r2_score": round(v_r2, 4),
+                "spearman_rho": round(float(v_rho), 4),
+            }
+
+            # Exploratory test evaluation across all regressors
             te_pred = reg.predict(X_test_s)
             mae = float(mean_absolute_error(y_test_cont, te_pred))
             rmse = float(np.sqrt(mean_squared_error(y_test_cont, te_pred)))
@@ -303,6 +320,14 @@ def run_risk_experiments(
             )
             regression_records.append(rec_reg)
 
+        # Select best regressor for this experiment strictly on validation performance
+        best_reg_name = max(
+            val_reg_records.keys(),
+            key=lambda m: (val_reg_records[m]["r2_score"], val_reg_records[m]["spearman_rho"])
+        )
+        best_val_reg = val_reg_records[best_reg_name]
+        best_test_reg = next(r for r in regression_records if r.experiment_id == exp_id and r.model_name == best_reg_name)
+
         # 3. High-Priority Classification (Primary Top 20%)
         y_train_c = y_top20[train_indices]
         y_val_c = y_top20[val_indices]
@@ -311,6 +336,7 @@ def run_risk_experiments(
         clfs = build_classifiers()
         trained_clfs: Dict[str, Any] = {}
         calibrated_taus: Dict[str, float] = {}
+        val_clf_records: Dict[str, Dict[str, float]] = {}
 
         for name, clf in clfs.items():
             t0 = time.time()
@@ -321,6 +347,25 @@ def run_risk_experiments(
             val_probs = clf.predict_proba(X_val_s)[:, 1]
             tau_star = find_validation_optimal_threshold(y_val_c, val_probs)
             calibrated_taus[name] = tau_star
+
+            # Validation evaluation for classifier selection
+            val_pred_b = (val_probs >= tau_star).astype(int)
+            v_acc = float(accuracy_score(y_val_c, val_pred_b))
+            v_prec = float(precision_score(y_val_c, val_pred_b, zero_division=0))
+            v_rec = float(recall_score(y_val_c, val_pred_b, zero_division=0))
+            v_f1 = float(f1_score(y_val_c, val_pred_b, zero_division=0))
+            v_roc = float(roc_auc_score(y_val_c, val_probs))
+            p_v, r_v, _ = precision_recall_curve(y_val_c, val_probs)
+            v_pr = float(auc(r_v, p_v))
+            val_clf_records[name] = {
+                "decision_threshold": tau_star,
+                "accuracy": round(v_acc, 4),
+                "precision": round(v_prec, 4),
+                "recall": round(v_rec, 4),
+                "f1_score": round(v_f1, 4),
+                "roc_auc": round(v_roc, 4),
+                "pr_auc": round(v_pr, 4),
+            }
 
             test_probs = clf.predict_proba(X_test_s)[:, 1]
 
@@ -377,16 +422,19 @@ def run_risk_experiments(
                 )
             )
 
-        # 4. Sensitivity Analysis (Top 10% and Top 25%) with best classifier
-        # Determine best classifier for this experiment
-        exp_clfs_b = [
+        # 4. Sensitivity Analysis (Top 10% and Top 25%) with validation-selected classifier
+        best_clf_name = max(
+            val_clf_records.keys(),
+            key=lambda m: (val_clf_records[m]["f1_score"], val_clf_records[m]["pr_auc"], val_clf_records[m]["roc_auc"])
+        )
+        best_val_clf = val_clf_records[best_clf_name]
+        best_test_clf = next(
             r for r in classification_records
-            if r.experiment_id == exp_id and r.cutoff_tier == "Top 20% (Primary)" and "View B" in r.view
-        ]
-        best_clf_rec = max(exp_clfs_b, key=lambda r: (r.f1_score, r.pr_auc, r.roc_auc))
-        best_clf_obj = trained_clfs[best_clf_rec.model_name]
+            if r.experiment_id == exp_id and r.model_name == best_clf_name and r.cutoff_tier == "Top 20% (Primary)" and "View B" in r.view
+        )
+        best_clf_obj = trained_clfs[best_clf_name]
 
-        # Top 10% Sensitivity
+        # Top 10% Sensitivity (Retrospective Cohort Cutoff)
         y_val_10 = y_top10[val_indices]
         y_test_10 = y_top10[test_indices]
         v_probs_10 = best_clf_obj.predict_proba(X_val_s)[:, 1]
@@ -401,7 +449,7 @@ def run_risk_experiments(
                 cutoff_tier="Top 10% (Sensitivity)",
                 cutoff_score=M7_TOP10_CUTOFF,
                 feature_count=len(feature_names),
-                model_name=best_clf_rec.model_name,
+                model_name=best_clf_name,
                 view=f"View B (Tuned tau*={tau_10:.2f})",
                 decision_threshold=tau_10,
                 accuracy=round(float(accuracy_score(y_test_10, y_pred_10)), 4),
@@ -414,11 +462,11 @@ def run_risk_experiments(
                 false_positives=int(fp_10),
                 true_negatives=int(tn_10),
                 false_negatives=int(fn_10),
-                training_time_seconds=best_clf_rec.training_time_seconds,
+                training_time_seconds=best_test_clf.training_time_seconds,
             )
         )
 
-        # Top 25% Sensitivity
+        # Top 25% Sensitivity (Retrospective Cohort Cutoff)
         y_val_25 = y_top25[val_indices]
         y_test_25 = y_top25[test_indices]
         v_probs_25 = best_clf_obj.predict_proba(X_val_s)[:, 1]
@@ -433,7 +481,7 @@ def run_risk_experiments(
                 cutoff_tier="Top 25% (Sensitivity)",
                 cutoff_score=M7_TOP25_CUTOFF,
                 feature_count=len(feature_names),
-                model_name=best_clf_rec.model_name,
+                model_name=best_clf_name,
                 view=f"View B (Tuned tau*={tau_25:.2f})",
                 decision_threshold=tau_25,
                 accuracy=round(float(accuracy_score(y_test_25, y_pred_25)), 4),
@@ -446,14 +494,11 @@ def run_risk_experiments(
                 false_positives=int(fp_25),
                 true_negatives=int(tn_25),
                 false_negatives=int(fn_25),
-                training_time_seconds=best_clf_rec.training_time_seconds,
+                training_time_seconds=best_test_clf.training_time_seconds,
             )
         )
 
         # Store artifacts for this experiment
-        exp_regs = [r for r in regression_records if r.experiment_id == exp_id]
-        best_reg_rec = max(exp_regs, key=lambda r: (r.r2_score, r.spearman_rho))
-
         trained_artifacts["experiments"][exp_id] = {
             "feature_names": feature_names,
             "feature_count": len(feature_names),
@@ -461,20 +506,78 @@ def run_risk_experiments(
             "regressors": trained_regs,
             "classifiers": trained_clfs,
             "calibrated_thresholds": calibrated_taus,
-            "best_regressor_name": best_reg_rec.model_name,
-            "best_regressor_metrics": best_reg_rec.to_dict(),
-            "best_classifier_name": best_clf_rec.model_name,
-            "best_classifier_threshold": best_clf_rec.decision_threshold,
-            "best_classifier_metrics": best_clf_rec.to_dict(),
+            "best_regressor_name": best_reg_name,
+            "validation_regressor_metrics": best_val_reg,
+            "best_regressor_metrics": best_test_reg.to_dict(),
+            "best_classifier_name": best_clf_name,
+            "best_classifier_threshold": best_test_clf.decision_threshold,
+            "validation_classifier_metrics": best_val_clf,
+            "best_classifier_metrics": best_test_clf.to_dict(),
         }
 
-    # Global Best Models
-    best_overall_reg = max(regression_records, key=lambda r: (r.r2_score, r.spearman_rho))
-    top20_b_all = [
+    # Global Best Models selected strictly on validation performance across all experiments
+    best_overall_reg_exp = max(
+        trained_artifacts["experiments"].keys(),
+        key=lambda e: (
+            trained_artifacts["experiments"][e]["validation_regressor_metrics"]["r2_score"],
+            trained_artifacts["experiments"][e]["validation_regressor_metrics"]["spearman_rho"],
+        ),
+    )
+    best_overall_reg_name = trained_artifacts["experiments"][best_overall_reg_exp]["best_regressor_name"]
+    best_overall_reg = next(
+        r for r in regression_records
+        if r.experiment_id == best_overall_reg_exp and r.model_name == best_overall_reg_name
+    )
+
+    best_overall_clf_exp = max(
+        trained_artifacts["experiments"].keys(),
+        key=lambda e: (
+            trained_artifacts["experiments"][e]["validation_classifier_metrics"]["f1_score"],
+            trained_artifacts["experiments"][e]["validation_classifier_metrics"]["pr_auc"],
+            trained_artifacts["experiments"][e]["validation_classifier_metrics"]["roc_auc"],
+        ),
+    )
+    best_overall_clf_name = trained_artifacts["experiments"][best_overall_clf_exp]["best_classifier_name"]
+    best_overall_clf = next(
         r for r in classification_records
-        if r.cutoff_tier == "Top 20% (Primary)" and "View B" in r.view
-    ]
-    best_overall_clf = max(top20_b_all, key=lambda r: (r.f1_score, r.pr_auc, r.roc_auc))
+        if r.experiment_id == best_overall_clf_exp
+        and r.model_name == best_overall_clf_name
+        and r.cutoff_tier == "Top 20% (Primary)"
+        and "View B" in r.view
+    )
+
+    # Compute prospective training-derived cutoffs sensitivity for R4
+    y_train_r4 = m7_continuous[train_indices]
+    m7_train_top20 = round(float(np.percentile(y_train_r4, 80)), 4)
+    m7_train_top10 = round(float(np.percentile(y_train_r4, 90)), 4)
+    m7_train_top25 = round(float(np.percentile(y_train_r4, 75)), 4)
+
+    r4_clf = trained_artifacts["experiments"]["R4"]["classifiers"][trained_artifacts["experiments"]["R4"]["best_classifier_name"]]
+    X_val_r4_s = trained_artifacts["experiments"]["R4"]["scaler"].transform(fe.build_dataset_matrix("R4")[0][val_indices])
+    X_test_r4_s = trained_artifacts["experiments"]["R4"]["scaler"].transform(fe.build_dataset_matrix("R4")[0][test_indices])
+
+    prospective_sensitivity: Dict[str, Any] = {}
+    for tier_name, cut_val in [
+        ("Top 10% (Prospective)", m7_train_top10),
+        ("Top 20% (Prospective)", m7_train_top20),
+        ("Top 25% (Prospective)", m7_train_top25),
+    ]:
+        y_val_p = (m7_continuous[val_indices] >= cut_val).astype(int)
+        y_test_p = (m7_continuous[test_indices] >= cut_val).astype(int)
+        v_probs_p = r4_clf.predict_proba(X_val_r4_s)[:, 1]
+        tau_p = find_validation_optimal_threshold(y_val_p, v_probs_p)
+        te_probs_p = r4_clf.predict_proba(X_test_r4_s)[:, 1]
+        y_pred_p = (te_probs_p >= tau_p).astype(int)
+        p_p, r_p, _ = precision_recall_curve(y_test_p, te_probs_p)
+        prospective_sensitivity[tier_name] = {
+            "training_derived_cutoff_score": cut_val,
+            "decision_threshold": tau_p,
+            "f1_score": round(float(f1_score(y_test_p, y_pred_p, zero_division=0)), 4),
+            "precision": round(float(precision_score(y_test_p, y_pred_p, zero_division=0)), 4),
+            "recall": round(float(recall_score(y_test_p, y_pred_p, zero_division=0)), 4),
+            "roc_auc": round(float(roc_auc_score(y_test_p, te_probs_p)), 4),
+            "pr_auc": round(float(auc(r_p, p_p)), 4),
+        }
 
     _save_risk_artifacts(
         out_dir,
@@ -483,6 +586,7 @@ def run_risk_experiments(
         trained_artifacts,
         best_overall_reg,
         best_overall_clf,
+        prospective_sensitivity,
     )
 
     return regression_records, classification_records, trained_artifacts
@@ -495,6 +599,7 @@ def _save_risk_artifacts(
     trained_artifacts: Dict[str, Any],
     best_reg: RiskRegressionRecord,
     best_clf: RiskClassificationRecord,
+    prospective_sensitivity: Optional[Dict[str, Any]] = None,
 ) -> None:
     """Save risk experiments metrics JSON/CSV and models."""
     # 1. Combined metrics JSON
@@ -503,6 +608,7 @@ def _save_risk_artifacts(
         "classification": [r.to_dict() for r in clf_records],
         "best_regressor": best_reg.to_dict(),
         "best_classifier": best_clf.to_dict(),
+        "prospective_safe_sensitivity": prospective_sensitivity or {},
     }
     with open(out_dir / "risk_experiments_metrics.json", "w", encoding="utf-8") as f:
         json.dump(metrics_data, f, indent=2)
@@ -554,10 +660,15 @@ def _save_risk_artifacts(
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "task": "Overall Risk Prioritization (M7 Surrogate Learning)",
         "formula": "M7 = 0.5 * S_vuln + 0.5 * S_graph",
-        "primary_cutoff": {
-            "tier": "Top 20%",
-            "threshold_score": M7_TOP20_CUTOFF,
-            "positive_count_canonical": 200,
+        "selection_protocol": "Validation-Only Selection (Regressor selected on validation R2/rho; Classifier and tau* selected on validation F1/ROC-AUC)",
+        "cutoff_methodology": {
+            "retrospective_cohort_relative": {
+                "top_10": M7_TOP10_CUTOFF,
+                "top_20": M7_TOP20_CUTOFF,
+                "top_25": M7_TOP25_CUTOFF,
+                "disclosure": "Calculated across full 1,000-package cohort. Disclosed as retrospective cohort-relative benchmark.",
+            },
+            "prospective_safe_training_derived": prospective_sensitivity or {},
         },
         "best_regressor": {
             "experiment_id": best_reg.experiment_id,
@@ -580,7 +691,12 @@ def _save_risk_artifacts(
         "scientific_disclaimer": (
             "This model operates as an experimental surrogate approximating SentinelGraph's "
             "deterministic M7 multi-metric risk ranking formula. Predictions reflect surrogate "
-            "ranking approximation, not external incident probabilities."
+            "ranking approximation, not external real-world incident probabilities."
+        ),
+        "leakage_controls_disclosure": (
+            "Target M7 score is strictly excluded from input features. Component metrics are included "
+            "only as explicitly documented formula-surrogate inputs in R2, R3, and R4. Downstream reach "
+            "and depth target labels are strictly excluded."
         ),
     }
     with open(out_dir / "risk_model_metadata.json", "w", encoding="utf-8") as f:

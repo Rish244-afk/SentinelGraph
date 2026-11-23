@@ -22,7 +22,11 @@ class ProjectAnalyzeRequest(BaseModel):
 
 
 def parse_lockfile_packages(lock_data: Dict[str, Any]) -> Dict[str, str]:
-    """Extract exact installed package versions from npm package-lock.json (v1, v2, or v3)."""
+    """
+    Extract exact installed package versions from npm package-lock.json (v1, v2, or v3).
+    Supports root-level dependencies, scoped packages (@scope/pkg), nested dependency trees,
+    npm aliases, and optional dependencies.
+    """
     resolved: Dict[str, str] = {}
     if not isinstance(lock_data, dict):
         return resolved
@@ -30,18 +34,28 @@ def parse_lockfile_packages(lock_data: Dict[str, Any]) -> Dict[str, str]:
     # npm lockfile v2/v3 structure: "packages": { "node_modules/foo": { "version": "1.2.3" } }
     packages = lock_data.get("packages")
     if isinstance(packages, dict):
-        for path_key, meta in packages.items():
+        # Sort keys so root-level packages ("node_modules/foo") are processed before/over nested ones
+        sorted_keys = sorted(packages.keys(), key=lambda k: k.count("node_modules/"))
+        for path_key in sorted_keys:
+            if not path_key or not isinstance(path_key, str) or "node_modules/" not in path_key:
+                continue
+            meta = packages[path_key]
             if not isinstance(meta, dict):
                 continue
             ver = meta.get("version")
             if not ver or not isinstance(ver, str):
                 continue
-            # Extract package name from node_modules path
-            clean_name = path_key.replace("node_modules/", "")
-            if clean_name.startswith("node_modules/"):
-                clean_name = clean_name.split("node_modules/")[-1]
-            if clean_name and clean_name != "":
-                resolved[clean_name] = ver.strip()
+            ver_clean = ver.strip()
+
+            # Extract leaf package name: handles both normal and nested paths
+            leaf_name = path_key.split("node_modules/")[-1].strip()
+            if leaf_name:
+                resolved[leaf_name] = ver_clean
+
+            # If an npm alias is defined via 'name' field in package metadata
+            alias_name = meta.get("name")
+            if alias_name and isinstance(alias_name, str) and alias_name.strip():
+                resolved[alias_name.strip()] = ver_clean
 
     # npm lockfile v1 fallback structure: "dependencies": { "foo": { "version": "1.2.3" } }
     dependencies = lock_data.get("dependencies")
@@ -51,7 +65,7 @@ def parse_lockfile_packages(lock_data: Dict[str, Any]) -> Dict[str, str]:
                 if isinstance(dep_meta, dict):
                     ver = dep_meta.get("version")
                     if ver and isinstance(ver, str) and dep_name not in resolved:
-                        resolved[dep_name] = ver.strip()
+                        resolved[dep_name.strip()] = ver.strip()
                     nested = dep_meta.get("dependencies")
                     if isinstance(nested, dict):
                         extract_v1_deps(nested)

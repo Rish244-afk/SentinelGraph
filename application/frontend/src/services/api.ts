@@ -22,6 +22,81 @@ export interface SixModelRecord {
   training_time_seconds: number;
 }
 
+export interface ExposureExperimentRecord extends SixModelRecord {
+  experiment_id: string;
+  feature_count: number;
+}
+
+export interface ExposureExperimentsResponse {
+  task: string;
+  experiments: string[];
+  experiment_descriptions: Record<string, string>;
+  selected_model: string;
+  selected_experiment: string;
+  metadata: any;
+  metrics: ExposureExperimentRecord[];
+}
+
+export interface RiskRegressionRecord {
+  experiment_id: string;
+  feature_count: number;
+  model_name: string;
+  mae: number;
+  rmse: number;
+  r2_score: number;
+  spearman_rho: number;
+  training_time_seconds: number;
+}
+
+export interface RiskClassificationRecord extends SixModelRecord {
+  experiment_id: string;
+  cutoff_tier: string;
+  cutoff_score: number;
+  feature_count: number;
+}
+
+export interface RiskExperimentsResponse {
+  task: string;
+  formula: string;
+  experiments: string[];
+  experiment_descriptions: Record<string, string>;
+  metadata: any;
+  regression_metrics: RiskRegressionRecord[];
+  classification_metrics: RiskClassificationRecord[];
+  best_regressor: RiskRegressionRecord;
+  best_classifier: RiskClassificationRecord;
+}
+
+export interface RiskPredictionResult {
+  package_name: string;
+  latest_version: string;
+  experiment_id: string;
+  predicted_risk_score: number;
+  risk_tier: string;
+  is_high_priority: boolean;
+  priority_classification: string;
+  calibrated_probability: number;
+  decision_threshold: number;
+  confidence_tier: string;
+  regressor_name: string;
+  classifier_name: string;
+  extracted_features: Record<string, number>;
+  feature_count: number;
+  academic_limitation: string;
+  ground_truth?: {
+    ground_truth_available: boolean;
+    canonical_m7_score?: number;
+    canonical_m7_rank?: number;
+    matched_advisories_count?: number;
+    actual_priority_tier?: string;
+    score_absolute_error?: number;
+    priority_classification_matches?: boolean;
+    surrogate_disclaimer?: string;
+    note?: string;
+  };
+  warnings: string[];
+}
+
 export interface BestModelDetails {
   model_metadata: {
     version: string;
@@ -53,6 +128,10 @@ export interface ManifestPredictionPayload {
   optional_dependencies_count?: number;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
+  in_degree?: number;
+  out_degree?: number;
+  pagerank?: number;
+  matched_advisories_count?: number;
 }
 
 export interface PredictionResult {
@@ -565,4 +644,55 @@ export const api = {
 
   comparePredictionVsActual: (packageName: string) =>
     fetchJson<PredictionResult>(`${API_BASE}/ml/predict-vs-actual/${encodeURIComponent(packageName)}`),
+
+  // Dual ML Research Endpoints
+  getExposureExperiments: () =>
+    fetchJson<ExposureExperimentsResponse>(`${API_BASE}/ml/exposure/experiments`),
+
+  getExposureBestModel: () =>
+    fetchJson<any>(`${API_BASE}/ml/exposure/best-model`),
+
+  predictExposureV2: (
+    payload: ManifestPredictionPayload,
+    experimentId?: string,
+    compareGroundTruth: boolean = true
+  ) => {
+    const q = new URLSearchParams({ compare_ground_truth: String(compareGroundTruth) });
+    if (experimentId) q.append("experiment_id", experimentId);
+    return fetchJson<PredictionResult>(`${API_BASE}/ml/exposure/predict?${q.toString()}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  compareExposurePredictionVsActual: (packageName: string, experimentId?: string) => {
+    const q = experimentId ? `?experiment_id=${encodeURIComponent(experimentId)}` : "";
+    return fetchJson<PredictionResult>(`${API_BASE}/ml/exposure/predict-vs-actual/${encodeURIComponent(packageName)}${q}`);
+  },
+
+  getRiskExperiments: () =>
+    fetchJson<RiskExperimentsResponse>(`${API_BASE}/ml/risk/experiments`),
+
+  getRiskBestModel: () =>
+    fetchJson<any>(`${API_BASE}/ml/risk/best-model`),
+
+  predictRisk: (
+    payload: ManifestPredictionPayload,
+    experimentId?: string,
+    compareGroundTruth: boolean = true
+  ) => {
+    const q = new URLSearchParams({ compare_ground_truth: String(compareGroundTruth) });
+    if (experimentId) q.append("experiment_id", experimentId);
+    return fetchJson<RiskPredictionResult>(`${API_BASE}/ml/risk/predict?${q.toString()}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  compareRiskPredictionVsActual: (packageName: string, experimentId?: string) => {
+    const q = experimentId ? `?experiment_id=${encodeURIComponent(experimentId)}` : "";
+    return fetchJson<RiskPredictionResult>(`${API_BASE}/ml/risk/predict-vs-actual/${encodeURIComponent(packageName)}${q}`);
+  },
 };

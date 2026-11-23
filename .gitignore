@@ -91,4 +91,5 @@ dataset_bundle/experiments/
 dataset_bundle/validation/
 dataset_bundle/vulnerabilities/
 validation/spark_worksheet/temp_parquet/
+catboost_info/
 

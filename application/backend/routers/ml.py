@@ -2,11 +2,18 @@
 SentinelGraph API - Machine Learning Router.
 
 Exposes:
-1. Six-model comparative benchmark evaluation metrics across default and calibrated views.
-2. Best model selection metadata, parameters, and rationale.
-3. Live ML systemic exposure prediction endpoint with input validation and feature extraction.
-4. Ground-truth vs prediction empirical comparison for canonical packages.
-5. Historical 9-model baseline metrics for full experiment provenance.
+1. Task 1: Systemic Exposure Prediction
+   - E1..E5 multi-experiment benchmark metrics across six models
+   - Best exposure model details, metadata, and feature schema
+   - Live systemic exposure prediction with experiment selection
+   - Prediction vs actual empirical comparison with transductive disclosure
+2. Task 2: Overall Risk Prioritization (M7 Surrogate)
+   - R1..R4 multi-experiment regression and classification metrics
+   - Best risk regressor and classifier details, metadata, and schema
+   - Live risk score prediction and top 20% prioritization classification
+   - Prediction vs canonical M7 score and rank comparison
+3. Backward Compatibility
+   - Legacy routes (/api/ml/six-models, /api/ml/best-model, /api/ml/predict, /api/ml/metrics)
 """
 
 from __future__ import annotations
@@ -21,17 +28,26 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from src.ml.exposure_predictor import ExposurePredictor, get_default_predictor
+from src.ml.risk_predictor import RiskPredictor, get_default_risk_predictor
 
 logger = logging.getLogger("sentinelgraph.api.ml")
 
 router = APIRouter(prefix="", tags=["Machine Learning"])
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-METRICS_CSV_PATH = REPO_ROOT / "artifacts" / "ml_experiments" / "all_model_metrics.csv"
-SIX_MODELS_JSON_PATH = REPO_ROOT / "artifacts" / "ml_models" / "six_model_metrics.json"
-SIX_MODELS_CSV_PATH = REPO_ROOT / "artifacts" / "ml_models" / "six_model_metrics.csv"
-BEST_MODEL_META_PATH = REPO_ROOT / "artifacts" / "ml_models" / "model_metadata.json"
-FEATURE_SCHEMA_PATH = REPO_ROOT / "artifacts" / "ml_models" / "feature_schema.json"
+ARTIFACTS_ML_DIR = REPO_ROOT / "artifacts" / "ml_models"
+
+# Task 1 Artifacts
+EXPOSURE_EXPERIMENTS_JSON = ARTIFACTS_ML_DIR / "exposure_experiments_metrics.json"
+EXPOSURE_METADATA_JSON = ARTIFACTS_ML_DIR / "model_metadata.json"
+EXPOSURE_SCHEMA_JSON = ARTIFACTS_ML_DIR / "feature_schema.json"
+SIX_MODELS_JSON_PATH = ARTIFACTS_ML_DIR / "six_model_metrics.json"
+HISTORICAL_METRICS_CSV_PATH = REPO_ROOT / "artifacts" / "ml_experiments" / "all_model_metrics.csv"
+
+# Task 2 Artifacts
+RISK_EXPERIMENTS_JSON = ARTIFACTS_ML_DIR / "risk_experiments_metrics.json"
+RISK_METADATA_JSON = ARTIFACTS_ML_DIR / "risk_model_metadata.json"
+RISK_SCHEMA_JSON = ARTIFACTS_ML_DIR / "risk_feature_schema.json"
 
 
 # =============================================================================
@@ -39,7 +55,7 @@ FEATURE_SCHEMA_PATH = REPO_ROOT / "artifacts" / "ml_models" / "feature_schema.js
 # =============================================================================
 
 class ManifestPredictionRequest(BaseModel):
-    """Input payload representing package manifest declarations."""
+    """Input payload representing package declarations and optional metadata."""
     package_name: str = Field(
         default="custom-package",
         description="Name of the package or module",
@@ -70,19 +86,36 @@ class ManifestPredictionRequest(BaseModel):
     )
     dependencies: Optional[Dict[str, str]] = Field(
         default=None,
-        description="Raw dependencies object mapping package name to version constraint",
+        description="Raw dependencies mapping package name to version constraint",
     )
     devDependencies: Optional[Dict[str, str]] = Field(
         default=None,
-        description="Raw devDependencies object mapping package name to version constraint",
+        description="Raw devDependencies mapping package name to version constraint",
     )
-    peerDependencies: Optional[Dict[str, str]] = Field(
+    total_releases_count: Optional[int] = Field(
         default=None,
-        description="Raw peerDependencies object",
+        ge=1,
+        description="Total published versions count from npm",
     )
-    optionalDependencies: Optional[Dict[str, str]] = Field(
+    in_degree: Optional[float] = Field(
         default=None,
-        description="Raw optionalDependencies object",
+        ge=0,
+        description="Optional in-degree override for graph experiments",
+    )
+    out_degree: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="Optional out-degree override for graph experiments",
+    )
+    pagerank: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="Optional PageRank override for graph experiments",
+    )
+    matched_advisories_count: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="Optional known advisories count override",
     )
 
 
@@ -90,13 +123,21 @@ class ManifestPredictionRequest(BaseModel):
 # Helper Loaders
 # =============================================================================
 
+def load_json_file(path: Path, desc: str) -> Any:
+    if not path.exists():
+        raise HTTPException(
+            status_code=404, detail=f"{desc} artifact not found at {path.name}."
+        )
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
 def load_nine_model_metrics() -> List[Dict[str, Any]]:
-    """Load and parse records from all_model_metrics.csv with native types."""
-    if not METRICS_CSV_PATH.exists():
-        raise FileNotFoundError(f"Authoritative ML metrics artifact not found: {METRICS_CSV_PATH.name}")
+    if not HISTORICAL_METRICS_CSV_PATH.exists():
+        raise HTTPException(status_code=404, detail="Historical metrics artifact not found.")
 
     records: List[Dict[str, Any]] = []
-    with open(METRICS_CSV_PATH, "r", encoding="utf-8-sig") as f:
+    with open(HISTORICAL_METRICS_CSV_PATH, "r", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         for row in reader:
             records.append({
@@ -124,44 +165,173 @@ def load_nine_model_metrics() -> List[Dict[str, Any]]:
     return records
 
 
-def load_six_model_metrics() -> List[Dict[str, Any]]:
-    """Load evaluation records for the six ML approaches."""
-    if not SIX_MODELS_JSON_PATH.exists():
-        raise FileNotFoundError("Six-model metrics artifact not found. Execute model training first.")
-    with open(SIX_MODELS_JSON_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)
+# =============================================================================
+# TASK 1: Systemic Exposure Endpoints
+# =============================================================================
+
+@router.get("/api/ml/exposure/experiments")
+@router.get("/ml/exposure/experiments")
+def get_exposure_experiments() -> Dict[str, Any]:
+    """Retrieve all Task 1 exposure experiment results across E1..E5."""
+    metrics = load_json_file(EXPOSURE_EXPERIMENTS_JSON, "Exposure experiments metrics")
+    metadata = load_json_file(EXPOSURE_METADATA_JSON, "Exposure model metadata")
+    return {
+        "task": "Systemic Exposure Prediction (downstream_dependents_count_runtime >= 8)",
+        "experiments": ["E1", "E2", "E3", "E4", "E5"],
+        "experiment_descriptions": {
+            "E1": "Baseline Manifest Metadata (11 features, fixed SemVer prerelease logic)",
+            "E2": "Enhanced Package Metadata (21 features: SemVer, morphology, spec diversity, engines/bin/funding)",
+            "E3": "Graph-Aware Topological Features (11 features: in/out degree, PageRank, betweenness, clustering)",
+            "E4": "Combined Metadata and Graph Features (32 features: E2 + E3)",
+            "E5": "Combined Metadata, Graph, and Vulnerability Features (40 features: E4 + OSV advisories)",
+        },
+        "selected_model": metadata.get("selected_model"),
+        "selected_experiment": metadata.get("selected_experiment"),
+        "metadata": metadata,
+        "metrics": metrics,
+    }
 
 
-def load_best_model_metadata() -> Dict[str, Any]:
-    """Load best model metadata and selection rationale."""
-    if not BEST_MODEL_META_PATH.exists():
-        raise FileNotFoundError("Best model metadata artifact not found.")
-    with open(BEST_MODEL_META_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)
+@router.get("/api/ml/exposure/best-model")
+@router.get("/ml/exposure/best-model")
+def get_exposure_best_model() -> Dict[str, Any]:
+    """Retrieve Task 1 best model details, selection rationale, and feature schema."""
+    metadata = load_json_file(EXPOSURE_METADATA_JSON, "Exposure model metadata")
+    schema = load_json_file(EXPOSURE_SCHEMA_JSON, "Exposure feature schema")
+    return {
+        "model_metadata": metadata,
+        "feature_schema": schema,
+    }
+
+
+@router.post("/api/ml/exposure/predict")
+@router.post("/ml/exposure/predict")
+def predict_package_exposure_v2(
+    manifest: ManifestPredictionRequest,
+    experiment_id: Optional[str] = Query(default=None, description="Experiment ID: E1, E2, E3, E4, E5 (defaults to E3)"),
+    compare_ground_truth: bool = Query(default=True, description="Compare against canonical graph if available"),
+) -> Dict[str, Any]:
+    """Predict systemic exposure for a package with experiment selection."""
+    try:
+        predictor = get_default_predictor()
+        res = predictor.predict(
+            manifest=manifest.model_dump(),
+            experiment_id=experiment_id,
+            include_ground_truth=compare_ground_truth,
+        )
+        return res.to_dict()
+    except ValueError as err:
+        raise HTTPException(status_code=422, detail=f"Input validation error: {err}")
+    except Exception as err:
+        logger.exception("Exposure prediction failed")
+        raise HTTPException(status_code=500, detail=f"Prediction failed: {err}")
+
+
+@router.get("/api/ml/exposure/predict-vs-actual/{package_name}")
+@router.get("/ml/exposure/predict-vs-actual/{package_name}")
+def compare_exposure_prediction_vs_actual(
+    package_name: str,
+    experiment_id: Optional[str] = Query(default=None, description="Experiment ID: E1, E2, E3, E4, E5"),
+) -> Dict[str, Any]:
+    """Compare exposure prediction against observed graph metrics for a canonical package."""
+    predictor = get_default_predictor()
+    clean_name = package_name.strip()
+    return predictor.predict(
+        manifest={"package_name": clean_name},
+        experiment_id=experiment_id,
+        include_ground_truth=True,
+    ).to_dict()
 
 
 # =============================================================================
-# API Endpoints
+# TASK 2: Overall Risk Prioritization Endpoints (M7 Surrogate)
+# =============================================================================
+
+@router.get("/api/ml/risk/experiments")
+@router.get("/ml/risk/experiments")
+def get_risk_experiments() -> Dict[str, Any]:
+    """Retrieve all Task 2 risk prioritization experiment results across R1..R4."""
+    metrics = load_json_file(RISK_EXPERIMENTS_JSON, "Risk experiments metrics")
+    metadata = load_json_file(RISK_METADATA_JSON, "Risk model metadata")
+    return {
+        "task": "Overall Risk Prioritization (M7 Surrogate Learning)",
+        "formula": "M7 = 0.5 * S_vuln + 0.5 * S_graph",
+        "experiments": ["R1", "R2", "R3", "R4"],
+        "experiment_descriptions": {
+            "R1": "Metadata Only (21 features)",
+            "R2": "Metadata + Graph (32 features)",
+            "R3": "Metadata + Vulnerability (29 features)",
+            "R4": "Metadata + Graph + Vulnerability (40 features)",
+        },
+        "metadata": metadata,
+        "regression_metrics": metrics.get("regression", []),
+        "classification_metrics": metrics.get("classification", []),
+        "best_regressor": metrics.get("best_regressor", {}),
+        "best_classifier": metrics.get("best_classifier", {}),
+    }
+
+
+@router.get("/api/ml/risk/best-model")
+@router.get("/ml/risk/best-model")
+def get_risk_best_model() -> Dict[str, Any]:
+    """Retrieve Task 2 winning regressor and classifier details and schemas."""
+    metadata = load_json_file(RISK_METADATA_JSON, "Risk model metadata")
+    schema = load_json_file(RISK_SCHEMA_JSON, "Risk feature schema")
+    return {
+        "model_metadata": metadata,
+        "feature_schema": schema,
+    }
+
+
+@router.post("/api/ml/risk/predict")
+@router.post("/ml/risk/predict")
+def predict_package_risk(
+    manifest: ManifestPredictionRequest,
+    experiment_id: Optional[str] = Query(default=None, description="Experiment ID: R1, R2, R3, R4 (defaults to R4)"),
+    compare_ground_truth: bool = Query(default=True, description="Compare against canonical M7 prioritization"),
+) -> Dict[str, Any]:
+    """Predict package overall risk score and top 20% priority classification."""
+    try:
+        predictor = get_default_risk_predictor()
+        res = predictor.predict(
+            manifest=manifest.model_dump(),
+            experiment_id=experiment_id,
+            include_ground_truth=compare_ground_truth,
+        )
+        return res.to_dict()
+    except ValueError as err:
+        raise HTTPException(status_code=422, detail=f"Input validation error: {err}")
+    except Exception as err:
+        logger.exception("Risk prediction failed")
+        raise HTTPException(status_code=500, detail=f"Prediction failed: {err}")
+
+
+@router.get("/api/ml/risk/predict-vs-actual/{package_name}")
+@router.get("/ml/risk/predict-vs-actual/{package_name}")
+def compare_risk_prediction_vs_actual(
+    package_name: str,
+    experiment_id: Optional[str] = Query(default=None, description="Experiment ID: R1, R2, R3, R4"),
+) -> Dict[str, Any]:
+    """Compare predicted risk against canonical M7 prioritization score and rank."""
+    predictor = get_default_risk_predictor()
+    clean_name = package_name.strip()
+    return predictor.predict(
+        manifest={"package_name": clean_name},
+        experiment_id=experiment_id,
+        include_ground_truth=True,
+    ).to_dict()
+
+
+# =============================================================================
+# BACKWARD COMPATIBILITY ENDPOINTS (Legacy routes)
 # =============================================================================
 
 @router.get("/api/ml/six-models")
 @router.get("/ml/six-models")
 def get_six_model_comparison() -> Dict[str, Any]:
-    """
-    Retrieve benchmark results for the six ML approaches:
-    1. CatBoost
-    2. Extra Trees
-    3. HistGradientBoosting
-    4. Gradient Boosting
-    5. CatBoost + Extra Trees (Soft-Voting Hybrid)
-    6. HistGradientBoosting + AdaBoost (Soft-Voting Hybrid)
-    """
-    try:
-        metrics = load_six_model_metrics()
-        metadata = load_best_model_metadata()
-    except FileNotFoundError as err:
-        raise HTTPException(status_code=404, detail=str(err))
-
+    """Retrieve benchmark results for the six ML approaches on baseline E1."""
+    metrics = load_json_file(SIX_MODELS_JSON_PATH, "Six-model metrics")
+    metadata = load_json_file(EXPOSURE_METADATA_JSON, "Exposure model metadata")
     return {
         "metadata": {
             "target": "downstream_dependents_count_runtime >= 8",
@@ -182,17 +352,10 @@ def get_six_model_comparison() -> Dict[str, Any]:
 
 @router.get("/api/ml/best-model")
 @router.get("/ml/best-model")
-def get_best_model_details() -> Dict[str, Any]:
-    """Retrieve winning model details, selection rationale, and feature schema."""
-    try:
-        metadata = load_best_model_metadata()
-        schema = {}
-        if FEATURE_SCHEMA_PATH.exists():
-            with open(FEATURE_SCHEMA_PATH, "r", encoding="utf-8") as f:
-                schema = json.load(f)
-    except FileNotFoundError as err:
-        raise HTTPException(status_code=404, detail=str(err))
-
+def get_best_model_details_legacy() -> Dict[str, Any]:
+    """Legacy endpoint for winning baseline model details."""
+    metadata = load_json_file(ARTIFACTS_ML_DIR / "model_metadata.json", "Baseline model metadata")
+    schema = load_json_file(ARTIFACTS_ML_DIR / "feature_schema.json", "Baseline feature schema")
     return {
         "model_metadata": metadata,
         "feature_schema": schema,
@@ -201,18 +364,19 @@ def get_best_model_details() -> Dict[str, Any]:
 
 @router.post("/api/ml/predict")
 @router.post("/ml/predict")
-def predict_package_exposure(
+def predict_package_exposure_legacy(
     manifest: ManifestPredictionRequest,
-    compare_ground_truth: bool = Query(default=True, description="Compare against canonical graph if available"),
+    compare_ground_truth: bool = Query(default=True, description="Compare against canonical graph"),
 ) -> Dict[str, Any]:
-    """
-    Predict high/low systemic exposure for a package manifest using the trained best model.
-    """
+    """Legacy endpoint for exposure prediction (uses baseline CatBoost model)."""
     try:
         predictor = get_default_predictor()
-        manifest_dict = manifest.model_dump()
-        result = predictor.predict(manifest_dict, include_ground_truth=compare_ground_truth)
-        return result.to_dict()
+        res = predictor.predict(
+            manifest=manifest.model_dump(),
+            experiment_id="LEGACY",
+            include_ground_truth=compare_ground_truth,
+        )
+        return res.to_dict()
     except ValueError as err:
         raise HTTPException(status_code=422, detail=f"Input validation error: {err}")
     except Exception as err:
@@ -222,60 +386,29 @@ def predict_package_exposure(
 
 @router.get("/api/ml/predict-vs-actual/{package_name}")
 @router.get("/ml/predict-vs-actual/{package_name}")
-def compare_package_prediction_vs_actual(package_name: str) -> Dict[str, Any]:
-    """
-    Lookup canonical package declarations and compare model prediction against observed graph metrics.
-    """
+def compare_package_prediction_vs_actual_legacy(package_name: str) -> Dict[str, Any]:
+    """Legacy endpoint comparing prediction vs actual on canonical baseline."""
     predictor = get_default_predictor()
-    data_dir = predictor.data_dir
-    pkg_file = data_dir / "packages.csv"
-
-    if not pkg_file.exists():
-        raise HTTPException(status_code=500, detail="Canonical packages.csv dataset unavailable.")
-
     clean_name = package_name.strip()
-    matched_row: Optional[Dict[str, Any]] = None
-
-    with open(pkg_file, "r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        first_col = reader.fieldnames[0] if reader.fieldnames else "package_name"
-        for r in reader:
-            if r[first_col].lstrip("\ufeff").strip() == clean_name:
-                matched_row = r
-                break
-
-    if matched_row is None:
+    gt_map = predictor._load_ground_truth()
+    if clean_name not in gt_map:
         raise HTTPException(
             status_code=404,
             detail=f"Package '{clean_name}' not found in canonical 1,000 package baseline.",
         )
-
-    result = predictor.predict(matched_row, include_ground_truth=True)
-    return result.to_dict()
+    return predictor.predict(
+        manifest={"package_name": clean_name},
+        experiment_id="E1",
+        include_ground_truth=True,
+    ).to_dict()
 
 
 @router.get("/api/ml/metrics")
 @router.get("/ml/metrics")
-def get_ml_metrics() -> Dict[str, Any]:
-    """
-    Retrieve offline supervised machine learning experiment benchmark results (provenance baseline).
-    """
-    try:
-        records = load_nine_model_metrics()
-    except FileNotFoundError as e:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Offline ML experiment metrics artifact unavailable: {e}",
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to read ML experiment metrics: {e}",
-        )
-
+def get_ml_metrics_summary() -> Dict[str, Any]:
+    """Authoritative API endpoint exposing historical 9-model baseline metrics."""
+    records = load_nine_model_metrics()
     model_ids = sorted(list(set(r["model_id"] for r in records)))
-    views = sorted(list(set(r["evaluation_view"] for r in records)))
-
     return {
         "metadata": {
             "target": "downstream_dependents_count_runtime >= 8",
@@ -287,9 +420,9 @@ def get_ml_metrics() -> Dict[str, Any]:
                 "Offline experiment. Predicts a graph-derived label from manifest metadata. "
                 "Weak but real signal; not used by the risk scores."
             ),
-            "clarification": "Predicts systemic topological exposure, not OSV/CVE vulnerability status.",
+            "clarification": "Predicts downstream blast radius, NOT vulnerability exploitability or vulnerability classification.",
         },
         "model_count": len(model_ids),
-        "evaluation_views": views,
+        "evaluation_views": ["View A (Default 0.50 Threshold)", "View B (Validation-Calibrated Threshold)"],
         "metrics": records,
     }

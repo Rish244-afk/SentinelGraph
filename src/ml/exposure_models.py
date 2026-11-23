@@ -98,9 +98,13 @@ def extract_manifest_features(row: Dict[str, Any]) -> List[float]:
     is_scoped = 1.0 if pkg_name.startswith("@") else 0.0
 
     ver_str = str(row.get("latest_version") or row.get("version") or "").strip()
-    m = re.match(r"^(\d+)", ver_str)
-    version_major = float(m.group(1)) if m else 0.0
-    is_pre_release = 1.0 if version_major == 0.0 else 0.0
+    m = re.match(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?", ver_str)
+    if m:
+        version_major = float(m.group(1)) if m.group(1) else 0.0
+        is_pre_release = 1.0 if m.group(4) else 0.0
+    else:
+        version_major = 0.0
+        is_pre_release = 1.0 if "-" in ver_str else 0.0
     name_length = float(len(pkg_name))
     has_hyphen = 1.0 if "-" in pkg_name else 0.0
 

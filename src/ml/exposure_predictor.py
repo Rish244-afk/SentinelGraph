@@ -1,9 +1,10 @@
 """SentinelGraph Production Exposure Predictor.
 
-Executes inference using the serialized best model and fitted preprocessor.
-Predicts graph-derived high/low exposure from package manifest metadata.
+Executes inference using the serialized models and fitted preprocessors across
+experiments E1 through E5 (or the overall best selected model).
+Predicts graph-derived high/low systemic exposure (downstream_dependents_count_runtime >= 8).
 Supports input validation, feature contract verification, calibrated probability,
-and empirical comparison against ground-truth graph measurements.
+transductive graph disclosures, and empirical comparison against ground-truth graph measurements.
 """
 
 from __future__ import annotations
@@ -21,21 +22,18 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 import joblib
 import numpy as np
 
+from src.ml.feature_extractor import (
+    E1_BASELINE_FEATURES,
+    EXPERIMENT_FEATURE_MAP,
+    FeatureExtractor,
+    SEMVER_REGEX,
+    get_default_extractor,
+    parse_semver_components,
+)
+
 logger = logging.getLogger("sentinelgraph.ml.exposure_predictor")
 
-PERMITTED_FEATURES: List[str] = [
-    "direct_dependencies_count",
-    "dev_dependencies_count",
-    "peer_dependencies_count",
-    "optional_dependencies_count",
-    "total_dependencies_count",
-    "dev_to_direct_ratio",
-    "is_scoped",
-    "version_major",
-    "is_pre_release",
-    "name_length",
-    "has_hyphen",
-]
+PERMITTED_FEATURES: List[str] = E1_BASELINE_FEATURES
 
 
 @dataclass
@@ -46,11 +44,13 @@ class ExposurePredictionOutput:
     predicted_label: int  # 1 for high exposure, 0 for standard/low exposure
     exposure_classification: str  # "HIGH SYSTEMIC EXPOSURE" or "STANDARD / LOW EXPOSURE"
     calibrated_probability: float  # P(exposure >= 8)
-    decision_threshold: float  # e.g. 0.29
+    decision_threshold: float  # e.g. 0.33
     confidence_tier: str  # "High", "Moderate", "Borderline"
     extracted_features: Dict[str, float]
+    feature_count: int
     academic_limitation: str
     model_name: str
+    experiment_id: str
     ground_truth: Optional[Dict[str, Any]] = None
     warnings: List[str] = field(default_factory=list)
 
@@ -76,24 +76,41 @@ class ExposurePredictor:
         self.preprocessor: Optional[Any] = None
         self.metadata: Dict[str, Any] = {}
         self.schema: Dict[str, Any] = {}
+        self.bundle: Optional[Dict[str, Any]] = None
         self.ground_truth_cache: Optional[Dict[str, Dict[str, Any]]] = None
+        self.feature_extractor = get_default_extractor()
 
         self._load_artifacts()
 
     def _load_artifacts(self) -> None:
-        """Load serialized model, preprocessor, and metadata from disk."""
+        """Load serialized models, preprocessors, bundle, and metadata from disk."""
         model_file = self.artifacts_dir / "best_model.joblib"
         prep_file = self.artifacts_dir / "preprocessor.joblib"
         meta_file = self.artifacts_dir / "model_metadata.json"
         schema_file = self.artifacts_dir / "feature_schema.json"
+        bundle_file = self.artifacts_dir / "exposure_models_bundle.joblib"
 
-        if not model_file.exists():
-            raise FileNotFoundError(f"Serialized model artifact not found at: {model_file}")
-        if not prep_file.exists():
-            raise FileNotFoundError(f"Preprocessor artifact not found at: {prep_file}")
+        if bundle_file.exists():
+            try:
+                self.bundle = joblib.load(bundle_file)
+            except Exception as e:
+                logger.warning("Could not load exposure_models_bundle: %s", e)
 
-        self.model = joblib.load(model_file)
-        self.preprocessor = joblib.load(prep_file)
+        if model_file.exists():
+            self.model = joblib.load(model_file)
+        elif self.bundle:
+            # Fallback to bundle
+            exp_id = self.bundle.get("selected_experiment", "E3")
+            exp_data = self.bundle["experiments"].get(exp_id, list(self.bundle["experiments"].values())[0])
+            b_name = exp_data["best_model_name"]
+            self.model = exp_data["models"][b_name]
+
+        if prep_file.exists():
+            self.preprocessor = joblib.load(prep_file)
+        elif self.bundle:
+            exp_id = self.bundle.get("selected_experiment", "E3")
+            exp_data = self.bundle["experiments"].get(exp_id, list(self.bundle["experiments"].values())[0])
+            self.preprocessor = exp_data["scaler"]
 
         if meta_file.exists():
             with open(meta_file, "r", encoding="utf-8") as f:
@@ -102,7 +119,7 @@ class ExposurePredictor:
             with open(schema_file, "r", encoding="utf-8") as f:
                 self.schema = json.load(f)
 
-        logger.info("Successfully loaded ML model and preprocessor from %s", self.artifacts_dir)
+        logger.info("Successfully loaded ExposurePredictor artifacts from %s", self.artifacts_dir)
 
     def _load_ground_truth(self) -> Dict[str, Dict[str, Any]]:
         """Lazily load canonical package graph metrics for empirical ground-truth comparison."""
@@ -134,114 +151,101 @@ class ExposurePredictor:
         return cache
 
     def validate_and_extract_features(
-        self, manifest: Dict[str, Any]
+        self, manifest: Dict[str, Any], experiment_id: str = "E1"
     ) -> Tuple[np.ndarray, Dict[str, float], List[str]]:
-        """Validate input manifest dict and extract the 11 feature values.
-
-        Raises:
-            ValueError: If input structure contains negative values or invalid types.
-        """
+        """Validate input payload and extract feature vector for the given experiment."""
         warnings: List[str] = []
 
-        # Parse package name
         pkg_name = str(
             manifest.get("package_name")
             or manifest.get("\ufeffpackage_name")
             or manifest.get("name")
-            or "unknown-package"
+            or "custom-package"
         ).lstrip("\ufeff").strip()
-        is_scoped = 1.0 if pkg_name.startswith("@") else 0.0
 
-        # Parse version
         ver_str = str(manifest.get("latest_version") or manifest.get("version") or "1.0.0").strip()
-        m = re.match(r"^(\d+)", ver_str)
-        if m:
-            version_major = float(m.group(1))
-        else:
-            version_major = 0.0
+        m_check = SEMVER_REGEX.match(ver_str)
+        if not m_check:
             warnings.append(f"Non-standard SemVer string '{ver_str}'; parsed major version as 0.0.")
 
-        is_pre_release = 1.0 if version_major == 0.0 else 0.0
-        name_length = float(len(pkg_name))
-        has_hyphen = 1.0 if "-" in pkg_name else 0.0
+        # Input sanitization
+        for k in ["direct_dependencies_count", "dev_dependencies_count", "peer_dependencies_count", "optional_dependencies_count"]:
+            val = manifest.get(k)
+            if val is not None and not isinstance(val, dict):
+                try:
+                    fval = float(val)
+                    if fval < 0:
+                        raise ValueError(f"Feature '{k}' cannot be negative ({val}).")
+                    if fval > 500:
+                        warnings.append(f"Unusually high value for '{k}' ({fval}); distribution tail.")
+                except ValueError as err:
+                    if "cannot be negative" in str(err):
+                        raise
+                    raise ValueError(f"Invalid non-numeric value for '{k}': {val}") from err
 
-        # Helper to parse dependency counts from either dict or integer/float
-        def parse_dep_count(field_key: str, fallback_key: str) -> float:
-            val = manifest.get(field_key)
-            if val is None:
-                val = manifest.get(fallback_key)
-            if val is None:
-                return 0.0
-            if isinstance(val, dict):
-                return float(len(val))
-            try:
-                numeric_val = float(val)
-                if numeric_val < 0:
-                    raise ValueError(f"Dependency count for '{field_key}' cannot be negative ({val}).")
-                if numeric_val > 500:
-                    warnings.append(
-                        f"Unusually high dependency count for '{field_key}' ({numeric_val}); input is in outer distribution tail."
-                    )
-                return numeric_val
-            except (TypeError, ValueError) as err:
-                if "cannot be negative" in str(err):
-                    raise
-                raise ValueError(f"Invalid non-numeric value for '{field_key}': {val}") from err
+        exp_upper = experiment_id.upper()
+        feature_names = EXPERIMENT_FEATURE_MAP.get(exp_upper, E1_BASELINE_FEATURES)
 
-        direct = parse_dep_count("direct_dependencies_count", "dependencies")
-        dev = parse_dep_count("dev_dependencies_count", "devDependencies")
-        peer = parse_dep_count("peer_dependencies_count", "peerDependencies")
-        optional = parse_dep_count("optional_dependencies_count", "optionalDependencies")
+        # Extract features using FeatureExtractor
+        feat_vals = self.feature_extractor.extract_features(exp_upper, pkg_name, manifest)
+        feat_dict = {name: round(float(val), 6) for name, val in zip(feature_names, feat_vals)}
+        feat_vec = np.array([feat_vals], dtype=np.float64)
 
-        total = direct + dev + peer + optional
-        dev_ratio = dev / (direct + 1.0)
-
-        feat_dict: Dict[str, float] = {
-            "direct_dependencies_count": direct,
-            "dev_dependencies_count": dev,
-            "peer_dependencies_count": peer,
-            "optional_dependencies_count": optional,
-            "total_dependencies_count": total,
-            "dev_to_direct_ratio": round(dev_ratio, 4),
-            "is_scoped": is_scoped,
-            "version_major": version_major,
-            "is_pre_release": is_pre_release,
-            "name_length": name_length,
-            "has_hyphen": has_hyphen,
-        }
-
-        # Vector in exact schema order
-        feat_vec = np.array([[feat_dict[k] for k in PERMITTED_FEATURES]], dtype=np.float64)
         return feat_vec, feat_dict, warnings
 
     def predict(
-        self, manifest: Dict[str, Any], include_ground_truth: bool = True
+        self,
+        manifest: Dict[str, Any],
+        experiment_id: Optional[str] = None,
+        include_ground_truth: bool = True,
     ) -> ExposurePredictionOutput:
-        """Execute full prediction pipeline for a package manifest."""
-        if self.model is None or self.preprocessor is None:
-            raise RuntimeError("Model or preprocessor artifact is not loaded.")
+        """Execute exposure prediction for a package payload."""
+        # Determine target experiment
+        target_exp = (experiment_id or self.metadata.get("selected_experiment") or "E3").upper()
 
-        feat_vec, feat_dict, warnings = self.validate_and_extract_features(manifest)
+        # Resolve model and scaler
+        model = None
+        scaler = None
+        threshold = 0.33
+        model_name = "Gradient Boosting"
 
-        # Scale features using fitted MaxAbsScaler
-        feat_scaled = self.preprocessor.transform(feat_vec)
+        if target_exp in ["LEGACY", "BASELINE"]:
+            model = self.model
+            scaler = self.preprocessor
+            threshold = float(self.metadata.get("calibrated_decision_threshold") or 0.29)
+            model_name = str(self.metadata.get("selected_model") or "CatBoost")
+            target_exp = "E1"
+        elif self.bundle and target_exp in self.bundle.get("experiments", {}):
+            exp_data = self.bundle["experiments"][target_exp]
+            b_name = exp_data["best_model_name"]
+            model = exp_data["models"][b_name]
+            scaler = exp_data["scaler"]
+            threshold = float(exp_data["best_threshold"])
+            model_name = b_name
+        else:
+            model = self.model
+            scaler = self.preprocessor
+            threshold = float(self.metadata.get("calibrated_decision_threshold") or 0.29)
+            model_name = str(self.metadata.get("selected_model") or "CatBoost")
+            target_exp = "E1"
+
+        if model is None or scaler is None:
+            raise RuntimeError("Model or preprocessor artifact is not available.")
+
+        feat_vec, feat_dict, warnings = self.validate_and_extract_features(manifest, target_exp)
+        feat_scaled = scaler.transform(feat_vec)
 
         # Predict calibrated probability
-        prob = float(self.model.predict_proba(feat_scaled)[0, 1])
-
-        # Retrieve calibrated decision threshold (default to 0.29)
-        threshold = float(self.metadata.get("calibrated_decision_threshold") or 0.29)
-
+        prob = float(model.predict_proba(feat_scaled)[0, 1])
         pred_label = 1 if prob >= threshold else 0
         classification = (
             "HIGH SYSTEMIC EXPOSURE" if pred_label == 1 else "STANDARD / LOW EXPOSURE"
         )
 
-        # Confidence tier calculation
-        dist_from_threshold = abs(prob - threshold)
-        if dist_from_threshold >= 0.25:
+        dist = abs(prob - threshold)
+        if dist >= 0.25:
             confidence_tier = "High"
-        elif dist_from_threshold >= 0.10:
+        elif dist >= 0.10:
             confidence_tier = "Moderate"
         else:
             confidence_tier = "Borderline"
@@ -250,70 +254,73 @@ class ExposurePredictor:
             manifest.get("package_name")
             or manifest.get("\ufeffpackage_name")
             or manifest.get("name")
-            or "unknown-package"
+            or "custom-package"
         ).lstrip("\ufeff").strip()
-        version_str = str(manifest.get("latest_version") or manifest.get("version") or "1.0.0").strip()
-        model_name = str(self.metadata.get("selected_model") or "CatBoost")
+        ver_str = str(manifest.get("latest_version") or manifest.get("version") or "1.0.0").strip()
 
-        # Ground truth comparison if available
-        gt_info: Optional[Dict[str, Any]] = None
+        ground_truth_info: Optional[Dict[str, Any]] = None
         if include_ground_truth:
-            gt_data = self._load_ground_truth()
-            if pkg_name in gt_data:
-                actual = gt_data[pkg_name]
-                matches = (pred_label == actual["actual_label"])
-                gt_info = {
+            gt_map = self._load_ground_truth()
+            if pkg_name in gt_map:
+                actual = gt_map[pkg_name]
+                act_reach = actual["downstream_dependents_count_runtime"]
+                act_label = actual["actual_label"]
+                match = (pred_label == act_label)
+                ground_truth_info = {
                     "ground_truth_available": True,
-                    "measured_downstream_reach": actual["downstream_dependents_count_runtime"],
+                    "measured_downstream_reach": act_reach,
                     "measured_in_degree": actual["in_degree_runtime"],
                     "measured_pagerank": actual["pagerank_runtime"],
-                    "ground_truth_label": actual["actual_label"],
+                    "ground_truth_label": act_label,
                     "ground_truth_exposure": actual["actual_exposure_tier"],
-                    "prediction_matches_actual": matches,
+                    "prediction_matches_actual": match,
                     "assessment": (
-                        "MATCH (True Positive)" if matches and pred_label == 1
-                        else "MATCH (True Negative)" if matches and pred_label == 0
-                        else "DISCREPANCY (False Positive: Predicted High, Actual Low)" if pred_label == 1
-                        else "DISCREPANCY (False Negative: Predicted Low, Actual High)"
+                        "Correct Prediction (True Positive)" if match and pred_label == 1
+                        else "Correct Prediction (True Negative)" if match and pred_label == 0
+                        else "Prediction Error (False Positive)" if pred_label == 1
+                        else "Prediction Error (False Negative)"
+                    ),
+                    "transductive_graph_position": (
+                        "Package evaluated using observed runtime graph topological position."
+                        if target_exp in ("E3", "E4", "E5")
+                        else "Package evaluated without graph topology features."
                     ),
                 }
             else:
-                gt_info = {
+                ground_truth_info = {
                     "ground_truth_available": False,
-                    "note": (
-                        f"Package '{pkg_name}' was not present in the canonical 1,000 package graph; "
-                        f"empirical network measurement is unavailable."
-                    ),
+                    "note": f"Package '{pkg_name}' not present in the canonical 1,000 package baseline.",
                 }
 
-        limitation_desc = (
-            "Predicts structural ecosystem exposure prominence (downstream dependent reach >= 8 in the verified "
-            "runtime graph) from manifest metadata. This prediction reflects graph centrality and blast-radius potential, "
-            "NOT code vulnerability or CVE presence."
+        limitation = (
+            "Model predicts dependency-network systemic exposure (downstream dependents blast radius >= 8). "
+            "It does NOT predict vulnerability presence, exploitability, or code maliciousness."
         )
 
         return ExposurePredictionOutput(
             package_name=pkg_name,
-            latest_version=version_str,
+            latest_version=ver_str,
             predicted_label=pred_label,
             exposure_classification=classification,
             calibrated_probability=round(prob, 4),
-            decision_threshold=round(threshold, 2),
+            decision_threshold=round(threshold, 4),
             confidence_tier=confidence_tier,
             extracted_features=feat_dict,
-            academic_limitation=limitation_desc,
+            feature_count=len(feat_dict),
+            academic_limitation=limitation,
             model_name=model_name,
-            ground_truth=gt_info,
+            experiment_id=target_exp,
+            ground_truth=ground_truth_info,
             warnings=warnings,
         )
 
 
-_default_predictor: Optional[ExposurePredictor] = None
+_DEFAULT_PREDICTOR: Optional[ExposurePredictor] = None
 
 
 def get_default_predictor() -> ExposurePredictor:
-    """Return singleton instance of ExposurePredictor."""
-    global _default_predictor
-    if _default_predictor is None:
-        _default_predictor = ExposurePredictor()
-    return _default_predictor
+    """Return singleton ExposurePredictor instance."""
+    global _DEFAULT_PREDICTOR
+    if _DEFAULT_PREDICTOR is None:
+        _DEFAULT_PREDICTOR = ExposurePredictor()
+    return _DEFAULT_PREDICTOR

@@ -148,7 +148,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ onSelectPackage, o
               {data.runtime_induced_edges.toLocaleString()}
             </div>
             <div className="text-xs text-slate-400 mt-2 font-medium">
-              Runtime Induced Edges (14,733 all-declarations)
+              Runtime Induced Edges (14,733 raw declarations)
             </div>
           </div>
           <div className="mt-5 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono text-slate-400">

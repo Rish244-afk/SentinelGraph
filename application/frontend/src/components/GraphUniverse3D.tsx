@@ -498,7 +498,7 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
                 viewMode === "all" ? "bg-[#D4FF32]/20 text-[#D4FF32] font-semibold" : "text-slate-400 hover:text-white"
               }`}
             >
-              All Manifest (14,733)
+              All Declarations (14,328 Edges)
             </button>
           </div>
 

@@ -179,7 +179,7 @@ export const InteractiveSimulator: React.FC<InteractiveSimulatorProps> = ({
                   className="w-full bg-[#0B0F17] border border-white/10 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
                 >
                   <option value="runtime_induced">Runtime Induced Graph (1,000 pkgs, 2,223 edges)</option>
-                  <option value="all">All Declarations Graph (1,000 pkgs, 14,733 edges)</option>
+                  <option value="all">All Declarations Graph (4,488 nodes incl. external, 14,328 edges)</option>
                 </select>
                 <p className="text-[11px] text-slate-500 mt-1">Select graph boundary to model.</p>
               </div>

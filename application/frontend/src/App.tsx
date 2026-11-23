@@ -22,11 +22,12 @@ import { InteractiveSimulator } from "./components/InteractiveSimulator";
 import { ProjectAnalyzer } from "./components/ProjectAnalyzer";
 import { OptimizationExplorer } from "./components/OptimizationExplorer";
 import { MethodologyAbout } from "./components/MethodologyAbout";
+import { MLExperimentView } from "./components/MLExperimentView";
 
 export const App: React.FC = () => {
   const getInitialTab = () => {
     const hash = window.location.hash.replace("#", "").trim();
-    const valid = ["overview", "graph3d", "vulnerabilities", "simulation", "project", "optimization", "about"];
+    const valid = ["overview", "graph3d", "vulnerabilities", "simulation", "project", "optimization", "about", "ml"];
     return valid.includes(hash) ? hash : "overview";
   };
 
@@ -37,7 +38,7 @@ export const App: React.FC = () => {
   React.useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace("#", "").trim();
-      const valid = ["overview", "graph3d", "vulnerabilities", "simulation", "project", "optimization", "about"];
+      const valid = ["overview", "graph3d", "vulnerabilities", "simulation", "project", "optimization", "about", "ml"];
       if (valid.includes(hash)) {
         setActiveTab(hash);
       }
@@ -54,6 +55,7 @@ export const App: React.FC = () => {
     { id: "project", num: "05", label: "Project Scanner", subtitle: "package.json Deep Triage", icon: FileCode },
     { id: "optimization", num: "06", label: "Remediation", subtitle: "Pareto Frontier Solver", icon: Award },
     { id: "about", num: "07", label: "Methodology", subtitle: "Topological Conventions & Integrity", icon: BookOpen },
+    { id: "ml", num: "08", label: "ML Experiment", subtitle: "Offline Model Benchmark", icon: Layers },
   ];
 
   const handleSelectPackage = (name: string) => {
@@ -248,6 +250,8 @@ export const App: React.FC = () => {
           {activeTab === "about" && (
             <MethodologyAbout onNavigateTab={handleNavigateTab} />
           )}
+
+          {activeTab === "ml" && <MLExperimentView />}
         </main>
 
         {/* Editorial Archival Footer */}

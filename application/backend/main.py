@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from application.backend.routers import (
     about,
     graph,
+    ml,
     optimization,
     overview,
     prioritization,
@@ -45,6 +46,7 @@ app.include_router(simulation.router)
 app.include_router(optimization.router)
 app.include_router(project.router)
 app.include_router(about.router)
+app.include_router(ml.router)
 
 
 @app.get("/api")

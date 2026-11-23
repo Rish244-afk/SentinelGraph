@@ -243,3 +243,45 @@ def test_live_osv_lookup_response():
     assert data["status"] in ["MATCHED_VULNERABILITY", "NO_KNOWN_MATCH", "NETWORK_UNAVAILABLE"]
     assert "advisories" in data
 
+
+def test_ml_metrics_response_shape_and_metadata():
+    response = client.get("/api/ml/metrics")
+    assert response.status_code == 200
+    data = response.json()
+    assert "metadata" in data
+    assert "metrics" in data
+    assert data["model_count"] == 9
+    assert data["metadata"]["target"] == "downstream_dependents_count_runtime >= 8"
+    assert data["metadata"]["positive_negative_distribution"] == "196/804"
+    assert data["metadata"]["split"] == "700/150/150 (Train/Validation/Test)"
+    assert data["metadata"]["cohort_size"] == 1000
+    assert "offline experiment" in data["metadata"]["status"].lower()
+    assert "Weak but real signal" in data["metadata"]["framing"]
+
+
+def test_ml_metrics_nine_models_and_threshold_views():
+    response = client.get("/api/ml/metrics")
+    assert response.status_code == 200
+    data = response.json()
+    metrics = data["metrics"]
+    assert len(metrics) == 18  # 9 models x 2 views
+
+    model_ids = set(m["model_id"] for m in metrics)
+    assert model_ids == set(range(1, 10))
+
+    views = set(m["evaluation_view"] for m in metrics)
+    assert "View A (Default 0.50)" in views
+    assert "View B (Validation-Tuned)" in views
+
+    # Each model has exactly one View A and one View B record
+    for mid in range(1, 10):
+        model_records = [m for m in metrics if m["model_id"] == mid]
+        assert len(model_records) == 2
+        rec_a = next(r for r in model_records if "Default 0.50" in r["evaluation_view"])
+        rec_b = next(r for r in model_records if "Validation-Tuned" in r["evaluation_view"])
+        assert rec_a["decision_threshold"] == 0.50
+        assert 0.0 < rec_b["decision_threshold"] < 1.0
+        assert rec_a["roc_auc"] == rec_b["roc_auc"]
+        assert rec_a["pr_auc"] == rec_b["pr_auc"]
+
+

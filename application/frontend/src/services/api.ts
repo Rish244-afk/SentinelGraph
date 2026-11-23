@@ -425,4 +425,41 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req),
     }),
+
+  getMLMetrics: () =>
+    fetchJson<{
+      metadata: {
+        target: string;
+        positive_negative_distribution: string;
+        split: string;
+        cohort_size: number;
+        status: string;
+        framing: string;
+        clarification: string;
+      };
+      model_count: number;
+      evaluation_views: string[];
+      metrics: Array<{
+        model_id: number;
+        team_member: string;
+        model_name: string;
+        algorithm_family: string;
+        implementation_library: string;
+        evaluation_view: string;
+        decision_threshold: number;
+        accuracy: number;
+        precision: number;
+        recall: number;
+        f1_score: number;
+        pr_auc: number;
+        roc_auc: number;
+        tp: number;
+        fp: number;
+        tn: number;
+        fn: number;
+        training_time_seconds: number;
+        inference_time_seconds: number;
+        execution_status: string;
+      }>;
+    }>(`${API_BASE}/ml/metrics`),
 };

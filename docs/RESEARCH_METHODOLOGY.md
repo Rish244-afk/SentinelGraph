@@ -4,9 +4,9 @@
 
 Modern software engineering depends heavily on open-source package registries such as npm. However, software supply chain vulnerability assessment is often hindered by two major challenges:
 1. **Structural Blindness:** Security analysts routinely prioritize vulnerabilities using Common Vulnerability Scoring System (CVSS) base metrics in isolation, ignoring whether a vulnerable library sits in an isolated leaf node or serves as a critical structural keystone upon which hundreds of downstream packages transitively depend.
-2. **Computational Complexity of Multi-Metric Prioritization:** Evaluating holistic supply chain risk requires real-time graph topological traversals (PageRank, transitive reverse BFS reachability, betweenness centrality) combined with vulnerability intelligence. In dynamic CI/CD pipelines, calculating full graph traversals for every incoming commit can be computationally prohibitive.
+2. **Computational Complexity of Multi-Metric Prioritization:** Evaluating holistic supply chain risk requires graph topological traversals (PageRank, transitive reverse BFS reachability, betweenness centrality) combined with vulnerability intelligence. Calculating full graph traversals for every incoming commit can be computationally intensive on large networks.
 
-To address these challenges, SentinelGraph establishes a rigorous, scientifically validated research framework spanning two core experimental tasks:
+To address these challenges, SentinelGraph establishes a controlled research framework spanning two core experimental tasks:
 
 - **Task 1 — Systemic Exposure Prediction:** Can package metadata alone predict whether a library occupies a position of high dependency-network exposure, or are graph-derived topological features strictly necessary?
 - **Task 2 — Overall Risk Prioritization Surrogate Learning:** Can supervised machine learning models act as accurate, computationally efficient surrogates for SentinelGraph's deterministic, multi-metric $M_7$ risk prioritization formula ($M_7 = 0.5 S_{\text{vuln}} + 0.5 S_{\text{graph}}$)?
@@ -41,6 +41,10 @@ To isolate the incremental value of distinct feature classes, Task 1 evaluates f
 | **E3** | Graph Structural | 11 | Pure topological network features computed over the runtime dependency graph ($G$): in-degree, out-degree, degree centrality, PageRank, normalized PageRank, betweenness centrality, clustering coefficient, average neighbor degree, in-to-out degree ratio, isolated flag, and weakly connected component (WCC) size. |
 | **E4** | Combined Metadata + Graph | 32 | Joint representation uniting Enhanced Metadata (21) and Graph Structural features (11). |
 | **E5** | Combined Full Feature Set | 40 | Comprehensive representation uniting Enhanced Metadata (21), Graph Structural features (11), and OSV Vulnerability features (8: advisory count, critical/high/medium/low severity counts, mean CVSS, max CVSS, active vulnerability flag). |
+
+> [!NOTE]
+> **Interpretation of Vulnerability Feature Addition (E5 vs. E4):**
+> In the evaluated exposure experiments, adding the available OSV features did not produce measurable predictive improvement. This finding demonstrates that for this cohort and feature set, public vulnerability records did not enhance predictive accuracy for dependency reach beyond the topological features already present in E4. This observation reflects the specific empirical findings of the experiment and does not imply universal statistical, causal, or structural independence between vulnerabilities and exposure.
 
 ---
 
@@ -77,19 +81,19 @@ flowchart TD
 
     subgraph PROSP["Prospective-Safe Training-Derived Benchmark (100% Leak-Free)"]
         TRAIN_DATA["Training Split Only (N=700)"] --> PROSP_CUT["Top 20% Cutoff = 40.3354 (80th percentile across Train)"]
-        PROSP_CUT --> PROSP_VAL["Threshold tau* calibrated on Validation (N=150)"]
+        PROSP_CUT --> PROSP_VAL["Threshold tau* selected on Validation (N=150)"]
         PROSP_VAL --> PROSP_TEST["Evaluated once on untouched Test (N=150)"]
     end
 ```
 
 - **Retrospective Cohort Cutoffs:** Calculated over the entire 1,000-package cohort:
-  - Top 10%: $M_7 \ge 44.1942$
-  - Top 20% (Primary): $M_7 \ge 40.1735$
-  - Top 25%: $M_7 \ge 37.6293$
+  - Top 10%: $M_7 \ge 44.1942$ ($N_{\text{pos}} = 13 / 150$ in test)
+  - Top 20% (Primary): $M_7 \ge 40.1735$ ($N_{\text{pos}} = 26 / 150$ in test)
+  - Top 25%: $M_7 \ge 37.6293$ ($N_{\text{pos}} = 34 / 150$ in test)
 - **Prospective Training-Derived Cutoffs:** Calculated strictly from the 700-instance training split without inspecting validation or test instances:
-  - Top 10%: $M_{7}^{\text{train}} \ge 44.0774$
-  - Top 20% (Primary): $M_{7}^{\text{train}} \ge 40.3354$
-  - Top 25%: $M_{7}^{\text{train}} \ge 37.8149$
+  - Top 10%: $M_{7}^{\text{train}} \ge 44.0774$ ($N_{\text{pos}} = 13 / 150$ in test)
+  - Top 20% (Primary): $M_{7}^{\text{train}} \ge 40.3354$ ($N_{\text{pos}} = 25 / 150$ in test)
+  - Top 25%: $M_{7}^{\text{train}} \ge 37.8149$ ($N_{\text{pos}} = 32 / 150$ in test)
 
 #### Feature Progression (R1–R4)
 
@@ -133,7 +137,7 @@ To maintain absolute scientific validity, the feature extraction matrix strictly
 
 ---
 
-## 4. Model Selection and Decision Threshold Calibration
+## 4. Model Selection and Validation-Only Threshold Selection
 
 ### 4.1. Evaluated Model Architecture
 Six diverse machine learning model architectures are evaluated across all experiments:
@@ -141,12 +145,12 @@ Six diverse machine learning model architectures are evaluated across all experi
 2. **Extra Trees:** Extremely randomized trees ensemble with randomized split selection (`n_estimators=100, max_depth=6, min_samples_split=4, seed=42`).
 3. **HistGradientBoosting:** Histogram-based gradient boosting optimized for numerical data (`max_iter=100, max_depth=5, lr=0.05, seed=42`).
 4. **Gradient Boosting:** Classical deviance-minimizing boosted trees (`n_estimators=100, max_depth=3, lr=0.05, seed=42`).
-5. **CatBoost + Extra Trees (Hybrid):** Soft-voting ensemble combining CatBoost and Extra Trees probability distributions.
-6. **HistGradientBoosting + AdaBoost (Hybrid):** Soft-voting ensemble combining HistGradientBoosting and AdaBoost probability distributions.
+5. **CatBoost + Extra Trees (Hybrid):** Soft-voting ensemble combining CatBoost and Extra Trees probability score outputs.
+6. **HistGradientBoosting + AdaBoost (Hybrid):** Soft-voting ensemble combining HistGradientBoosting and AdaBoost probability score outputs.
 
-### 4.2. Zero-Leakage Decision Threshold Calibration Protocol
+### 4.2. Zero-Leakage Validation-Only Threshold Selection Protocol
 
-In imbalanced binary classification ($19.6\%$ prevalence), the default decision threshold $\tau = 0.50$ is notoriously sub-optimal and heavily penalizes minority class recall. SentinelGraph implements a rigorous, leak-free threshold calibration protocol:
+In imbalanced binary classification ($19.6\%$ prevalence), the default decision threshold $\tau = 0.50$ is sub-optimal and heavily penalizes minority class recall. SentinelGraph implements a strict validation-only classification threshold selection protocol:
 
 ```mermaid
 sequenceDiagram
@@ -157,21 +161,28 @@ sequenceDiagram
     participant Test as Test Split (N=150)
 
     Train->>Model: Fit model on X_train (scaled)
-    Model->>Val: Generate predicted probabilities P(y=1 | X_val)
-    Note over Val: Search tau* in [0.05, 0.95] (91 points)<br/>Select tau* that maximizes Validation F1
+    Model->>Val: Generate decision scores P(y=1 | X_val)
+    Note over Val: Search tau* in [0.05, 0.95] (91 points)<br/>Select tau* maximizing Validation F1
     Note over Val: Select Best Model based strictly on<br/>Validation F1, PR-AUC, and ROC-AUC
-    Model->>Test: Generate test probabilities P(y=1 | X_test)
-    Note over Test: Evaluate test predictions ONCE<br/>using frozen validation-calibrated tau*
+    Model->>Test: Generate test scores P(y=1 | X_test)
+    Note over Test: Evaluate test predictions ONCE<br/>using frozen validation-selected tau*
 ```
 
-#### Mathematical Calibration Rule
-For each trained model, predicted probabilities on the validation split $\hat{p}_{\text{val}} \in [0, 1]$ are evaluated over a uniform grid of 91 threshold candidates $\tau \in [0.05, 0.95]$ with step size $0.01$:
+#### Distinction: Threshold Selection vs. Probability Calibration
+> [!IMPORTANT]
+> **Clarification on Classification Threshold Selection:**
+> The method employed in SentinelGraph is **validation-only classification threshold selection**, where the operational decision threshold $\tau^*$ for binary classification is chosen based on validation $F_1$ optimization across a grid of candidate cutoffs. This method tunes the binary classification decision boundary.
+> 
+> SentinelGraph does **not** perform probability calibration (such as Platt scaling / logistic calibration or isotonic regression). Predicted probabilities produced by tree ensemble models via `.predict_proba()` represent raw ensemble scores and are not claimed to be calibrated empirical posterior probabilities.
+
+#### Mathematical Threshold Selection Rule
+For each trained model, decision scores on the validation split $\hat{p}_{\text{val}} \in [0, 1]$ are evaluated over a uniform grid of 91 threshold candidates $\tau \in [0.05, 0.95]$ with step size $0.01$:
 
 $$\tau^* = \arg\max_{\tau \in [0.05, 0.95]} F_1\left(y_{\text{val}}, \mathbf{1}_{\{\hat{p}_{\text{val}} \ge \tau\}}\right)$$
 
-- **Zero Test Leakage:** The decision threshold $\tau^*$ is chosen **strictly on validation data**.
+- **Zero Test Leakage:** The classification threshold $\tau^*$ is chosen **strictly on validation data**.
 - **Model Selection Rule:** The winning model within each experiment and the global best model across experiments are chosen **strictly based on validation partition performance** ($F_1$, PR-AUC, ROC-AUC for classification; $R^2$, Spearman $\rho$ for regression).
-- **Untouched Test Evaluation:** Once the winning model and $\tau^*$ are locked, the frozen model evaluates the test set **exactly once**. Test data is never used to select models, tune thresholds, or guide feature engineering.
+- **Untouched Test Evaluation:** Once the winning model and $\tau^*$ are locked, the frozen model evaluates the test set **exactly once**. Test data is never used to select models, choose thresholds, or guide feature engineering.
 
 ---
 

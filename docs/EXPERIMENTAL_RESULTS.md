@@ -12,9 +12,9 @@ This document reports the verified empirical findings from SentinelGraph's Unifi
 
 ### Scientific Reporting Protocol
 To maintain total transparency and avoid selective reporting:
-1. **Validation Metrics (Model Selection):** Models and decision thresholds ($\tau^*$) were chosen **strictly based on validation split performance** ($N_{\text{val}} = 150$).
-2. **Untouched Test Metrics (Unbiased Generalization):** Test metrics reflect a **single-pass evaluation on the frozen test partition** ($N_{\text{test}} = 150$) using the locked model and validation-calibrated $\tau^*$.
-3. **Exploratory Candidate Comparisons:** We report both **View A** (arbitrary default threshold $\tau = 0.50$) and **View B** (validation-calibrated optimal threshold $\tau^*$).
+1. **Validation Metrics (Model Selection):** Models and classification decision thresholds ($\tau^*$) were chosen **strictly based on validation split performance** ($N_{\text{val}} = 150$).
+2. **Untouched Test Metrics (Unbiased Generalization):** Test metrics reflect a **single-pass evaluation on the frozen test partition** ($N_{\text{test}} = 150$) using the locked model and validation-selected classification threshold $\tau^*$.
+3. **Exploratory Candidate Comparisons:** We report both **View A** (arbitrary default threshold $\tau = 0.50$) and **View B** (validation-selected optimal classification threshold $\tau^*$).
 
 ---
 
@@ -26,7 +26,7 @@ Task 1 evaluates whether a package has high systemic dependency-network exposure
 
 The table below contrasts the validation performance (which determined selection) with the single-pass untouched test performance on the frozen test partition:
 
-| Exp | Features | Selected Model Architecture | Calibrated $\tau^*$ | Validation $F_1$ | Validation PR-AUC | Validation ROC-AUC | Test $F_1$ | Test Precision | Test Recall | Test PR-AUC | Test ROC-AUC |
+| Exp | Features | Selected Model Architecture | Validation-Selected $\tau^*$ | Validation $F_1$ | Validation PR-AUC | Validation ROC-AUC | Test $F_1$ | Test Precision | Test Recall | Test PR-AUC | Test ROC-AUC |
 | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **E1** | 11 | Gradient Boosting | 0.29 | 0.4127 | 0.2891 | 0.6037 | **0.4545** | 0.4167 | 0.5000 | 0.3311 | 0.7149 |
 | **E2** | 21 | CatBoost + Extra Trees (Hybrid) | 0.38 | 0.4878 | 0.4815 | 0.6760 | **0.4348** | 0.6250 | 0.3333 | 0.5672 | 0.7992 |
@@ -35,9 +35,9 @@ The table below contrasts the validation performance (which determined selection
 | **E5** | 40 | **Extra Trees (Overall Best)** | 0.33 | **0.9180** | **0.9522** | **0.9883** | **0.7778** | 0.8750 | 0.7000 | 0.8962 | 0.9683 |
 
 > [!NOTE]
-> **Model Selection Rationale:** Extra Trees on E5 was selected as the overall best model strictly because it achieved the highest validation $F_1$ score ($0.9180$), validation PR-AUC ($0.9522$), and validation ROC-AUC ($0.9883$) at $\tau^* = 0.33$. On the frozen test split evaluated once, it achieved $F_1 = 0.7778$ (Precision $0.8750$, Recall $0.7000$). Note that E4 Extra Trees achieved a slightly higher test $F_1$ ($0.8065$), but E5 was chosen because the selection protocol strictly forbade using test performance to select the winner.
+> **Model Selection Rationale:** Extra Trees on E5 was selected as the overall best model strictly because it achieved the highest validation $F_1$ score ($0.9180$), validation PR-AUC ($0.9522$), and validation ROC-AUC ($0.9883$) at validation-selected threshold $\tau^* = 0.33$. On the frozen test split evaluated once, it achieved $F_1 = 0.7778$ (Precision $0.8750$, Recall $0.7000$). Note that E4 Extra Trees achieved a slightly higher test $F_1$ ($0.8065$), but E5 was chosen because the selection protocol strictly forbade using test performance to select the winner.
 
-### 2.2. Comprehensive Candidate Benchmark: View A ($\tau=0.50$) vs. View B ($\tau^*$)
+### 2.2. Comprehensive Candidate Benchmark: View A ($\tau=0.50$) vs. View B (Validation-Selected $\tau^*$)
 
 The table below documents all six candidate models across all five exposure experiments on the 150-instance test set:
 
@@ -154,34 +154,46 @@ The table below summarizes the continuous regression metrics evaluated across th
 
 ### 3.2. High-Priority Classification Benchmarks (Top 20% Triage Tier)
 
-The table below summarizes high-priority classification performance ($M_7 \ge 40.1735$, positive prevalence $20\%$, $N_{\text{pos}} = 26$ in test partition):
+The table below summarizes high-priority classification performance on the primary retrospective cutoff ($M_7 \ge 40.1735$, positive prevalence $20\%$, $N_{\text{pos}} = 26$ in test partition):
 
-| Exp | Features | Best Model Architecture | Calibrated $\tau^*$ | Validation $F_1$ | Validation PR-AUC | Validation ROC-AUC | Test $F_1$ | Test Precision | Test Recall | Test PR-AUC | Test ROC-AUC |
+| Exp | Features | Best Model Architecture | Validation-Selected $\tau^*$ | Validation $F_1$ | Validation PR-AUC | Validation ROC-AUC | Test $F_1$ | Test Precision | Test Recall | Test PR-AUC | Test ROC-AUC |
 | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **R1** | 21 | CatBoost + Extra Trees (Hybrid) | 0.19 | 0.4752 | 0.3827 | 0.7327 | **0.3684** | 0.2386 | 0.8077 | 0.4204 | 0.7078 |
 | **R2** | 32 | **Extra Trees (Overall Best Classifier)** | 0.35 | **0.9508** | **0.9880** | **0.9967** | **0.9231** | 0.9231 | 0.9231 | **0.9903** | **0.9978** |
 | **R3** | 29 | HistGradientBoosting | 0.29 | 0.4706 | 0.3930 | 0.6996 | **0.3836** | 0.2979 | 0.5385 | 0.3330 | 0.6833 |
 | **R4** | 40 | Extra Trees | 0.36 | 0.9508 | 0.9874 | 0.9965 | **0.9200** | 0.9583 | 0.8846 | 0.9880 | 0.9972 |
 
+> [!NOTE]
+> **Distinction Between Best Overall Classifier (R2) and Full-Feature Classifier (R4):**
+> On the primary retrospective Top 20% cutoff, Extra Trees on R2 (32 features) achieved the highest overall validation $F_1$ and test $F_1$ ($0.9231$ with balanced Precision $0.9231$ and Recall $0.9231$, PR-AUC $0.9903$). On R4 (40 features), Extra Trees achieved test $F_1 = 0.9200$ (Precision $0.9583$, Recall $0.8846$, PR-AUC $0.9880$). The cutoff sensitivity analysis in Section 4 was evaluated across tiers using the R4 Extra Trees classifier.
+
 ---
 
-## 4. Sensitivity Analysis: Prospective-Safe vs. Retrospective Cutoffs
+## 4. Reconciled Sensitivity Analysis: Prospective-Safe vs. Retrospective Cutoffs
 
-A critical question in algorithmic triage is whether classification thresholds remain stable when cutoffs are derived **strictly prospectively from the training distribution** versus **retrospectively across the full cohort**.
+This section establishes the precise provenance and origin of all Top 10%, Top 20%, and Top 25% sensitivity metrics recorded in `artifacts/ml_models/risk_experiments_metrics.json` and `risk_model_metadata.json`.
 
-The table below demonstrates that SentinelGraph's high-priority classification models maintain outstanding fidelity and stability across both definitions:
+### 4.1. Mathematical Origin of Cutoff Discrepancies
+The sensitivity analysis evaluates two distinct cutoff derivation methods:
+1. **Retrospective Cohort Cutoffs:** Derived from the percentiles of the full 1,000-package cohort ($N = 1,000$).
+2. **Prospective Training-Derived Cutoffs:** Derived strictly from the percentiles of the 700-instance training split ($N_{\text{train}} = 700$).
 
-| Triage Tier | Methodology | Cutoff Score ($M_7$) | Decision $\tau^*$ | Test $F_1$ | Test Precision | Test Recall | Test PR-AUC | Test ROC-AUC |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Top 10% Tier** | Retrospective Cohort Cutoff | 44.1942 | 0.59 | **0.8571** | 0.8000 | 0.9231 | 0.9424 | 0.9949 |
-| **Top 10% Tier** | Prospective Training Cutoff | 44.0774 | 0.59 | **0.8571** | 0.8000 | 0.9231 | 0.9424 | 0.9949 |
-| **Top 20% Tier** | Retrospective Cohort Cutoff | 40.1735 | 0.36 | **0.9200** | 0.9583 | 0.8846 | 0.9880 | 0.9972 |
-| **Top 20% Tier** | Prospective Training Cutoff | 40.3354 | 0.36 | **0.9388** | 0.9583 | 0.9200 | 0.9878 | 0.9971 |
-| **Top 25% Tier** | Retrospective Cohort Cutoff | 37.6293 | 0.24 | **0.8955** | 0.9091 | 0.8824 | 0.9703 | 0.9914 |
-| **Top 25% Tier** | Prospective Training Cutoff | 37.8149 | 0.24 | **0.9231** | 0.9091 | 0.9375 | 0.9777 | 0.9942 |
+Because the training split exhibits slight empirical percentile differences from the full cohort, the resulting score cutoffs shift slightly. This shifts the binary ground-truth labels for a small number of borderline packages in the test set ($N_{\text{test}} = 150$), which accounts for the metric differences observed:
 
-> [!TIP]
-> **Key Sensitivity Insight:** The difference between retrospective cohort percentiles ($44.19, 40.17, 37.63$) and prospective training-derived percentiles ($44.08, 40.34, 37.81$) is less than $0.25$ score points ($< 0.6\%$). This negligible variance confirms that the 700-instance training split accurately captures the underlying population distribution, ensuring that deployed prospective classifiers operate without distributional bias.
+- **Top 10%:** Full cohort 90th percentile is $44.1942$; training split 90th percentile is $44.0774$. In the test partition, exactly 13 packages meet both cutoffs ($N_{\text{pos}} = 13$). Consequently, test metrics are identical across both rows.
+- **Top 20%:** Full cohort 80th percentile is $40.1735$; training split 80th percentile is $40.3354$. In the test partition, 26 packages meet the retrospective cutoff, while 25 packages meet the prospective cutoff (one package falls between $40.1735$ and $40.3354$). The classifier predicts the same 24 positive instances (23 True Positives, 1 False Positive). Because $N_{\text{pos}}$ changes from 26 to 25, test Recall increases from $23/26 = 0.8846$ to $23/25 = 0.9200$, and $F_1$ increases from $0.9200$ to $0.9388$.
+- **Top 25%:** Full cohort 75th percentile is $37.6293$; training split 75th percentile is $37.8149$. In the test partition, 34 packages meet the retrospective cutoff, while 32 meet the prospective cutoff (two packages fall between $37.6293$ and $37.8149$). The classifier predicts 33 positive instances (30 True Positives, 3 False Positives). Because $N_{\text{pos}}$ changes from 34 to 32, test Recall increases from $30/34 = 0.8824$ to $30/32 = 0.9375$, and $F_1$ increases from $0.8955$ to $0.9231$.
+
+### 4.2. Reconciled Sensitivity Benchmark Table
+
+| Triage Tier | Derivation Population | Target Cutoff ($M_7$) | Classifier Selected | Validation-Selected $\tau^*$ | Test Positives ($N_{\text{pos}} / 150$) | Test $F_1$ | Test Precision | Test Recall | Test PR-AUC | Test ROC-AUC |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Top 10% Tier** | Retrospective (Full Cohort $N=1,000$) | 44.1942 | R4 Extra Trees | 0.59 | 13 | **0.8571** | 0.8000 | 0.9231 | 0.9424 | 0.9949 |
+| **Top 10% Tier** | Prospective (Training Split $N=700$) | 44.0774 | R4 Extra Trees | 0.59 | 13 | **0.8571** | 0.8000 | 0.9231 | 0.9424 | 0.9949 |
+| **Top 20% Tier** | Retrospective (Full Cohort $N=1,000$) | 40.1735 | R4 Extra Trees | 0.36 | 26 | **0.9200** | 0.9583 | 0.8846 | 0.9880 | 0.9972 |
+| **Top 20% Tier** | Prospective (Training Split $N=700$) | 40.3354 | R4 Extra Trees | 0.36 | 25 | **0.9388** | 0.9583 | 0.9200 | 0.9878 | 0.9971 |
+| **Top 25% Tier** | Retrospective (Full Cohort $N=1,000$) | 37.6293 | R4 Extra Trees | 0.24 | 34 | **0.8955** | 0.9091 | 0.8824 | 0.9703 | 0.9914 |
+| **Top 25% Tier** | Prospective (Training Split $N=700$) | 37.8149 | R4 Extra Trees | 0.24 | 32 | **0.9231** | 0.9091 | 0.9375 | 0.9777 | 0.9942 |
 
 ---
 
@@ -189,12 +201,12 @@ The table below demonstrates that SentinelGraph's high-priority classification m
 
 1. **Topological Dominance over Metadata in Exposure Prediction:**
    - Package metadata alone (E1 $F_1 = 0.4545$, E2 $F_1 = 0.4348$) provides modest predictive power, operating with PR-AUC values around $0.33$–$0.57$.
-   - Injecting graph structural features (E3, E4, E5) causes a dramatic performance surge, raising PR-AUC to $> 0.88$ and $F_1$ to $\sim 0.78$–$0.81$.
-   - **Conclusion:** A package's systemic exposure is fundamentally governed by network position rather than manifest declarations or naming conventions.
-2. **Orthogonality of Vulnerability Presence to Structural Exposure:**
-   - Comparing E4 (Metadata + Graph, 32 features, test $F_1 = 0.8065$, PR-AUC $0.9012$) to E5 (Metadata + Graph + OSV, 40 features, test $F_1 = 0.7778$, PR-AUC $0.8962$) demonstrates that adding vulnerability features does not improve systemic exposure prediction.
-   - **Conclusion:** Vulnerability defects occur independently of network exposure; high-reach libraries are neither more nor less likely to contain published CVEs than leaf packages.
+   - Injecting graph structural features (E3, E4, E5) causes a substantial performance surge, raising PR-AUC to $> 0.88$ and test $F_1$ to $\sim 0.78$–$0.81$.
+   - **Conclusion:** Within the evaluated cohort, a package's systemic exposure is primarily determined by its network position rather than manifest declarations or naming conventions.
+2. **Predictive Effect of Vulnerability Features on Exposure Prediction:**
+   - Comparing E4 (Metadata + Graph, 32 features, test $F_1 = 0.8065$, PR-AUC $0.9012$) to E5 (Metadata + Graph + OSV, 40 features, test $F_1 = 0.7778$, PR-AUC $0.8962$) indicates that adding the available OSV features did not produce measurable predictive improvement in the evaluated exposure experiment.
+   - **Conclusion:** For the evaluated cohort and feature representations, public vulnerability indicators did not improve reach prediction beyond topological features. This observation reflects the specific empirical findings of the experiment and does not imply universal, statistical, or causal independence between vulnerabilities and exposure.
 3. **High-Fidelity Surrogate Approximation of $M_7$:**
    - In Task 2, Gradient Boosting on R4 achieves $R^2 = 0.9948$, MAE $= 0.6384$, and Spearman rank correlation $\rho = 0.9960$.
    - Extra Trees on R2 and R4 achieves high-priority triage $F_1 > 0.92$ and PR-AUC $> 0.988$.
-   - **Conclusion:** Tree-based ensemble models can reliably approximate complex multi-metric supply chain risk rankings with sub-point error, validating their utility as fast pre-computation surrogates.
+   - **Conclusion:** Tree-based ensemble models can reliably approximate SentinelGraph's multi-metric risk ranking formula with sub-point error, validating their utility as fast pre-computation surrogates.

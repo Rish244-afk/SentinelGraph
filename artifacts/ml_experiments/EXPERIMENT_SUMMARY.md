@@ -36,9 +36,9 @@
 
 ## 3. Analysis: Threshold Invariance vs. Operating Utility
 
-1. **Ranking Invariance:** Notice that **PR-AUC** and **ROC-AUC** are identical across View A and View B for every model (LR: 0.3354 / 0.6953; DT: 0.2723 / 0.5854; GNB: 0.3684 / 0.7272). PR-AUC and ROC-AUC evaluate ranking quality across *all* cutoffs, and are therefore strictly invariant to the chosen decision threshold.
+1. **Ranking Invariance:** Notice that **PR-AUC** and **ROC-AUC** are identical across View A and View B for every model (LR: 0.2905 / 0.6061; DT: 0.2723 / 0.5854; GNB: 0.3684 / 0.7272). PR-AUC and ROC-AUC evaluate ranking quality across *all* cutoffs, and are therefore strictly invariant to the chosen decision threshold.
 2. **Why View A Fails:** Under class imbalance (positive prior = 19.6%), logistic regression predicts probabilities calibrated to the prior. Because few instances exceed 0.50, default thresholding produces 0 positive predictions (Recall=0, F1=0). Accuracy appears high (80.0%) solely by predicting the majority class.
-3. **Operational Relevance (View B):** For security analysts, a missed high-blast-radius package is far more costly than an alert requiring inspection. Sweeping the threshold on validation data to maximize F1 chooses an operating point (tau*=0.23 for LR, 0.13 for DT, 0.93 for GNB) that captures **63.3% to 83.3% of critical packages** (up to 25 of 30 positives on held-out test data) while maintaining defensive discipline against data leakage.
+3. **Operational Relevance (View B):** For security analysts, a missed high-blast-radius package is far more costly than an alert requiring inspection. Sweeping the threshold on validation data to maximize F1 chooses an operating point (tau*=0.19 for LR, 0.13 for DT, 0.93 for GNB) that captures **63.3% to 83.3% of high systemic-exposure packages** (19 to 25 of 30 positive packages with `downstream_dependents_count_runtime >= 8` on held-out test data: DT 63.3%, LR 76.7%, GNB 83.3%) while maintaining defensive discipline against data leakage. Note that this task predicts graph-derived topological exposure from manifest metadata, not OSV/CVE vulnerability severity.
 
 ## 4. Reassessment of Model 3: Gaussian vs. Multinomial Naive Bayes
 

@@ -194,20 +194,20 @@ export const MLExperimentView: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center p-16 space-y-4">
-        <div className="animate-spin rounded-full h-10 w-10 border-4 border-indigo-500 border-t-transparent" />
-        <p className="text-gray-400 font-medium">Loading SentinelGraph Dual ML Research Benchmarks...</p>
+      <div className="flex flex-col items-center justify-center p-16 space-y-3">
+        <div className="animate-spin rounded-full h-9 w-9 border-3 border-indigo-200 border-t-indigo-600" />
+        <p className="text-[#64748B] text-xs font-mono font-medium">Loading Dual ML Research Benchmarks...</p>
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="p-6 bg-red-900/20 border border-red-500/30 rounded-xl m-6 text-red-300 flex items-center space-x-3">
-        <AlertTriangle className="w-6 h-6 flex-shrink-0 text-red-400" />
+      <div className="p-6 bg-red-50 border border-red-200 rounded-xl m-6 text-red-900 flex items-center space-x-3">
+        <AlertTriangle className="w-6 h-6 flex-shrink-0 text-red-600" />
         <div>
-          <h4 className="font-semibold">Failed to Load ML Benchmarks</h4>
-          <p className="text-sm opacity-90">{loadError}</p>
+          <h4 className="font-bold text-sm">Failed to Load ML Benchmarks</h4>
+          <p className="text-xs text-red-700 mt-0.5">{loadError}</p>
         </div>
       </div>
     );
@@ -230,40 +230,40 @@ export const MLExperimentView: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12 animate-fadeIn">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-indigo-500/20 rounded-2xl p-6 shadow-xl">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center space-x-2 text-indigo-400 font-semibold tracking-wider text-xs uppercase mb-1">
+            <div className="flex items-center space-x-2 text-indigo-600 font-semibold tracking-wider text-xs uppercase mb-1 font-mono">
               <Sparkles className="w-4 h-4" />
               <span>SentinelGraph Dual ML Research Suite</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-white">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-[#172033] tracking-tight">
               Graph-Aware Exposure &amp; Risk Prioritization
             </h1>
-            <p className="text-slate-400 text-sm mt-1 max-w-3xl">
+            <p className="text-[#667085] text-sm mt-1 max-w-3xl leading-relaxed">
               Rigorous comparative investigation of package metadata, graph topology, and vulnerability features
               for structural systemic exposure prediction and M7 multi-metric risk ranking surrogate learning.
             </p>
           </div>
-          <div className="flex items-center space-x-2 bg-slate-800/80 border border-slate-700/60 rounded-xl px-4 py-2.5">
-            <Database className="w-5 h-5 text-indigo-400" />
+          <div className="flex items-center space-x-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-4 py-2.5 shrink-0 shadow-2xs">
+            <Database className="w-5 h-5 text-indigo-600" />
             <div className="text-xs">
-              <div className="text-slate-400">Canonical Cohort</div>
-              <div className="text-white font-bold">1,000 Packages (700/150/150)</div>
+              <div className="text-[#64748B] font-medium">Canonical Cohort</div>
+              <div className="text-[#172033] font-bold font-mono">1,000 Pkgs (700/150/150)</div>
             </div>
           </div>
         </div>
 
         {/* Top-Level Navigation Tabs */}
-        <div className="flex space-x-2 mt-6 border-b border-slate-800 pb-3">
+        <div className="flex flex-wrap gap-2 mt-6 border-t border-[#E2E8F0] pt-4">
           <button
             onClick={() => setActiveMainTab("exposure")}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
               activeMainTab === "exposure"
-                ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30"
-                : "bg-slate-800/60 text-slate-400 hover:text-white hover:bg-slate-800"
+                ? "bg-indigo-600 text-white shadow-xs"
+                : "bg-[#F8FAFC] text-[#475569] hover:text-[#172033] hover:bg-[#F1F5F9] border border-[#E2E8F0]"
             }`}
           >
             <Network className="w-4 h-4" />
@@ -271,10 +271,10 @@ export const MLExperimentView: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveMainTab("risk")}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
               activeMainTab === "risk"
-                ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30"
-                : "bg-slate-800/60 text-slate-400 hover:text-white hover:bg-slate-800"
+                ? "bg-indigo-600 text-white shadow-xs"
+                : "bg-[#F8FAFC] text-[#475569] hover:text-[#172033] hover:bg-[#F1F5F9] border border-[#E2E8F0]"
             }`}
           >
             <ShieldAlert className="w-4 h-4" />
@@ -282,10 +282,10 @@ export const MLExperimentView: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveMainTab("historical")}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+            className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
               activeMainTab === "historical"
-                ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30"
-                : "bg-slate-800/60 text-slate-400 hover:text-white hover:bg-slate-800"
+                ? "bg-indigo-600 text-white shadow-xs"
+                : "bg-[#F8FAFC] text-[#475569] hover:text-[#172033] hover:bg-[#F1F5F9] border border-[#E2E8F0]"
             }`}
           >
             <BarChart3 className="w-4 h-4" />
@@ -313,40 +313,40 @@ export const MLExperimentView: React.FC = () => {
                 onClick={() => setSelectedExposureExp(exp.id)}
                 className={`cursor-pointer p-4 rounded-xl border transition-all ${
                   selectedExposureExp === exp.id
-                    ? "bg-indigo-950/60 border-indigo-500 shadow-md ring-1 ring-indigo-500"
-                    : "bg-slate-900/60 border-slate-800 hover:border-slate-700 hover:bg-slate-800/40"
+                    ? "bg-indigo-50/70 border-indigo-300 shadow-xs ring-1 ring-indigo-200"
+                    : "bg-white border-[#E2E8F0] hover:border-slate-300 hover:bg-[#F8FAFC]"
                 }`}
               >
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-bold text-indigo-400">{exp.id}</span>
-                  <span className="text-slate-500">{exp.feats}</span>
+                  <span className="font-bold text-indigo-700 font-mono">{exp.id}</span>
+                  <span className="text-[#94A3B8] text-[11px] font-mono">{exp.feats}</span>
                 </div>
-                <div className="text-sm font-semibold text-white truncate">{exp.name}</div>
-                <div className="mt-2 flex items-baseline justify-between">
-                  <span className="text-xs text-slate-400">Best F1:</span>
-                  <span className={`text-base font-bold ${exp.highlight ? "text-emerald-400" : "text-slate-200"}`}>
+                <div className="text-xs font-bold text-[#172033] truncate">{exp.name}</div>
+                <div className="mt-2 flex items-baseline justify-between font-mono">
+                  <span className="text-xs text-[#64748B]">Best F1:</span>
+                  <span className={`text-sm font-bold ${exp.highlight ? "text-emerald-700" : "text-[#172033]"}`}>
                     {exp.f1}
                   </span>
                 </div>
-                <div className="flex items-baseline justify-between text-xs text-slate-400 mt-0.5">
+                <div className="flex items-baseline justify-between text-xs text-[#64748B] mt-0.5 font-mono">
                   <span>PR-AUC:</span>
-                  <span className="font-medium text-slate-300">{exp.prauc}</span>
+                  <span className="font-semibold text-indigo-700">{exp.prauc}</span>
                 </div>
               </div>
             ))}
           </div>
 
           {/* Academic Limitation Banner */}
-          <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-start space-x-3 text-amber-200 text-xs">
-            <Info className="w-5 h-5 flex-shrink-0 text-amber-400 mt-0.5" />
+          <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-xl flex items-start space-x-3 text-amber-950 text-xs shadow-2xs">
+            <Info className="w-5 h-5 flex-shrink-0 text-amber-600 mt-0.5" />
             <div className="space-y-1">
               <div>
-                <span className="font-bold text-amber-300 uppercase tracking-wide mr-2">Scientific Framing:</span>
+                <span className="font-bold text-amber-900 uppercase tracking-wide mr-2 font-mono text-[11px]">Scientific Framing:</span>
                 Task 1 predicts <strong>graph-derived systemic exposure</strong> (downstream dependents blast radius &ge; 8)
                 derived from the induced runtime dependency network. It does <em>not</em> predict software vulnerability
                 presence or malware.
               </div>
-              <div className="text-amber-200/80">
+              <div className="text-amber-900/90 leading-relaxed">
                 <strong>Transductive &amp; Temporal Disclosures:</strong> Graph metrics (E3–E5) are evaluated in a transductive setting on the observed 1,000-node graph (inductive cold-start generalization to unobserved external nodes is not claimed). Enhanced metadata features reflect cumulative cross-sectional snapshot state. Adding available OSV vulnerability features (E5 vs E4) did not produce a measurable improvement in exposure prediction.
               </div>
             </div>
@@ -354,40 +354,40 @@ export const MLExperimentView: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left 2 Cols: Benchmark Table */}
-            <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div className="lg:col-span-2 bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-[#E2E8F0] pb-3">
                 <div>
-                  <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-                    <Sliders className="w-5 h-5 text-indigo-400" />
+                  <h3 className="text-base font-bold text-[#172033] flex items-center space-x-2">
+                    <Sliders className="w-4 h-4 text-indigo-600" />
                     <span>Six-Model Benchmark — {selectedExposureExp}</span>
                   </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-[#667085] mt-0.5">
                     {exposureData?.experiment_descriptions[selectedExposureExp]}
                   </p>
                 </div>
 
                 {/* View Filter Switch */}
-                <div className="flex items-center space-x-1 bg-slate-800 p-1 rounded-lg text-xs">
+                <div className="flex items-center space-x-1 bg-[#F1F5F9] p-1 rounded-lg text-xs border border-[#E2E8F0]">
                   <button
                     onClick={() => setExposureViewFilter("VIEW_B")}
-                    className={`px-2.5 py-1 rounded font-medium ${
-                      exposureViewFilter === "VIEW_B" ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white"
+                    className={`px-2.5 py-1 rounded font-medium transition-all ${
+                      exposureViewFilter === "VIEW_B" ? "bg-white text-indigo-700 shadow-2xs font-semibold" : "text-[#64748B] hover:text-[#172033]"
                     }`}
                   >
                     View B (&tau;*)
                   </button>
                   <button
                     onClick={() => setExposureViewFilter("VIEW_A")}
-                    className={`px-2.5 py-1 rounded font-medium ${
-                      exposureViewFilter === "VIEW_A" ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white"
+                    className={`px-2.5 py-1 rounded font-medium transition-all ${
+                      exposureViewFilter === "VIEW_A" ? "bg-white text-indigo-700 shadow-2xs font-semibold" : "text-[#64748B] hover:text-[#172033]"
                     }`}
                   >
                     View A (0.50)
                   </button>
                   <button
                     onClick={() => setExposureViewFilter("ALL")}
-                    className={`px-2.5 py-1 rounded font-medium ${
-                      exposureViewFilter === "ALL" ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white"
+                    className={`px-2.5 py-1 rounded font-medium transition-all ${
+                      exposureViewFilter === "ALL" ? "bg-white text-indigo-700 shadow-2xs font-semibold" : "text-[#64748B] hover:text-[#172033]"
                     }`}
                   >
                     All Views
@@ -396,51 +396,53 @@ export const MLExperimentView: React.FC = () => {
               </div>
 
               {/* Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto border border-[#E2E8F0] rounded-lg">
+                <table className="cyber-table">
                   <thead>
-                    <tr className="border-b border-slate-800 text-slate-400 font-semibold bg-slate-800/40">
-                      <th className="py-2.5 px-3">Model</th>
-                      <th className="py-2.5 px-2">View (&tau;)</th>
-                      <th className="py-2.5 px-2">Accuracy</th>
-                      <th className="py-2.5 px-2">Precision</th>
-                      <th className="py-2.5 px-2">Recall</th>
-                      <th className="py-2.5 px-2 font-bold text-white">F1 Score</th>
-                      <th className="py-2.5 px-2">PR-AUC</th>
-                      <th className="py-2.5 px-2">ROC-AUC</th>
-                      <th className="py-2.5 px-2">CM (TP/FP/TN/FN)</th>
-                      <th className="py-2.5 px-2">Time</th>
+                    <tr>
+                      <th>Model</th>
+                      <th>View (&tau;)</th>
+                      <th>Accuracy</th>
+                      <th>Precision</th>
+                      <th>Recall</th>
+                      <th>F1 Score</th>
+                      <th>PR-AUC</th>
+                      <th>ROC-AUC</th>
+                      <th>CM (TP/FP/TN/FN)</th>
+                      <th>Time</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
+                  <tbody>
                     {filteredExposureRecords.map((r, idx) => {
                       const isBestInExp = r.f1_score >= 0.84 || (selectedExposureExp === "E1" && r.f1_score >= 0.46);
                       return (
                         <tr
                           key={idx}
-                          className={`hover:bg-slate-800/30 transition-colors ${
-                            isBestInExp && r.view.includes("View B") ? "bg-emerald-950/20" : ""
+                          className={`hover:bg-[#F8FAFC] transition-colors ${
+                            isBestInExp && r.view.includes("View B") ? "bg-emerald-50/50" : ""
                           }`}
                         >
-                          <td className="py-2 px-3 font-medium text-white flex items-center space-x-1.5">
-                            {isBestInExp && r.view.includes("View B") && (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                            )}
-                            <span>{r.model_name}</span>
+                          <td className="font-medium text-[#172033]">
+                            <div className="flex items-center space-x-1.5">
+                              {isBestInExp && r.view.includes("View B") && (
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                              )}
+                              <span>{r.model_name}</span>
+                            </div>
                           </td>
-                          <td className="py-2 px-2 text-slate-400 whitespace-nowrap">
+                          <td className="text-[#64748B] whitespace-nowrap font-mono text-[11px]">
                             &tau;={r.decision_threshold.toFixed(2)}
                           </td>
-                          <td className="py-2 px-2 text-slate-300">{(r.accuracy * 100).toFixed(1)}%</td>
-                          <td className="py-2 px-2 text-slate-300">{r.precision.toFixed(4)}</td>
-                          <td className="py-2 px-2 text-slate-300">{r.recall.toFixed(4)}</td>
-                          <td className="py-2 px-2 font-bold text-emerald-400">{r.f1_score.toFixed(4)}</td>
-                          <td className="py-2 px-2 text-indigo-300 font-medium">{r.pr_auc.toFixed(4)}</td>
-                          <td className="py-2 px-2 text-slate-300">{r.roc_auc.toFixed(4)}</td>
-                          <td className="py-2 px-2 text-slate-400 font-mono text-[11px]">
+                          <td className="text-[#172033] font-mono">{(r.accuracy * 100).toFixed(1)}%</td>
+                          <td className="text-[#172033] font-mono">{r.precision.toFixed(4)}</td>
+                          <td className="text-[#172033] font-mono">{r.recall.toFixed(4)}</td>
+                          <td className="font-bold text-emerald-700 font-mono">{r.f1_score.toFixed(4)}</td>
+                          <td className="text-indigo-700 font-medium font-mono">{r.pr_auc.toFixed(4)}</td>
+                          <td className="text-[#172033] font-mono">{r.roc_auc.toFixed(4)}</td>
+                          <td className="text-[#64748B] font-mono text-[11px]">
                             {r.true_positives}/{r.false_positives}/{r.true_negatives}/{r.false_negatives}
                           </td>
-                          <td className="py-2 px-2 text-slate-500">{r.training_time_seconds.toFixed(2)}s</td>
+                          <td className="text-[#94A3B8] font-mono text-[11px]">{r.training_time_seconds.toFixed(2)}s</td>
                         </tr>
                       );
                     })}
@@ -450,19 +452,19 @@ export const MLExperimentView: React.FC = () => {
             </div>
 
             {/* Right Col: Live Systemic Exposure Predictor */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
               <div>
-                <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-                  <Gauge className="w-5 h-5 text-indigo-400" />
+                <h3 className="text-base font-bold text-[#172033] flex items-center space-x-2">
+                  <Gauge className="w-4 h-4 text-indigo-600" />
                   <span>Live Exposure Predictor</span>
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#667085] mt-0.5">
                   Interactive prediction across E1–E5 with ground-truth comparison.
                 </p>
 
                 {/* Quick Presets */}
                 <div className="mt-3">
-                  <div className="text-xs text-slate-500 font-semibold mb-1">Quick Benchmarks:</div>
+                  <div className="text-[11px] text-[#64748B] font-semibold mb-1">Quick Benchmarks:</div>
                   <div className="flex flex-wrap gap-1.5">
                     {[
                       { name: "chalk", ver: "5.3.0", deps: 0 },
@@ -474,7 +476,7 @@ export const MLExperimentView: React.FC = () => {
                       <button
                         key={p.name}
                         onClick={() => handleSelectExposurePreset(p.name, p.ver, p.deps)}
-                        className="px-2 py-1 bg-slate-800 hover:bg-indigo-600/30 text-slate-300 hover:text-white rounded text-xs transition"
+                        className="px-2 py-1 bg-[#F1F5F9] hover:bg-indigo-50 text-[#475569] hover:text-indigo-700 rounded text-xs transition border border-[#E2E8F0] font-mono"
                       >
                         {p.name}
                       </button>
@@ -486,42 +488,42 @@ export const MLExperimentView: React.FC = () => {
                 <div className="space-y-3 mt-4">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-400">Package Name</label>
+                      <label className="text-[11px] font-semibold text-[#475569]">Package Name</label>
                       <input
                         type="text"
                         value={expPkgName}
                         onChange={(e) => setExpPkgName(e.target.value)}
-                        className="w-full mt-1 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                        className="w-full mt-1 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs text-[#172033] font-mono shadow-2xs focus:outline-none focus:border-indigo-600"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-400">SemVer Release</label>
+                      <label className="text-[11px] font-semibold text-[#475569]">SemVer Release</label>
                       <input
                         type="text"
                         value={expVersion}
                         onChange={(e) => setExpVersion(e.target.value)}
-                        className="w-full mt-1 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                        className="w-full mt-1 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs text-[#172033] font-mono shadow-2xs focus:outline-none focus:border-indigo-600"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-400">Direct Deps</label>
+                      <label className="text-[11px] font-semibold text-[#475569]">Direct Deps</label>
                       <input
                         type="number"
                         min="0"
                         value={expDirectDeps}
                         onChange={(e) => setExpDirectDeps(Number(e.target.value))}
-                        className="w-full mt-1 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                        className="w-full mt-1 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs text-[#172033] font-mono shadow-2xs focus:outline-none focus:border-indigo-600"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-400">Active Feature Set</label>
+                      <label className="text-[11px] font-semibold text-[#475569]">Active Feature Set</label>
                       <select
                         value={selectedExposureExp}
                         onChange={(e) => setSelectedExposureExp(e.target.value)}
-                        className="w-full mt-1 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                        className="w-full mt-1 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs text-[#172033] shadow-2xs focus:outline-none focus:border-indigo-600 font-medium"
                       >
                         <option value="E1">E1: Manifest Baseline (11 feats)</option>
                         <option value="E2">E2: Enhanced Metadata (21 feats)</option>
@@ -535,7 +537,7 @@ export const MLExperimentView: React.FC = () => {
                   <button
                     onClick={() => handleExposurePredict()}
                     disabled={expPredicting}
-                    className="w-full py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold rounded-lg text-xs shadow-md transition flex items-center justify-center space-x-2"
+                    className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold rounded-lg text-xs shadow-xs transition flex items-center justify-center space-x-2"
                   >
                     {expPredicting ? (
                       <span>Running Inference...</span>
@@ -547,20 +549,20 @@ export const MLExperimentView: React.FC = () => {
                     )}
                   </button>
                   {expPredictError && (
-                    <div className="text-red-400 text-xs mt-1">{expPredictError}</div>
+                    <div className="text-red-600 text-xs mt-1 font-medium">{expPredictError}</div>
                   )}
                 </div>
 
                 {/* Prediction Result Display */}
                 {expPredictResult && (
-                  <div className="mt-4 p-3 bg-slate-800/80 border border-slate-700/60 rounded-xl space-y-2.5">
+                  <div className="mt-4 p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl space-y-2.5 shadow-2xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-400">Predicted Classification:</span>
+                      <span className="text-xs text-[#64748B]">Predicted Classification:</span>
                       <span
                         className={`px-2 py-0.5 rounded text-xs font-bold ${
                           expPredictResult.predicted_label === 1
-                            ? "bg-red-500/20 text-red-400 border border-red-500/30"
-                            : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                            ? "bg-red-50 text-red-700 border border-red-200"
+                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
                         }`}
                       >
                         {expPredictResult.exposure_classification}
@@ -568,23 +570,23 @@ export const MLExperimentView: React.FC = () => {
                     </div>
 
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-400">Calibrated Probability:</span>
-                      <span className="font-mono font-bold text-white">
+                      <span className="text-[#64748B]">Calibrated Probability:</span>
+                      <span className="font-mono font-bold text-[#172033]">
                         {(expPredictResult.calibrated_probability * 100).toFixed(1)}% (Threshold: &ge;{" "}
                         {(expPredictResult.decision_threshold * 100).toFixed(1)}%)
                       </span>
                     </div>
 
                     {expPredictResult.ground_truth?.ground_truth_available && (
-                      <div className="pt-2 border-t border-slate-700/50 text-[11px] space-y-1">
-                        <div className="text-slate-400 font-semibold">Observed Ground Truth:</div>
-                        <div className="flex justify-between text-slate-300">
+                      <div className="pt-2 border-t border-[#E2E8F0] text-[11px] space-y-1">
+                        <div className="text-[#64748B] font-semibold">Observed Ground Truth:</div>
+                        <div className="flex justify-between text-[#172033] font-mono">
                           <span>Downstream Reach:</span>
                           <span className="font-bold">{expPredictResult.ground_truth.measured_downstream_reach} packages</span>
                         </div>
-                        <div className="flex justify-between text-slate-300">
+                        <div className="flex justify-between text-[#172033] font-mono">
                           <span>Validation Assessment:</span>
-                          <span className="font-bold text-emerald-400">{expPredictResult.ground_truth.assessment}</span>
+                          <span className="font-bold text-emerald-700">{expPredictResult.ground_truth.assessment}</span>
                         </div>
                       </div>
                     )}
@@ -602,19 +604,19 @@ export const MLExperimentView: React.FC = () => {
       {activeMainTab === "risk" && (
         <div className="space-y-6">
           {/* Scientific Disclaimer Alert */}
-          <div className="p-4 bg-indigo-950/40 border border-indigo-500/30 rounded-xl flex items-start space-x-3 text-indigo-200 text-xs">
-            <Info className="w-5 h-5 flex-shrink-0 text-indigo-400 mt-0.5" />
+          <div className="p-4 bg-indigo-50/80 border border-indigo-200 rounded-xl flex items-start space-x-3 text-indigo-950 text-xs shadow-2xs">
+            <Info className="w-5 h-5 flex-shrink-0 text-indigo-600 mt-0.5" />
             <div className="space-y-1">
               <div>
-                <span className="font-bold text-white uppercase tracking-wide mr-2">M7 Surrogate Framing:</span>
+                <span className="font-bold text-indigo-900 uppercase tracking-wide mr-2 font-mono text-[11px]">M7 Surrogate Framing:</span>
                 Task 2 investigates learning SentinelGraph's multi-metric risk ranking formula:
-                <code className="mx-1 px-1.5 py-0.5 bg-slate-800 rounded text-amber-300 font-mono">
+                <code className="mx-1 px-1.5 py-0.5 bg-white border border-indigo-200 rounded text-indigo-900 font-mono">
                   M7 = 0.5 &times; S_vuln + 0.5 &times; S_graph
                 </code>
                 This operates as an explicit machine learning surrogate to evaluate whether ML models can approximate
                 analytical multi-metric cybersecurity triage when graph or vulnerability features are withheld or provided.
               </div>
-              <div className="text-indigo-200/80">
+              <div className="text-indigo-900/90 leading-relaxed">
                 <strong>Cutoff &amp; Real-World Disclosures:</strong> Evaluated across retrospective cohort-relative cutoffs (Top 20% = 40.17) and prospective-safe training-derived cutoffs (Top 20% = 40.34, F1=0.9388). High surrogate accuracy demonstrates formula learnability without direct target leakage, NOT real-world incident probabilities.
               </div>
             </div>
@@ -633,29 +635,29 @@ export const MLExperimentView: React.FC = () => {
                 onClick={() => setSelectedRiskExp(exp.id)}
                 className={`cursor-pointer p-4 rounded-xl border transition-all ${
                   selectedRiskExp === exp.id
-                    ? "bg-indigo-950/60 border-indigo-500 shadow-md ring-1 ring-indigo-500"
-                    : "bg-slate-900/60 border-slate-800 hover:border-slate-700 hover:bg-slate-800/40"
+                    ? "bg-indigo-50/70 border-indigo-300 shadow-xs ring-1 ring-indigo-200"
+                    : "bg-white border-[#E2E8F0] hover:border-slate-300 hover:bg-[#F8FAFC]"
                 }`}
               >
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-bold text-indigo-400">{exp.id}</span>
-                  <span className="text-slate-500">{exp.feats}</span>
+                  <span className="font-bold text-indigo-700 font-mono">{exp.id}</span>
+                  <span className="text-[#94A3B8] text-[11px] font-mono">{exp.feats}</span>
                 </div>
-                <div className="text-sm font-semibold text-white">{exp.name}</div>
-                <div className="mt-2.5 space-y-1 text-xs">
+                <div className="text-sm font-bold text-[#172033]">{exp.name}</div>
+                <div className="mt-2.5 space-y-1 text-xs font-mono">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Regression R&sup2;:</span>
-                    <span className={`font-bold ${parseFloat(exp.r2) > 0.9 ? "text-emerald-400" : "text-amber-400"}`}>
+                    <span className="text-[#64748B]">Regression R&sup2;:</span>
+                    <span className={`font-bold ${parseFloat(exp.r2) > 0.9 ? "text-emerald-700" : "text-amber-700"}`}>
                       {exp.r2}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Spearman &rho;:</span>
-                    <span className="font-medium text-slate-300">{exp.sp}</span>
+                    <span className="text-[#64748B]">Spearman &rho;:</span>
+                    <span className="font-semibold text-indigo-700">{exp.sp}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Top 20% F1:</span>
-                    <span className={`font-bold ${parseFloat(exp.f1) > 0.9 ? "text-emerald-400" : "text-slate-300"}`}>
+                    <span className="text-[#64748B]">Top 20% F1:</span>
+                    <span className={`font-bold ${parseFloat(exp.f1) > 0.9 ? "text-emerald-700" : "text-[#172033]"}`}>
                       {exp.f1}
                     </span>
                   </div>
@@ -668,39 +670,41 @@ export const MLExperimentView: React.FC = () => {
             {/* Left 2 Cols: Benchmark Tables (Regression & Classification) */}
             <div className="lg:col-span-2 space-y-6">
               {/* Continuous Regression Table */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg">
-                <h3 className="text-lg font-bold text-white flex items-center space-x-2 mb-1">
-                  <TrendingUp className="w-5 h-5 text-indigo-400" />
-                  <span>Continuous M7 Regression — {selectedRiskExp}</span>
-                </h3>
-                <p className="text-xs text-slate-400 mb-3">
-                  Predicting continuous risk score M7 &isin; [0, 100]. Notice how R&sup2; leaps from 0.16 to &gt;0.99
-                  when dependency graph metrics are provided.
-                </p>
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-sm">
+                <div className="border-b border-[#E2E8F0] pb-3 mb-3">
+                  <h3 className="text-base font-bold text-[#172033] flex items-center space-x-2">
+                    <TrendingUp className="w-4 h-4 text-indigo-600" />
+                    <span>Continuous M7 Regression — {selectedRiskExp}</span>
+                  </h3>
+                  <p className="text-xs text-[#667085] mt-0.5">
+                    Predicting continuous risk score M7 &isin; [0, 100]. Notice how R&sup2; leaps from 0.16 to &gt;0.99
+                    when dependency graph metrics are provided.
+                  </p>
+                </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
+                <div className="overflow-x-auto border border-[#E2E8F0] rounded-lg">
+                  <table className="cyber-table">
                     <thead>
-                      <tr className="border-b border-slate-800 text-slate-400 font-semibold bg-slate-800/40">
-                        <th className="py-2.5 px-3">Model</th>
-                        <th className="py-2.5 px-2">MAE</th>
-                        <th className="py-2.5 px-2">RMSE</th>
-                        <th className="py-2.5 px-2 font-bold text-white">R&sup2; Score</th>
-                        <th className="py-2.5 px-2 font-bold text-indigo-300">Spearman &rho;</th>
-                        <th className="py-2.5 px-2">Time</th>
+                      <tr>
+                        <th>Model</th>
+                        <th>MAE</th>
+                        <th>RMSE</th>
+                        <th>R&sup2; Score</th>
+                        <th>Spearman &rho;</th>
+                        <th>Time</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody>
                       {currentRiskRegRecords.map((r, idx) => (
-                        <tr key={idx} className="hover:bg-slate-800/30 transition-colors">
-                          <td className="py-2 px-3 font-medium text-white">{r.model_name}</td>
-                          <td className="py-2 px-2 text-slate-300">{r.mae.toFixed(4)}</td>
-                          <td className="py-2 px-2 text-slate-300">{r.rmse.toFixed(4)}</td>
-                          <td className={`py-2 px-2 font-bold ${r.r2_score > 0.9 ? "text-emerald-400" : "text-amber-400"}`}>
+                        <tr key={idx} className="hover:bg-[#F8FAFC] transition-colors">
+                          <td className="font-medium text-[#172033]">{r.model_name}</td>
+                          <td className="text-[#172033] font-mono">{r.mae.toFixed(4)}</td>
+                          <td className="text-[#172033] font-mono">{r.rmse.toFixed(4)}</td>
+                          <td className={`font-bold font-mono ${r.r2_score > 0.9 ? "text-emerald-700" : "text-amber-700"}`}>
                             {r.r2_score.toFixed(4)}
                           </td>
-                          <td className="py-2 px-2 font-bold text-indigo-300">{r.spearman_rho.toFixed(4)}</td>
-                          <td className="py-2 px-2 text-slate-500">{r.training_time_seconds.toFixed(2)}s</td>
+                          <td className="font-bold text-indigo-700 font-mono">{r.spearman_rho.toFixed(4)}</td>
+                          <td className="text-[#94A3B8] font-mono text-[11px]">{r.training_time_seconds.toFixed(2)}s</td>
                         </tr>
                       ))}
                     </tbody>
@@ -709,26 +713,26 @@ export const MLExperimentView: React.FC = () => {
               </div>
 
               {/* High-Priority Classification Table */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+              <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 border-b border-[#E2E8F0] pb-3">
                   <div>
-                    <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-                      <ShieldAlert className="w-5 h-5 text-indigo-400" />
+                    <h3 className="text-base font-bold text-[#172033] flex items-center space-x-2">
+                      <ShieldAlert className="w-4 h-4 text-indigo-600" />
                       <span>High-Priority Classification &amp; Sensitivity — {selectedRiskExp}</span>
                     </h3>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-[#667085] mt-0.5">
                       Classifying packages into cohort-relative top priority tiers.
                     </p>
                   </div>
-                  <div className="flex items-center space-x-1 bg-slate-800 p-1 rounded-lg text-xs">
+                  <div className="flex items-center space-x-1 bg-[#F1F5F9] p-1 rounded-lg text-xs border border-[#E2E8F0]">
                     {["Top 20% (Primary)", "Top 10%", "Top 25%"].map((tier) => (
                       <button
                         key={tier}
                         onClick={() => setRiskCutoffTier(tier)}
-                        className={`px-2.5 py-1 rounded font-medium ${
+                        className={`px-2.5 py-1 rounded font-medium transition-all ${
                           riskCutoffTier.startsWith(tier.split(" ")[0])
-                            ? "bg-indigo-600 text-white"
-                            : "text-slate-400 hover:text-white"
+                            ? "bg-white text-indigo-700 shadow-2xs font-semibold"
+                            : "text-[#64748B] hover:text-[#172033]"
                         }`}
                       >
                         {tier}
@@ -737,33 +741,33 @@ export const MLExperimentView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
+                <div className="overflow-x-auto border border-[#E2E8F0] rounded-lg">
+                  <table className="cyber-table">
                     <thead>
-                      <tr className="border-b border-slate-800 text-slate-400 font-semibold bg-slate-800/40">
-                        <th className="py-2.5 px-3">Model</th>
-                        <th className="py-2.5 px-2">Threshold (&tau;*)</th>
-                        <th className="py-2.5 px-2">Accuracy</th>
-                        <th className="py-2.5 px-2">Precision</th>
-                        <th className="py-2.5 px-2">Recall</th>
-                        <th className="py-2.5 px-2 font-bold text-white">F1 Score</th>
-                        <th className="py-2.5 px-2">PR-AUC</th>
-                        <th className="py-2.5 px-2">ROC-AUC</th>
+                      <tr>
+                        <th>Model</th>
+                        <th>Threshold (&tau;*)</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1 Score</th>
+                        <th>PR-AUC</th>
+                        <th>ROC-AUC</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody>
                       {currentRiskClfRecords.map((r, idx) => (
-                        <tr key={idx} className="hover:bg-slate-800/30 transition-colors">
-                          <td className="py-2 px-3 font-medium text-white">{r.model_name}</td>
-                          <td className="py-2 px-2 text-slate-400">&tau;={r.decision_threshold.toFixed(2)}</td>
-                          <td className="py-2 px-2 text-slate-300">{(r.accuracy * 100).toFixed(1)}%</td>
-                          <td className="py-2 px-2 text-slate-300">{r.precision.toFixed(4)}</td>
-                          <td className="py-2 px-2 text-slate-300">{r.recall.toFixed(4)}</td>
-                          <td className={`py-2 px-2 font-bold ${r.f1_score > 0.9 ? "text-emerald-400" : "text-amber-400"}`}>
+                        <tr key={idx} className="hover:bg-[#F8FAFC] transition-colors">
+                          <td className="font-medium text-[#172033]">{r.model_name}</td>
+                          <td className="text-[#64748B] font-mono text-[11px]">&tau;={r.decision_threshold.toFixed(2)}</td>
+                          <td className="text-[#172033] font-mono">{(r.accuracy * 100).toFixed(1)}%</td>
+                          <td className="text-[#172033] font-mono">{r.precision.toFixed(4)}</td>
+                          <td className="text-[#172033] font-mono">{r.recall.toFixed(4)}</td>
+                          <td className={`font-bold font-mono ${r.f1_score > 0.9 ? "text-emerald-700" : "text-amber-700"}`}>
                             {r.f1_score.toFixed(4)}
                           </td>
-                          <td className="py-2 px-2 text-indigo-300 font-medium">{r.pr_auc.toFixed(4)}</td>
-                          <td className="py-2 px-2 text-slate-300">{r.roc_auc.toFixed(4)}</td>
+                          <td className="text-indigo-700 font-medium font-mono">{r.pr_auc.toFixed(4)}</td>
+                          <td className="text-[#172033] font-mono">{r.roc_auc.toFixed(4)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -773,19 +777,19 @@ export const MLExperimentView: React.FC = () => {
             </div>
 
             {/* Right Col: Live Risk Predictor */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-sm flex flex-col justify-between">
               <div>
-                <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-                  <Gauge className="w-5 h-5 text-indigo-400" />
+                <h3 className="text-base font-bold text-[#172033] flex items-center space-x-2">
+                  <Gauge className="w-4 h-4 text-indigo-600" />
                   <span>Live Risk Prioritizer</span>
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#667085] mt-0.5">
                   Evaluate package continuous M7 risk score and high-priority classification.
                 </p>
 
                 {/* Quick Presets */}
                 <div className="mt-3">
-                  <div className="text-xs text-slate-500 font-semibold mb-1">Canonical Benchmarks:</div>
+                  <div className="text-[11px] text-[#64748B] font-semibold mb-1">Canonical Benchmarks:</div>
                   <div className="flex flex-wrap gap-1.5">
                     {[
                       { name: "hoek", ver: "6.1.3", deps: 0, advs: 1 },
@@ -796,7 +800,7 @@ export const MLExperimentView: React.FC = () => {
                       <button
                         key={p.name}
                         onClick={() => handleSelectRiskPreset(p.name, p.ver, p.deps, p.advs)}
-                        className="px-2 py-1 bg-slate-800 hover:bg-indigo-600/30 text-slate-300 hover:text-white rounded text-xs transition"
+                        className="px-2 py-1 bg-[#F1F5F9] hover:bg-indigo-50 text-[#475569] hover:text-indigo-700 rounded text-xs transition border border-[#E2E8F0] font-mono"
                       >
                         {p.name} ({p.advs > 0 ? "CVE" : "No CVE"})
                       </button>
@@ -808,54 +812,54 @@ export const MLExperimentView: React.FC = () => {
                 <div className="space-y-3 mt-4">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-400">Package Name</label>
+                      <label className="text-[11px] font-semibold text-[#475569]">Package Name</label>
                       <input
                         type="text"
                         value={riskPkgName}
                         onChange={(e) => setRiskPkgName(e.target.value)}
-                        className="w-full mt-1 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                        className="w-full mt-1 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs text-[#172033] font-mono shadow-2xs focus:outline-none focus:border-indigo-600"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-400">Version</label>
+                      <label className="text-[11px] font-semibold text-[#475569]">Version</label>
                       <input
                         type="text"
                         value={riskVersion}
                         onChange={(e) => setRiskVersion(e.target.value)}
-                        className="w-full mt-1 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                        className="w-full mt-1 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs text-[#172033] font-mono shadow-2xs focus:outline-none focus:border-indigo-600"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-400">Direct Deps</label>
+                      <label className="text-[11px] font-semibold text-[#475569]">Direct Deps</label>
                       <input
                         type="number"
                         min="0"
                         value={riskDirectDeps}
                         onChange={(e) => setRiskDirectDeps(Number(e.target.value))}
-                        className="w-full mt-1 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                        className="w-full mt-1 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs text-[#172033] font-mono shadow-2xs focus:outline-none focus:border-indigo-600"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-400">OSV Advisories</label>
+                      <label className="text-[11px] font-semibold text-[#475569]">OSV Advisories</label>
                       <input
                         type="number"
                         min="0"
                         value={riskAdvisories}
                         onChange={(e) => setRiskAdvisories(Number(e.target.value))}
-                        className="w-full mt-1 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                        className="w-full mt-1 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs text-[#172033] font-mono shadow-2xs focus:outline-none focus:border-indigo-600"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-400">Feature Group</label>
+                    <label className="text-[11px] font-semibold text-[#475569]">Feature Group</label>
                     <select
                       value={selectedRiskExp}
                       onChange={(e) => setSelectedRiskExp(e.target.value)}
-                      className="w-full mt-1 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                      className="w-full mt-1 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs text-[#172033] shadow-2xs focus:outline-none focus:border-indigo-600 font-medium"
                     >
                       <option value="R1">R1: Metadata Only (21 feats)</option>
                       <option value="R2">R2: Metadata + Graph (32 feats)</option>
@@ -867,7 +871,7 @@ export const MLExperimentView: React.FC = () => {
                   <button
                     onClick={() => handleRiskPredict()}
                     disabled={riskPredicting}
-                    className="w-full py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold rounded-lg text-xs shadow-md transition flex items-center justify-center space-x-2"
+                    className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold rounded-lg text-xs shadow-xs transition flex items-center justify-center space-x-2"
                   >
                     {riskPredicting ? (
                       <span>Computing Risk...</span>
@@ -879,36 +883,36 @@ export const MLExperimentView: React.FC = () => {
                     )}
                   </button>
                   {riskPredictError && (
-                    <div className="text-red-400 text-xs mt-1">{riskPredictError}</div>
+                    <div className="text-red-600 text-xs mt-1 font-medium">{riskPredictError}</div>
                   )}
                 </div>
 
                 {/* Risk Prediction Result Display */}
                 {riskPredictResult && (
-                  <div className="mt-4 p-3.5 bg-slate-800/80 border border-slate-700/60 rounded-xl space-y-2.5">
+                  <div className="mt-4 p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl space-y-2.5 shadow-2xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-400">Predicted M7 Risk Score:</span>
-                      <span className="text-lg font-extrabold text-white font-mono">
+                      <span className="text-xs text-[#64748B]">Predicted M7 Risk Score:</span>
+                      <span className="text-base font-extrabold text-indigo-700 font-mono">
                         {riskPredictResult.predicted_risk_score.toFixed(2)} / 100
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-400">Risk Tier &amp; Priority:</span>
+                      <span className="text-xs text-[#64748B]">Risk Tier &amp; Priority:</span>
                       <div className="flex space-x-1.5">
                         <span
                           className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                             riskPredictResult.risk_tier.includes("CRITICAL")
-                              ? "bg-red-500/20 text-red-400 border border-red-500/30"
+                              ? "bg-red-50 text-red-700 border border-red-200"
                               : riskPredictResult.risk_tier.includes("HIGH")
-                              ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                              : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                              ? "bg-amber-50 text-amber-700 border border-amber-200"
+                              : "bg-emerald-50 text-emerald-700 border border-emerald-200"
                           }`}
                         >
                           {riskPredictResult.risk_tier}
                         </span>
                         {riskPredictResult.is_high_priority && (
-                          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                             Top 20%
                           </span>
                         )}
@@ -916,19 +920,19 @@ export const MLExperimentView: React.FC = () => {
                     </div>
 
                     {riskPredictResult.ground_truth?.ground_truth_available && (
-                      <div className="pt-2 border-t border-slate-700/50 text-[11px] space-y-1">
-                        <div className="text-slate-400 font-semibold">Canonical M7 Ground Truth:</div>
-                        <div className="flex justify-between text-slate-300">
+                      <div className="pt-2 border-t border-[#E2E8F0] text-[11px] space-y-1">
+                        <div className="text-[#64748B] font-semibold">Canonical M7 Ground Truth:</div>
+                        <div className="flex justify-between text-[#172033] font-mono">
                           <span>Analytical M7 Score:</span>
                           <span className="font-bold">{riskPredictResult.ground_truth.canonical_m7_score?.toFixed(2)}</span>
                         </div>
-                        <div className="flex justify-between text-slate-300">
+                        <div className="flex justify-between text-[#172033] font-mono">
                           <span>Canonical Rank:</span>
                           <span className="font-bold">Rank #{riskPredictResult.ground_truth.canonical_m7_rank}</span>
                         </div>
-                        <div className="flex justify-between text-slate-300">
+                        <div className="flex justify-between text-[#172033] font-mono">
                           <span>Surrogate Absolute Error:</span>
-                          <span className="font-bold text-emerald-400">
+                          <span className="font-bold text-emerald-700">
                             &Delta; = {riskPredictResult.ground_truth.score_absolute_error?.toFixed(2)}
                           </span>
                         </div>
@@ -946,47 +950,47 @@ export const MLExperimentView: React.FC = () => {
       {/* HISTORICAL 9-MODEL BASELINE PROVENANCE                                    */}
       {/* ========================================================================= */}
       {activeMainTab === "historical" && (
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-          <div className="flex items-center space-x-3 text-slate-300">
-            <BarChart3 className="w-6 h-6 text-indigo-400" />
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="flex items-center space-x-3 text-[#172033] border-b border-[#E2E8F0] pb-3">
+            <BarChart3 className="w-5 h-5 text-indigo-600" />
             <div>
-              <h3 className="text-xl font-bold text-white">Historical 9-Model Benchmark Provenance</h3>
-              <p className="text-xs text-slate-400">
+              <h3 className="text-lg font-bold text-[#172033]">Historical 9-Model Benchmark Provenance</h3>
+              <p className="text-xs text-[#667085]">
                 Authoritative evaluation records across 7 Apache Spark MLlib implementations and 2 native models
                 (all_model_metrics.csv).
               </p>
             </div>
           </div>
 
-          <div className="overflow-x-auto mt-4">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="overflow-x-auto border border-[#E2E8F0] rounded-lg">
+            <table className="cyber-table">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400 font-semibold bg-slate-800/40">
-                  <th className="py-2.5 px-3">ID</th>
-                  <th className="py-2.5 px-3">Model</th>
-                  <th className="py-2.5 px-2">Library</th>
-                  <th className="py-2.5 px-2">View (&tau;)</th>
-                  <th className="py-2.5 px-2">Accuracy</th>
-                  <th className="py-2.5 px-2">Precision</th>
-                  <th className="py-2.5 px-2">Recall</th>
-                  <th className="py-2.5 px-2 font-bold text-white">F1 Score</th>
-                  <th className="py-2.5 px-2">ROC-AUC</th>
-                  <th className="py-2.5 px-2">PR-AUC</th>
+                <tr>
+                  <th>ID</th>
+                  <th>Model</th>
+                  <th>Library</th>
+                  <th>View (&tau;)</th>
+                  <th>Accuracy</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1 Score</th>
+                  <th>ROC-AUC</th>
+                  <th>PR-AUC</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-[#F1F5F9]">
                 {(nineModelsData?.metrics || []).map((m, idx) => (
-                  <tr key={idx} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="py-2 px-3 text-slate-500 font-mono">#{m.model_id}</td>
-                    <td className="py-2 px-3 font-medium text-white">{m.model_name}</td>
-                    <td className="py-2 px-2 text-slate-400">{m.implementation_library}</td>
-                    <td className="py-2 px-2 text-slate-400">&tau;={m.decision_threshold.toFixed(2)}</td>
-                    <td className="py-2 px-2 text-slate-300">{(m.accuracy * 100).toFixed(1)}%</td>
-                    <td className="py-2 px-2 text-slate-300">{m.precision.toFixed(4)}</td>
-                    <td className="py-2 px-2 text-slate-300">{m.recall.toFixed(4)}</td>
-                    <td className="py-2 px-2 font-bold text-emerald-400">{m.f1_score.toFixed(4)}</td>
-                    <td className="py-2 px-2 text-slate-300">{m.roc_auc.toFixed(4)}</td>
-                    <td className="py-2 px-2 text-indigo-300 font-medium">{m.pr_auc.toFixed(4)}</td>
+                  <tr key={idx} className="hover:bg-[#F8FAFC] transition-colors">
+                    <td className="text-[#94A3B8] font-mono text-[11px]">#{m.model_id}</td>
+                    <td className="font-medium text-[#172033]">{m.model_name}</td>
+                    <td className="text-[#64748B] text-xs">{m.implementation_library}</td>
+                    <td className="text-[#64748B] font-mono text-[11px]">&tau;={m.decision_threshold.toFixed(2)}</td>
+                    <td className="text-[#172033] font-mono">{(m.accuracy * 100).toFixed(1)}%</td>
+                    <td className="text-[#172033] font-mono">{m.precision.toFixed(4)}</td>
+                    <td className="text-[#172033] font-mono">{m.recall.toFixed(4)}</td>
+                    <td className="font-bold text-emerald-700 font-mono">{m.f1_score.toFixed(4)}</td>
+                    <td className="text-[#172033] font-mono">{m.roc_auc.toFixed(4)}</td>
+                    <td className="text-indigo-700 font-medium font-mono">{m.pr_auc.toFixed(4)}</td>
                   </tr>
                 ))}
               </tbody>

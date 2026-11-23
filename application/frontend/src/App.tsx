@@ -13,6 +13,8 @@ import {
   ChevronRight,
   Sparkles,
   Layers,
+  Database,
+  ExternalLink,
 } from "lucide-react";
 
 import { CommandCenter } from "./components/CommandCenter";
@@ -49,13 +51,13 @@ export const App: React.FC = () => {
 
   const navItems = [
     { id: "overview", num: "01", label: "Overview", subtitle: "Global Risk Architecture", icon: Activity },
-    { id: "graph3d", num: "02", label: "3D Universe", subtitle: "Sculptural Topology Explorer", icon: GitFork },
-    { id: "vulnerabilities", num: "03", label: "Vulnerability Intel", subtitle: "OSV Matching & M1–M8", icon: ShieldAlert },
+    { id: "graph3d", num: "02", label: "Dependency Graph", subtitle: "3D Topology Universe", icon: GitFork },
+    { id: "vulnerabilities", num: "03", label: "Vulnerability Analysis", subtitle: "OSV Matching & M1–M8", icon: ShieldAlert },
     { id: "simulation", num: "04", label: "What-If Simulator", subtitle: "Dynamic Cascade Modeling", icon: Cpu },
     { id: "project", num: "05", label: "Project Scanner", subtitle: "package.json Deep Triage", icon: FileCode },
     { id: "optimization", num: "06", label: "Remediation", subtitle: "Pareto Frontier Solver", icon: Award },
-    { id: "about", num: "07", label: "Methodology", subtitle: "Topological Conventions & Integrity", icon: BookOpen },
-    { id: "ml", num: "08", label: "ML Experiment", subtitle: "Offline Model Benchmark", icon: Layers },
+    { id: "ml", num: "07", label: "ML Experiment", subtitle: "Dual Research Suite", icon: Layers },
+    { id: "about", num: "08", label: "Methodology", subtitle: "Topological Conventions & Integrity", icon: BookOpen },
   ];
 
   const handleSelectPackage = (name: string) => {
@@ -72,27 +74,27 @@ export const App: React.FC = () => {
   const currentNav = navItems.find((item) => item.id === activeTab) || navItems[0];
 
   return (
-    <div className="min-h-screen flex bg-[#07080C] text-[#F5F4EE] font-sans selection:bg-[#D4FF32] selection:text-[#07080C]">
-      {/* 1. Desktop Fixed Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 fixed left-0 top-0 bottom-0 bg-[#0B0D14] border-r border-white/10 z-40">
+    <div className="min-h-screen flex bg-[#F7F8FC] text-[#172033] font-sans selection:bg-indigo-600 selection:text-white">
+      {/* 1. Desktop Fixed Sidebar — Premium Light Surface */}
+      <aside className="hidden lg:flex flex-col w-64 fixed left-0 top-0 bottom-0 bg-white border-r border-[#E2E8F0] shadow-sm z-40">
         {/* Brand Header */}
-        <div className="p-5 border-b border-white/10 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#D4FF32]/10 border border-[#D4FF32]/30 flex items-center justify-center">
-            <GitFork className="w-5 h-5 text-[#D4FF32] transform -rotate-45" />
+        <div className="p-5 border-b border-[#E2E8F0] flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200/80 flex items-center justify-center shadow-xs">
+            <GitFork className="w-5 h-5 text-indigo-600 transform -rotate-45" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-extrabold text-white tracking-wider font-mono">SENTINEL</span>
-              <span className="text-sm font-extrabold text-[#D4FF32] tracking-wider font-mono">GRAPH</span>
+              <span className="text-sm font-extrabold text-[#172033] tracking-tight font-sans">Sentinel</span>
+              <span className="text-sm font-extrabold text-indigo-600 tracking-tight font-sans">Graph</span>
             </div>
-            <p className="text-[10px] text-slate-400 font-mono tracking-widest uppercase">Supply Chain Intel</p>
+            <p className="text-[10px] text-[#667085] font-mono tracking-wider uppercase font-medium">Supply Chain Intelligence</p>
           </div>
         </div>
 
-        {/* Navigation Links with Bold Editorial Numbering */}
-        <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
-          <div className="text-[10px] font-bold text-slate-500 px-3 py-1 uppercase tracking-widest font-mono">
-            // Command Modules
+        {/* Navigation Links */}
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+          <div className="text-[10px] font-bold text-[#94A3B8] px-3 py-1.5 uppercase tracking-wider font-mono">
+            Navigation Modules
           </div>
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -103,86 +105,95 @@ export const App: React.FC = () => {
                 onClick={() => handleNavigateTab(item.id)}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left transition-all ${
                   isActive
-                    ? "bg-[#141722] border-l-2 border-[#D4FF32] text-white font-bold shadow-sm"
-                    : "text-slate-400 hover:text-white hover:bg-white/[0.04] border-l-2 border-transparent"
+                    ? "bg-indigo-50/80 text-indigo-700 font-semibold shadow-xs border border-indigo-200/60"
+                    : "text-[#475569] hover:text-[#172033] hover:bg-[#F8FAFC]"
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className={`text-[10px] font-mono font-bold ${isActive ? "text-[#D4FF32]" : "text-slate-600"}`}>
-                    {item.num}
-                  </span>
+                  <div
+                    className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${
+                      isActive ? "bg-indigo-600 text-white shadow-xs" : "bg-[#F1F5F9] text-[#64748B]"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                  </div>
                   <div className="truncate">
                     <div className="text-xs tracking-tight flex items-center gap-1.5">
-                      {item.label}
+                      <span>{item.label}</span>
                       {item.id === "vulnerabilities" && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF1A75]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 ring-2 ring-red-100" />
                       )}
                     </div>
-                    <div className="text-[10px] text-slate-500 truncate">{item.subtitle}</div>
+                    <div className="text-[10px] text-[#94A3B8] truncate">{item.subtitle}</div>
                   </div>
                 </div>
-                {isActive && <ChevronRight className="w-3.5 h-3.5 text-[#D4FF32] shrink-0" />}
+                {isActive && <ChevronRight className="w-3.5 h-3.5 text-indigo-600 shrink-0" />}
               </button>
             );
           })}
         </nav>
 
         {/* System Baseline Archival Card */}
-        <div className="p-4 border-t border-white/10 bg-[#07080C]">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-mono font-bold text-[#D4FF32] uppercase tracking-wider flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF32] animate-pulse" />
+        <div className="p-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC]">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[10px] font-mono font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 ring-2 ring-emerald-100" />
               Verified Baseline
             </span>
-            <span className="text-[9px] font-mono text-slate-500">SHA-256</span>
+            <span className="text-[9px] font-mono text-[#94A3B8] font-semibold">SHA-256</span>
           </div>
-          <div className="text-[10px] font-mono text-slate-400 space-y-0.5 bg-[#0E1017] p-2.5 rounded-md border border-white/5">
-            <div>Commit: <span className="text-slate-200 font-semibold">2c045c9</span></div>
-            <div>Sample: <span className="text-slate-200">1,000 pkgs</span></div>
-            <div>Artifacts: <span className="text-[#D4FF32] font-semibold">36 verified</span></div>
+          <div className="text-[10px] font-mono text-[#475569] space-y-0.5 bg-white p-2.5 rounded-lg border border-[#E2E8F0] shadow-2xs">
+            <div className="flex justify-between"><span>Commit:</span> <span className="text-[#172033] font-semibold">2c045c9</span></div>
+            <div className="flex justify-between"><span>Cohort:</span> <span className="text-[#172033]">1,000 pkgs</span></div>
+            <div className="flex justify-between"><span>Artifacts:</span> <span className="text-indigo-600 font-semibold">36 verified</span></div>
           </div>
         </div>
       </aside>
 
       {/* 2. Main Content Container */}
       <div className="flex-1 flex flex-col min-w-0 lg:ml-64">
-        {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 bg-[#07080C]/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 lg:px-8 py-3.5">
+        {/* Sticky Top Header — Premium Light Surface */}
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] px-4 sm:px-6 lg:px-8 py-3.5 shadow-2xs">
           <div className="w-full flex items-center justify-between gap-4">
             {/* Left: Mobile Toggle & Breadcrumbs */}
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-lg bg-white/[0.05] border border-white/10 text-slate-300"
+                className="lg:hidden p-2 rounded-lg bg-white border border-[#E2E8F0] text-[#475569] hover:bg-[#F8FAFC] shadow-2xs"
+                aria-label="Toggle navigation menu"
               >
                 {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
               <div>
-                <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-                  <span className="text-slate-500">SENTINELGRAPH</span>
-                  <span className="text-slate-600">//</span>
-                  <span className="text-[#D4FF32] font-bold">{currentNav.num} {currentNav.label.toUpperCase()}</span>
+                <div className="flex items-center gap-1.5 text-xs text-[#667085]">
+                  <span className="font-semibold text-[#172033]">SentinelGraph</span>
+                  <span className="text-[#CBD5E1]">/</span>
+                  <span className="text-indigo-600 font-medium font-mono text-[11px]">{currentNav.num} {currentNav.label}</span>
                 </div>
-                <h2 className="text-sm font-bold text-white tracking-tight">{currentNav.subtitle}</h2>
+                <h1 className="text-sm font-bold text-[#172033] tracking-tight">{currentNav.subtitle}</h1>
               </div>
             </div>
 
-            {/* Right: Operational Status Badges */}
+            {/* Right: Operational Status Badges & Cohort Pill */}
             <div className="flex items-center gap-2.5">
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono bg-[#0E1017] text-slate-300 border border-white/10">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF32]" />
-                Graph Engine: Active
+              <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]">
+                <Database className="w-3.5 h-3.5 text-indigo-500" />
+                <span>N=1,000 pkgs</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono bg-[#0E1017] text-[#D4FF32] border border-[#D4FF32]/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF32] animate-ping" />
-                Live OSV: Available
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                Graph: Active
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
+                Live OSV
               </span>
             </div>
           </div>
 
           {/* Mobile Dropdown Nav Menu */}
           {mobileMenuOpen && (
-            <div className="lg:hidden mt-3 pt-3 border-t border-white/10 space-y-1">
+            <div className="lg:hidden mt-3 pt-3 border-t border-[#E2E8F0] space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -191,10 +202,12 @@ export const App: React.FC = () => {
                     key={item.id}
                     onClick={() => handleNavigateTab(item.id)}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium ${
-                      isActive ? "bg-[#D4FF32]/10 text-[#D4FF32] border border-[#D4FF32]/40" : "text-slate-400"
+                      isActive
+                        ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
+                        : "text-[#475569] hover:bg-[#F8FAFC]"
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-4 h-4 text-indigo-600" />
                     <span>{item.num} // {item.label}</span>
                   </button>
                 );
@@ -254,19 +267,19 @@ export const App: React.FC = () => {
           {activeTab === "ml" && <MLExperimentView />}
         </main>
 
-        {/* Editorial Archival Footer */}
-        <footer className="mt-auto bg-[#07080C] border-t border-white/10 px-4 sm:px-6 lg:px-8 py-4 text-xs font-mono text-slate-500">
+        {/* Enterprise Archival Footer */}
+        <footer className="mt-auto bg-white border-t border-[#E2E8F0] px-4 sm:px-6 lg:px-8 py-4 text-xs text-[#667085]">
           <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-white font-bold tracking-wider">SENTINELGRAPH</span>
-              <span>//</span>
-              <span className="text-slate-400">RESEARCH MILESTONE 2c045c9</span>
+              <span className="text-[#172033] font-bold tracking-tight">SentinelGraph</span>
+              <span className="text-[#CBD5E1]">•</span>
+              <span className="text-[#64748B] font-mono text-[11px]">Research Milestone 2c045c9</span>
             </div>
-            <div className="flex items-center gap-3 text-slate-500 text-[11px]">
+            <div className="flex items-center gap-3 text-[#64748B] text-[11px] font-mono">
               <span>N=1,000 Canonical npm Packages</span>
-              <span>•</span>
-              <span className="text-[#FF1A75] font-semibold">6 Verified Positives</span>
-              <span>•</span>
+              <span className="text-[#CBD5E1]">•</span>
+              <span className="text-red-600 font-semibold">6 Verified Positives</span>
+              <span className="text-[#CBD5E1]">•</span>
               <span>NetworkX Memory Engine</span>
             </div>
           </div>

@@ -14,22 +14,24 @@ export const DisclaimerBanner: React.FC<DisclaimerBannerProps> = ({
 
   return (
     <div
-      className={`p-3.5 rounded-xl border flex items-start gap-3 my-4 text-xs leading-relaxed ${
+      className={`p-4 rounded-xl border flex items-start gap-3 my-4 text-xs leading-relaxed shadow-sm ${
         isWarn
-          ? "bg-amber-500/10 border-amber-500/30 text-amber-200"
-          : "bg-cyan-500/10 border-cyan-500/30 text-cyan-200"
+          ? "bg-amber-50/80 border-amber-200 text-amber-950"
+          : "bg-indigo-50/80 border-indigo-200 text-indigo-950"
       }`}
     >
       {isWarn ? (
-        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
       ) : (
-        <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+        <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
       )}
       <div>
-        <span className="font-semibold uppercase tracking-wider font-mono mr-1.5">
+        <span className="font-bold tracking-wide mr-1.5 uppercase text-[11px] font-mono">
           {isWarn ? "Scientific Integrity Mandate:" : "Research Specification:"}
         </span>
-        <span className="text-slate-300">{message}</span>
+        <span className={isWarn ? "text-amber-900 font-medium" : "text-indigo-900 font-medium"}>
+          {message}
+        </span>
       </div>
     </div>
   );

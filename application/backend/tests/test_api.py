@@ -285,3 +285,93 @@ def test_ml_metrics_nine_models_and_threshold_views():
         assert rec_a["pr_auc"] == rec_b["pr_auc"]
 
 
+
+def test_six_models_benchmark():
+    response = client.get("/api/ml/six-models")
+    assert response.status_code == 200
+    data = response.json()
+    assert "metadata" in data
+    assert "selected_model" in data
+    assert data["selected_model"] == "CatBoost"
+    metrics = data["metrics"]
+    assert len(metrics) == 12  # 6 models x 2 views
+    model_names = set(m["model_name"] for m in metrics)
+    assert model_names == {
+        "CatBoost",
+        "Extra Trees",
+        "HistGradientBoosting",
+        "Gradient Boosting",
+        "CatBoost + Extra Trees (Hybrid)",
+        "HistGradientBoosting + AdaBoost (Hybrid)",
+    }
+    # Check that View B has tuned thresholds
+    view_b = [m for m in metrics if "View B" in m["view"]]
+    assert len(view_b) == 6
+    for m in view_b:
+        assert 0.10 <= m["decision_threshold"] <= 0.40
+        assert m["f1_score"] > 0.0
+
+
+def test_best_model_endpoint():
+    response = client.get("/api/ml/best-model")
+    assert response.status_code == 200
+    data = response.json()
+    assert "model_metadata" in data
+    assert "feature_schema" in data
+    meta = data["model_metadata"]
+    assert meta["selected_model"] == "CatBoost"
+    assert meta["calibrated_decision_threshold"] == 0.29
+    assert "selection_rationale" in meta
+    schema = data["feature_schema"]
+    assert schema["feature_count"] == 11
+    assert len(schema["features"]) == 11
+
+
+def test_predict_package_exposure_canonical_known():
+    # Test prediction for canonical 'chalk'
+    payload = {
+        "package_name": "chalk",
+        "latest_version": "5.3.0",
+        "direct_dependencies_count": 0,
+        "dev_dependencies_count": 10,
+        "peer_dependencies_count": 0,
+        "optional_dependencies_count": 0,
+    }
+    response = client.post("/api/ml/predict", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["package_name"] == "chalk"
+    assert data["predicted_label"] == 1
+    assert data["exposure_classification"] == "HIGH SYSTEMIC EXPOSURE"
+    assert data["calibrated_probability"] >= 0.29
+    assert data["decision_threshold"] == 0.29
+    assert data["ground_truth"]["ground_truth_available"] is True
+    assert data["ground_truth"]["measured_downstream_reach"] == 54
+    assert data["ground_truth"]["prediction_matches_actual"] is True
+
+
+def test_predict_package_exposure_validation_error():
+    # Negative dependency count should fail validation
+    payload = {
+        "package_name": "invalid-pkg",
+        "latest_version": "1.0.0",
+        "direct_dependencies_count": -5,
+    }
+    response = client.post("/api/ml/predict", json=payload)
+    assert response.status_code in [422, 400]
+
+
+def test_predict_vs_actual_known_package():
+    response = client.get("/api/ml/predict-vs-actual/semver")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["package_name"] == "semver"
+    assert data["predicted_label"] == 1
+    assert data["ground_truth"]["ground_truth_available"] is True
+    assert data["ground_truth"]["measured_downstream_reach"] == 67
+    assert data["ground_truth"]["measured_in_degree"] == 49
+
+
+def test_predict_vs_actual_unknown_package():
+    response = client.get("/api/ml/predict-vs-actual/non-existent-pkg-xyz-12345")
+    assert response.status_code == 404

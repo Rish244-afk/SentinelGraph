@@ -1,0 +1,37 @@
+{
+  "feature_count": 11,
+  "features": [
+    "direct_dependencies_count",
+    "dev_dependencies_count",
+    "peer_dependencies_count",
+    "optional_dependencies_count",
+    "total_dependencies_count",
+    "dev_to_direct_ratio",
+    "is_scoped",
+    "version_major",
+    "is_pre_release",
+    "name_length",
+    "has_hyphen"
+  ],
+  "feature_descriptions": {
+    "direct_dependencies_count": "Number of runtime packages declared under dependencies",
+    "dev_dependencies_count": "Number of development packages declared under devDependencies",
+    "peer_dependencies_count": "Number of peer packages declared under peerDependencies",
+    "optional_dependencies_count": "Number of optional packages declared under optionalDependencies",
+    "total_dependencies_count": "Sum total of all declared dependencies across all categories",
+    "dev_to_direct_ratio": "Ratio of devDependencies to (direct_dependencies + 1.0)",
+    "is_scoped": "Binary flag (1.0 if package name begins with '@', else 0.0)",
+    "version_major": "Major version extracted from SemVer release string",
+    "is_pre_release": "Binary flag (1.0 if major version is 0, indicating unstable API, else 0.0)",
+    "name_length": "Character length of the package name string",
+    "has_hyphen": "Binary flag (1.0 if package name contains a hyphen, else 0.0)"
+  },
+  "target_definition": {
+    "column": "downstream_dependents_count_runtime",
+    "threshold": 8,
+    "operator": ">=",
+    "policy": "downstream_dependents_count_runtime >= 8",
+    "positive_label": "High Systemic Exposure (top ~20% transitive blast radius)",
+    "negative_label": "Standard/Low Systemic Exposure"
+  }
+}

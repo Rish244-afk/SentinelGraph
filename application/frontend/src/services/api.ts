@@ -5,6 +5,81 @@
 
 const API_BASE = "/api";
 
+export interface SixModelRecord {
+  model_name: string;
+  view: string;
+  decision_threshold: number;
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1_score: number;
+  roc_auc: number;
+  pr_auc: number;
+  true_positives: number;
+  false_positives: number;
+  true_negatives: number;
+  false_negatives: number;
+  training_time_seconds: number;
+}
+
+export interface BestModelDetails {
+  model_metadata: {
+    version: string;
+    created_at_utc: string;
+    selected_model: string;
+    algorithm_class: string;
+    calibrated_decision_threshold: number;
+    selection_rationale: string;
+    performance_summary: {
+      view_a_default: SixModelRecord;
+      view_b_calibrated: SixModelRecord;
+    };
+    academic_limitation: string;
+  };
+  feature_schema: {
+    feature_count: number;
+    features: string[];
+    feature_descriptions: Record<string, string>;
+    target_definition: Record<string, any>;
+  };
+}
+
+export interface ManifestPredictionPayload {
+  package_name: string;
+  latest_version: string;
+  direct_dependencies_count?: number;
+  dev_dependencies_count?: number;
+  peer_dependencies_count?: number;
+  optional_dependencies_count?: number;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+}
+
+export interface PredictionResult {
+  package_name: string;
+  latest_version: string;
+  predicted_label: number;
+  exposure_classification: string;
+  calibrated_probability: number;
+  decision_threshold: number;
+  confidence_tier: string;
+  extracted_features: Record<string, number>;
+  academic_limitation: string;
+  model_name: string;
+  ground_truth?: {
+    ground_truth_available: boolean;
+    measured_downstream_reach?: number;
+    measured_in_degree?: number;
+    measured_pagerank?: number;
+    ground_truth_label?: number;
+    ground_truth_exposure?: string;
+    prediction_matches_actual?: boolean;
+    assessment?: string;
+    note?: string;
+  };
+  warnings: string[];
+}
+
 export interface OverviewKpis {
   dataset_version: string;
   canonical_packages_count: number;
@@ -462,4 +537,32 @@ export const api = {
         execution_status: string;
       }>;
     }>(`${API_BASE}/ml/metrics`),
+
+  getSixModels: () =>
+    fetchJson<{
+      metadata: {
+        target: string;
+        task: string;
+        dataset: string;
+        split: string;
+        preprocessor: string;
+        evaluation_views: string[];
+        academic_limitation: string;
+      };
+      selected_model: string;
+      metrics: SixModelRecord[];
+    }>(`${API_BASE}/ml/six-models`),
+
+  getBestModel: () =>
+    fetchJson<BestModelDetails>(`${API_BASE}/ml/best-model`),
+
+  predictExposure: (payload: ManifestPredictionPayload, compareGroundTruth: boolean = true) =>
+    fetchJson<PredictionResult>(`${API_BASE}/ml/predict?compare_ground_truth=${compareGroundTruth}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  comparePredictionVsActual: (packageName: string) =>
+    fetchJson<PredictionResult>(`${API_BASE}/ml/predict-vs-actual/${encodeURIComponent(packageName)}`),
 };

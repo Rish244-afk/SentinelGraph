@@ -93,10 +93,15 @@ class TestLoggingInfrastructure(unittest.TestCase):
     """Validates rotating text, structured JSON logging, redaction, and child propagation."""
 
     def setUp(self):
+        self.loggers_to_clean = ["test_logger", "test_redact_logger", "sentinelgraph_test_root"]
+        for name in self.loggers_to_clean:
+            lg = logging.getLogger(name)
+            for handler in list(lg.handlers):
+                handler.close()
+                lg.removeHandler(handler)
         self.temp_dir = tempfile.TemporaryDirectory()
         self.text_log = Path(self.temp_dir.name) / "test.log"
         self.json_log = Path(self.temp_dir.name) / "test_structured.jsonl"
-        self.loggers_to_clean = ["test_logger", "test_redact_logger", "sentinelgraph_test_root"]
 
     def tearDown(self):
         for name in self.loggers_to_clean:

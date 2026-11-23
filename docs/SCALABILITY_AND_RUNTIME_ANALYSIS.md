@@ -29,7 +29,7 @@ SentinelGraph processes an npm software dependency ecosystem consisting of **1,0
 | Pipeline Stage | Measured Latency | Record Throughput | Computational Bottleneck |
 |:---|:---:|:---:|:---|
 | **Data Ingestion & Integrity Audit** | ~9.5s | 16,735 records total | CSV parsing, case-insensitive key normalization, and strict schema validation. |
-| **Graph Analytics Engine (All 3 Methods)** | 25.058s | 1,000 nodes, 3,986 runtime edges | Recursive power-iteration PageRank joins and iterative BFS frontier expansion. |
+| **Graph Analytics Engine (All 3 Methods)** | 25.058s | 1,000 nodes, 2,223 unique runtime edges | Deterministic power-iteration PageRank joins and cycle-safe reversed BFS reachability expansion. |
 | **Targeting & Leakage-Free Scaling** | 6.992s | 700 train / 150 val / 150 test | Window-rank stratified partitioning and training-only `MaxAbsScaler` fitting. |
 
 ### 2.3 Supervised ML Model Training and Inference Latencies

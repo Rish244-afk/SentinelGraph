@@ -122,7 +122,7 @@ OK
 - [x] **Phase 3: OSV & GitHub Vulnerability Ingestion with 5-State Verification**
   - Implemented 5-state Open-World matching protocol; isolated 6 confirmed live matches (`hoek`, `ammo`, `hapi`, `node-forge`, `urllib`, `request`), 994 `NO_KNOWN_MATCH`, and 2 `QUERY_FAILED`.
 - [x] **Phase 4: Data Cleaning, Normalization & Common Tabular Schema**
-  - Case-insensitive canonical key normalization, self-loop pruning (3,986 induced / 2,223 unique runtime edges), 98.5% giant connected component.
+  - Case-insensitive canonical key normalization, self-loop pruning, isolating exactly 2,223 unique induced runtime edges (out of 4,113 runtime / 14,733 total declarations) across 1,000 canonical packages; 85.0% giant WCC (850 packages) in runtime graph, 99.5% (995 packages) in all-declarations graph.
 - [x] **Phase 5: Directed Dependency Graph Construction & Graph Analytics**
   - Distributed PySpark analytics: In-Degree Centrality ($C_{\text{in}}$), Power-Iteration PageRank ($PR$), and Downstream BFS Reachability (Blast Radius).
 - [x] **Phase 6: Explainable Risk Prioritization & Baseline Benchmarking**

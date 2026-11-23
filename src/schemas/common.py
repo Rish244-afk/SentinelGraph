@@ -36,6 +36,61 @@ class QueryStatus(str, Enum):
         return self in (QueryStatus.REQUEST_FAILED, QueryStatus.INVALID_INPUT, QueryStatus.INCONCLUSIVE)
 
 
+def normalize_vulnerability_status(
+    raw_status: Optional[str],
+    default_for_missing: str = "INCONCLUSIVE",
+) -> str:
+    """
+    Centralized normalization function mapping legacy dataset status strings
+    and conceptual 5-state QueryStatus values consistently.
+    
+    Strict Open-World Invariant:
+    A missing assessment record, failed query, or unassessed package must
+    NEVER silently default to NO_KNOWN_MATCH or SUCCESS_NO_MATCH.
+    """
+    if raw_status is None:
+        return default_for_missing
+    s = str(raw_status).strip()
+    if not s:
+        return default_for_missing
+
+    s_upper = s.upper()
+    if s_upper in ("MATCHED_VULNERABILITY", "SUCCESS_WITH_MATCHES"):
+        return "MATCHED_VULNERABILITY"
+    if s_upper in ("NO_KNOWN_MATCH", "SUCCESS_NO_MATCH"):
+        return "NO_KNOWN_MATCH"
+    if s_upper in ("QUERY_FAILED", "REQUEST_FAILED"):
+        return "QUERY_FAILED"
+    if s_upper in ("INVALID_INPUT",):
+        return "INVALID_INPUT"
+    if s_upper in ("INCONCLUSIVE", "UNASSESSED", "UNASSESSED_EXTERNAL", "VERSION_UNRESOLVED"):
+        return s_upper
+
+    return default_for_missing
+
+
+def to_query_status(
+    raw_status: Optional[str],
+    default_for_missing: QueryStatus = QueryStatus.INCONCLUSIVE,
+) -> QueryStatus:
+    """Map any raw status string to the conceptual 5-state QueryStatus enum."""
+    norm = normalize_vulnerability_status(raw_status, default_for_missing=default_for_missing.value)
+    mapping = {
+        "MATCHED_VULNERABILITY": QueryStatus.SUCCESS_WITH_MATCHES,
+        "SUCCESS_WITH_MATCHES": QueryStatus.SUCCESS_WITH_MATCHES,
+        "NO_KNOWN_MATCH": QueryStatus.SUCCESS_NO_MATCH,
+        "SUCCESS_NO_MATCH": QueryStatus.SUCCESS_NO_MATCH,
+        "QUERY_FAILED": QueryStatus.REQUEST_FAILED,
+        "REQUEST_FAILED": QueryStatus.REQUEST_FAILED,
+        "INVALID_INPUT": QueryStatus.INVALID_INPUT,
+        "INCONCLUSIVE": QueryStatus.INCONCLUSIVE,
+        "UNASSESSED": QueryStatus.INCONCLUSIVE,
+        "UNASSESSED_EXTERNAL": QueryStatus.INCONCLUSIVE,
+        "VERSION_UNRESOLVED": QueryStatus.INCONCLUSIVE,
+    }
+    return mapping.get(norm, default_for_missing)
+
+
 class DependencyType(str, Enum):
     """npm package dependency categories."""
     DEPENDENCIES = "dependencies"

@@ -56,7 +56,7 @@ def get_prioritization_scores(
         items.append({
             "package_name": pkg,
             "version": s.get("collected_version", ""),
-            "status": s.get("vulnerability_assessment_status", "NO_KNOWN_MATCH"),
+            "status": s.get("vulnerability_assessment_status", "UNASSESSED"),
             "matched_advisories_count": int(s.get("matched_advisories_count", 0)),
             "mapped_vulnerability_severity": float(s.get("mapped_vulnerability_severity", 0)),
             "m1_score": float(s.get("m1_vuln_severity_score", 0)),

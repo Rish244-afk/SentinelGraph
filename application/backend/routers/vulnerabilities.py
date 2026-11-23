@@ -119,7 +119,7 @@ def list_vulnerabilities(
     rows = []
     for a in assessments:
         pkg = a["package_name"]
-        st = a.get("status", "NO_KNOWN_MATCH")
+        st = a.get("status", "UNASSESSED")
         if status and st != status:
             continue
         if search and search.lower() not in pkg.lower():

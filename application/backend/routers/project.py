@@ -1,6 +1,7 @@
 """
 SentinelGraph API - Project Package Analyzer Router.
-Analyzes user-imported package.json manifests against the SentinelGraph canonical knowledge graph.
+Analyzes user-imported package.json and optional package-lock.json manifests
+against the SentinelGraph canonical knowledge graph.
 Strictly in-memory: zero persistence or modification to frozen baseline artifacts.
 """
 
@@ -9,28 +10,70 @@ from typing import Optional, Dict, Any, List
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, HTTPException
 from application.backend.services.data_service import DataService
+from src.schemas.common import normalize_vulnerability_status
 
 router = APIRouter(prefix="/api/project", tags=["Project Analyzer"])
 
 
 class ProjectAnalyzeRequest(BaseModel):
-    manifest_content: str = Field(..., description="Raw text of package.json to analyze (max 512KB)")
+    manifest_content: str = Field(..., description="Raw text of package.json or package-lock.json to analyze (max 512KB)")
+    lockfile_content: Optional[str] = Field(default=None, description="Optional raw text of companion package-lock.json (max 2MB)")
     project_label: Optional[str] = Field(default="Imported Project", description="Optional label for the project")
+
+
+def parse_lockfile_packages(lock_data: Dict[str, Any]) -> Dict[str, str]:
+    """Extract exact installed package versions from npm package-lock.json (v1, v2, or v3)."""
+    resolved: Dict[str, str] = {}
+    if not isinstance(lock_data, dict):
+        return resolved
+
+    # npm lockfile v2/v3 structure: "packages": { "node_modules/foo": { "version": "1.2.3" } }
+    packages = lock_data.get("packages")
+    if isinstance(packages, dict):
+        for path_key, meta in packages.items():
+            if not isinstance(meta, dict):
+                continue
+            ver = meta.get("version")
+            if not ver or not isinstance(ver, str):
+                continue
+            # Extract package name from node_modules path
+            clean_name = path_key.replace("node_modules/", "")
+            if clean_name.startswith("node_modules/"):
+                clean_name = clean_name.split("node_modules/")[-1]
+            if clean_name and clean_name != "":
+                resolved[clean_name] = ver.strip()
+
+    # npm lockfile v1 fallback structure: "dependencies": { "foo": { "version": "1.2.3" } }
+    dependencies = lock_data.get("dependencies")
+    if isinstance(dependencies, dict):
+        def extract_v1_deps(dep_dict: Dict[str, Any]):
+            for dep_name, dep_meta in dep_dict.items():
+                if isinstance(dep_meta, dict):
+                    ver = dep_meta.get("version")
+                    if ver and isinstance(ver, str) and dep_name not in resolved:
+                        resolved[dep_name] = ver.strip()
+                    nested = dep_meta.get("dependencies")
+                    if isinstance(nested, dict):
+                        extract_v1_deps(nested)
+        extract_v1_deps(dependencies)
+
+    return resolved
 
 
 @router.post("/analyze")
 def analyze_project_manifest(req: ProjectAnalyzeRequest):
     """
-    Parse a user-submitted package.json, extract runtime and dev dependencies,
+    Parse a user-submitted package.json and optional package-lock.json,
+    extract runtime, dev, peer, and optional dependencies,
     cross-reference with SentinelGraph's canonical 1,000 package database,
-    identify known positive vulnerabilities and topological exposure.
+    and identify verified vulnerabilities, version resolution states, and topological exposure.
     """
     raw_content = req.manifest_content.strip()
     if not raw_content:
         raise HTTPException(status_code=400, detail="Empty package.json content provided.")
 
-    if len(raw_content) > 512 * 1024:
-        raise HTTPException(status_code=413, detail="Manifest exceeds maximum allowed size of 512 KB.")
+    if len(raw_content) > 2 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Manifest exceeds maximum allowed size of 2 MB.")
 
     try:
         data = json.loads(raw_content)
@@ -38,7 +81,20 @@ def analyze_project_manifest(req: ProjectAnalyzeRequest):
         raise HTTPException(status_code=400, detail=f"Invalid JSON format in package.json: {str(e)}")
 
     if not isinstance(data, dict):
-        raise HTTPException(status_code=400, detail="Root of package.json must be a JSON object.")
+        raise HTTPException(status_code=400, detail="Root of package manifest must be a JSON object.")
+
+    # Parse optional companion lockfile if provided
+    locked_versions: Dict[str, str] = {}
+    if req.lockfile_content and req.lockfile_content.strip():
+        try:
+            lock_json = json.loads(req.lockfile_content.strip())
+            locked_versions = parse_lockfile_packages(lock_json)
+        except Exception:
+            pass  # Non-fatal if lockfile is unparseable
+
+    # If the user uploaded a package-lock.json directly as manifest_content
+    if "lockfileVersion" in data and not locked_versions:
+        locked_versions = parse_lockfile_packages(data)
 
     project_name = data.get("name", req.project_label or "unnamed-project")
     project_version = data.get("version", "1.0.0")
@@ -46,6 +102,7 @@ def analyze_project_manifest(req: ProjectAnalyzeRequest):
     raw_deps: Dict[str, str] = data.get("dependencies", {})
     raw_dev_deps: Dict[str, str] = data.get("devDependencies", {})
     raw_peer_deps: Dict[str, str] = data.get("peerDependencies", {})
+    raw_opt_deps: Dict[str, str] = data.get("optionalDependencies", {})
 
     if not isinstance(raw_deps, dict):
         raw_deps = {}
@@ -53,6 +110,8 @@ def analyze_project_manifest(req: ProjectAnalyzeRequest):
         raw_dev_deps = {}
     if not isinstance(raw_peer_deps, dict):
         raw_peer_deps = {}
+    if not isinstance(raw_opt_deps, dict):
+        raw_opt_deps = {}
 
     ds = DataService.get_instance()
     assessments_by_pkg = {a["package_name"]: a for a in ds.get_vulnerability_assessments()}
@@ -60,7 +119,7 @@ def analyze_project_manifest(req: ProjectAnalyzeRequest):
     scores_by_pkg = {s["package_name"]: s for s in ds.get_package_prioritization_scores()}
 
     advisories = ds.get_advisory_matches()
-    adv_by_pkg = {}
+    adv_by_pkg: Dict[str, List[Dict[str, Any]]] = {}
     for a in advisories:
         adv_by_pkg.setdefault(a["package_name"], []).append(a)
 
@@ -73,23 +132,42 @@ def analyze_project_manifest(req: ProjectAnalyzeRequest):
     def evaluate_dep(pkg: str, declared_ver: str, dep_type: str):
         nonlocal canonical_overlap_count, vulnerable_deps_count
 
-        in_canonical = pkg in assessments_by_pkg
+        pkg_clean = pkg.strip()
+        in_canonical = pkg_clean in assessments_by_pkg
+
+        # Version resolution check
+        installed_ver = locked_versions.get(pkg_clean)
+        is_version_resolved = installed_ver is not None
+
         if in_canonical:
             canonical_overlap_count += 1
-            assessment = assessments_by_pkg[pkg]
-            metric = metrics_by_pkg.get(pkg, {})
-            score = scores_by_pkg.get(pkg, {})
-            pkg_advs = adv_by_pkg.get(pkg, [])
+            assessment = assessments_by_pkg[pkg_clean]
+            metric = metrics_by_pkg.get(pkg_clean, {})
+            score = scores_by_pkg.get(pkg_clean, {})
+            pkg_advs = adv_by_pkg.get(pkg_clean, [])
 
-            status = assessment.get("status", "NO_KNOWN_MATCH")
-            is_vulnerable = status == "MATCHED_VULNERABILITY"
+            raw_status = assessment.get("status")
+            status = normalize_vulnerability_status(raw_status, default_for_missing="INCONCLUSIVE")
+            is_vulnerable = status in ("MATCHED_VULNERABILITY", "SUCCESS_WITH_MATCHES")
+
+            canonical_ver = assessment.get("version")
+            if is_version_resolved:
+                if installed_ver == canonical_ver:
+                    version_status = "RESOLVED_MATCHES_CANONICAL"
+                else:
+                    version_status = f"RESOLVED_DIVERGENT (installed: {installed_ver}, canonical: {canonical_ver})"
+            else:
+                version_status = "VERSION_UNRESOLVED_RANGE"
 
             if is_vulnerable:
                 vulnerable_deps_count += 1
                 vulnerable_packages.append({
-                    "package_name": pkg,
+                    "package_name": pkg_clean,
                     "declared_version_range": declared_ver,
-                    "canonical_assessed_version": assessment.get("version"),
+                    "installed_version_resolved": installed_ver,
+                    "is_version_resolved": is_version_resolved,
+                    "canonical_assessed_version": canonical_ver,
+                    "version_status": version_status,
                     "dep_type": dep_type,
                     "advisories_count": len(pkg_advs),
                     "primary_cve": pkg_advs[0].get("aliases", "") if pkg_advs else "",
@@ -100,11 +178,14 @@ def analyze_project_manifest(req: ProjectAnalyzeRequest):
                 })
 
             analyzed_dependencies.append({
-                "package_name": pkg,
+                "package_name": pkg_clean,
                 "declared_version_range": declared_ver,
+                "installed_version_resolved": installed_ver,
+                "is_version_resolved": is_version_resolved,
+                "version_status": version_status,
                 "dep_type": dep_type,
                 "in_canonical_baseline": True,
-                "canonical_version": assessment.get("version"),
+                "canonical_version": canonical_ver,
                 "status": status,
                 "is_vulnerable": is_vulnerable,
                 "in_degree_runtime": int(metric.get("in_degree_runtime", 0)),
@@ -126,8 +207,11 @@ def analyze_project_manifest(req: ProjectAnalyzeRequest):
             })
         else:
             analyzed_dependencies.append({
-                "package_name": pkg,
+                "package_name": pkg_clean,
                 "declared_version_range": declared_ver,
+                "installed_version_resolved": installed_ver,
+                "is_version_resolved": is_version_resolved,
+                "version_status": "EXTERNAL_UNASSESSED",
                 "dep_type": dep_type,
                 "in_canonical_baseline": False,
                 "canonical_version": None,
@@ -149,6 +233,8 @@ def analyze_project_manifest(req: ProjectAnalyzeRequest):
         evaluate_dep(p, str(v), "dev")
     for p, v in raw_peer_deps.items():
         evaluate_dep(p, str(v), "peer")
+    for p, v in raw_opt_deps.items():
+        evaluate_dep(p, str(v), "optional")
 
     # Sort analyzed dependencies: vulnerable first, then canonical, then by in_degree
     def dep_sort_key(d):
@@ -163,11 +249,16 @@ def analyze_project_manifest(req: ProjectAnalyzeRequest):
     total_deps = len(analyzed_dependencies)
     runtime_deps_count = len(raw_deps)
     dev_deps_count = len(raw_dev_deps)
+    peer_deps_count = len(raw_peer_deps)
+    opt_deps_count = len(raw_opt_deps)
 
     # Heuristic project exposure score [0, 100]
     vuln_weight = vulnerable_deps_count * 30.0
     coverage_ratio = (canonical_overlap_count / max(1, total_deps))
-    avg_reach = sum(d["downstream_reach"] for d in analyzed_dependencies) / max(1, canonical_overlap_count)
+    avg_reach = (
+        sum(d["downstream_reach"] for d in analyzed_dependencies) / max(1, canonical_overlap_count)
+        if canonical_overlap_count > 0 else 0.0
+    )
     composite_exposure = min(100.0, vuln_weight + (avg_reach * 0.5))
 
     return {
@@ -178,16 +269,23 @@ def analyze_project_manifest(req: ProjectAnalyzeRequest):
             "total_dependencies": total_deps,
             "runtime_dependencies": runtime_deps_count,
             "dev_dependencies": dev_deps_count,
+            "peer_dependencies": peer_deps_count,
+            "optional_dependencies": opt_deps_count,
             "canonical_overlap_count": canonical_overlap_count,
             "canonical_overlap_pct": round((canonical_overlap_count / max(1, total_deps)) * 100, 1),
             "vulnerable_dependencies_count": vulnerable_deps_count,
             "external_unassessed_count": total_deps - canonical_overlap_count,
+            "lockfile_resolved": bool(locked_versions),
+            "unresolved_versions_count": sum(1 for d in analyzed_dependencies if not d.get("is_version_resolved")),
             "composite_exposure_score": round(composite_exposure, 1),
         },
         "vulnerable_packages": vulnerable_packages,
         "dependencies": analyzed_dependencies,
         "integrity_disclaimer": (
-            "Imported Project Isolation: This analysis was computed purely in-memory. Imported packages, dependencies, "
-            "and version ranges are strictly isolated and never persisted or merged into the frozen canonical research dataset."
+            "Open-World & Isolation Disclaimers: Direct declared dependencies are matched against SentinelGraph's "
+            "canonical 1,000-package knowledge base. External uncollected packages are strictly classified as "
+            "UNASSESSED_EXTERNAL and are never assumed to be clean or safe. If a package-lock.json is not provided, "
+            "declared SemVer ranges reflect historical canonical versions. This scanner does not perform unbounded "
+            "transitive resolution beyond the canonical graph."
         ),
     }

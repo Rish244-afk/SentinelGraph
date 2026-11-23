@@ -32,7 +32,7 @@ This laboratory submission report represents the independent implementation, emp
 > **Project Title:** *SentinelGraph: Large-Scale Dependency Graph Analytics for Software Supply Chain Risk Detection and Prioritization*
 
 While the foundational data ingestion and directed graph analytics were developed collaboratively across Team 21, **Team 21 is exclusively responsible for the neural network and advanced gradient boosting subsystem**, consisting of:
-1. **Model 7 (Multilayer Perceptron Classifier):** Designing, training, and tuning a deep feedforward artificial neural network using PySpark MLlib's `MultilayerPerceptronClassifier` with a `[6, 16, 8, 2]` mini-block L-BFGS architecture.
+1. **Model 7 (Multilayer Perceptron Classifier):** Designing, training, and tuning a deep feedforward artificial neural network using PySpark MLlib's `MultilayerPerceptronClassifier` with a `[11, 16, 8, 2]` mini-block L-BFGS architecture.
 2. **Model 8 (XGBoost Classifier):** Engineering a scalable tree-boosting pipeline utilizing `xgboost.XGBClassifier` with second-order Taylor expansion loss approximation and tree shrinkage.
 3. **Model 9 (LightGBM Classifier):** Implementing leaf-wise gradient boosting via `lightgbm.LGBMClassifier` utilizing Gradient-based One-Side Sampling (GOSS) and Exclusive Feature Bundling (EFB).
 4. **Dual-View Threshold Calibration ($\tau=0.50$ vs. $\tau^*$):** Formulating the validation-tuning protocol that eliminates zero-recall collapse on the 19.6% minority class.
@@ -184,7 +184,7 @@ $$\mathcal{L}(W, b) = -\sum_{i=1}^N \sum_{c=0}^1 y_{ic} \log P(Y = c \mid x_i) +
 Unlike single-node deep learning frameworks that rely on stochastic mini-batch gradient descent (SGD/Adam), PySpark MLlib executes optimization using **Limited-memory BFGS (L-BFGS) over mini-blocks**. The driver broadcasts layer weights to worker nodes; each executor computes local gradient matrices across stacked vector blocks (`blockSize=64`), and a distributed `treeAggregate` sums gradients to update quasi-Newton Hessian approximations on the driver.
 
 #### Hyperparameters
-- Layer Topology: `[6, 16, 8, 2]` (6 continuous manifest inputs, two hidden layers of 16 and 8 units, 2 output classes)
+- Layer Topology: `[11, 16, 8, 2]` (6 continuous manifest inputs, two hidden layers of 16 and 8 units, 2 output classes)
 - Optimizer: Quasi-Newton L-BFGS, `maxIter=100`, `blockSize=64`, `seed=42`, `tol=1e-6`
 
 ---

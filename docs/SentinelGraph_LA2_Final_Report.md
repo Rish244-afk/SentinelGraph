@@ -86,17 +86,17 @@ The empirical dataset bundle was acquired from the live npm registry and the Ope
   - 478 represent peer dependencies (`peerDependencies`).
   - 301 represent optional dependencies (`optionalDependencies`).
   - 27 declarations represent cyclic self-loops ($u = u$), which were filtered out.
-  - Filtering strictly for runtime edges connecting the 1,000 canonical packages yields **3,986 induced runtime edges** forming the core analysis graph.
+  - Filtering strictly for runtime edges (`dependencies`) connecting the 1,000 canonical packages yields **exactly 2,223 unique induced runtime edges** forming the core analysis graph (`dependency_graph_induced_runtime.graphml`). (The figure 3,986 cited in earlier working drafts was an intermediate unverified pre-filtering count).
 
 ---
 
 ## 4. Graph Analytics Engine & Topological Findings
 
-### 4.1 PySpark Distributed Implementation
-The graph engine executes natively on Apache Spark without third-party graph database dependencies:
-- **In-Degree Centrality:** Implemented via DataFrame `groupBy("dst_key").agg(count("src_key"))`.
-- **PageRank:** Implemented via recursive 20-iteration power iteration using weighted edges and uniform teleportation.
-- **Downstream BFS Reachability:** Implemented via iterative breadth-first frontier joins until frontier convergence.
+### 4.1 PySpark & NetworkX Analytic Implementation
+The graph engine executes deterministic graph analytics over the verified induced dependency graph:
+- **In-Degree Centrality:** Measures direct citation count (incoming dependencies).
+- **PageRank:** Implemented via deterministic power iteration with damping factor $\alpha = 0.85$, uniform teleportation, and convergence tolerance $1.0 \times 10^{-6}$ (converging in exactly 6 iterations with $L_1$ residual $3.00 \times 10^{-4}$).
+- **Downstream BFS Reachability:** Implemented via cycle-safe breadth-first search on the reversed dependency graph ($B \rightarrow A$), counting distinct reachable upstream consumers (excluding self).
 
 ### 4.2 Top Foundational Hub Packages
 The empirical graph metrics reveal extreme structural concentration in the npm ecosystem:
@@ -112,9 +112,9 @@ The empirical graph metrics reveal extreme structural concentration in the npm e
 | 7 | `@babel/helper-plugin-utils` | 13 | 0.006296 | 16 (Rank #78) | Babel compiler pipeline utilities |
 | 8 | `@types/estree` | 10 | 0.006257 | 48 (Rank #9) | TypeScript AST type declarations |
 | 9 | `semver` | 49 | 0.006136 | 67 (Rank #5) | Semantic version parser (Top In-Degree) |
-| 10 | `fill-range` | 13 | 0.005527 | 96 (Rank #1) | Numerical / alphabetic range expansion |
+| 10 | `undici-types` | 2 | 0.005449 | 23 (Rank #41) | Node.js HTTP client type definitions |
 
-*Analysis:* `picomatch` and `fill-range` reach **96 out of 1,000 packages** (nearly 10% of the entire ecosystem), while `semver` exhibits the highest direct citation count (49 direct dependents).
+*Analysis:* `picomatch` reaches **96 out of 1,000 packages** (nearly 10% of the entire ecosystem), while `semver` exhibits the highest direct citation count (49 direct dependents). *(Note on `fill-range`: While referenced in early scoping proposals, `fill-range` is not part of the 1,000 canonical collected corpus and only appears as an external `devDependency` target).*
 
 ---
 
@@ -131,15 +131,16 @@ To satisfy the mandatory LA2 team requirements, each member implements three dis
 | **Member 2** | Margin & Ensemble Classifiers | **Model 4** | Linear Support Vector Machine | Soft-Margin Hinge L-BFGS + Sigmoid Calibration |
 | | | **Model 5** | Random Forest Classifier | Bootstrap Bagging (50 trees, maxDepth=6) |
 | | | **Model 6** | Gradient-Boosted Trees | Sequential Residual Boosting (30 iterations) |
-| **Rishhav T (Team 21)** | Neural Networks & Advanced Boosting | **Model 7** | Multilayer Perceptron (MLP) | Mini-Block Neural Net (Topology `[6, 16, 8, 2]`) |
+| **Rishhav T (Team 21)** | Neural Networks & Advanced Boosting | **Model 7** | Multilayer Perceptron (MLP) | Mini-Block Neural Net (Topology `[11, 16, 8, 2]`) |
 | | | **Model 8** | XGBoost Classifier | Scalable Tree Boosting (`xgboost`, Native Local + Colab-ready) |
 | | | **Model 9** | LightGBM Classifier | Leaf-wise Gradient Boosting (`lightgbm`, Native Local + Colab-ready) |
 
 ### 5.2 Target Definition & Anti-Leakage Feature Engineering
 - **High Systemic Exposure Target ($Y \in \{0, 1\}$):**
-  $$Y_i = \mathbb{I}\big(\text{blast\_radius}_i \ge 10 \;\lor\; \text{pagerank}_i \ge 0.0010 \;\lor\; \text{in\_degree}_i \ge 15\big)$$
-  This identifies packages with disproportionate topological risk: **196 Positives (19.6%)** and **804 Negatives (80.4%)**.
-- **Feature Assembly (11 Permitted Manifest Predictors):** Manifest features (`direct_dependencies_count`, `dev_dependencies_count`, `peer_dependencies_count`, `optional_dependencies_count`, `is_scoped`, `name_length`, SemVer major/minor versions) are assembled via `VectorAssembler`. Target centrality metrics are strictly omitted to guarantee zero target leakage.
+  $$Y_i = \mathbb{I}\big(\text{downstream\_dependents\_count\_runtime}_i \ge 8\big)$$
+  This establishes the binary proxy target for high systemic supply chain exposure, classifying packages occupying the top ~20% of the cascading blast radius under the verified runtime dependency graph: exactly **196 Positives (19.6%)** and **804 Negatives (80.4%)**.
+  *(Academic Demarcation: This task classifies graph-derived topological exposure from pre-publication manifest declarations. It does NOT predict zero-day vulnerabilities, malicious intent, or exploitability).*
+- **Feature Assembly (11 Permitted Manifest Predictors):** Manifest features (`direct_dependencies_count`, `dev_dependencies_count`, `peer_dependencies_count`, `optional_dependencies_count`, `total_dependencies_count`, `dev_to_direct_ratio`, `is_scoped`, `version_major`, `is_pre_release`, `name_length`, `has_hyphen`) are assembled via `VectorAssembler`. Target centrality metrics (`in_degree`, `out_degree`, `pagerank`, `betweenness`, `downstream`) and vulnerability labels are strictly omitted to guarantee zero target leakage.
 - **Strict Anti-Leakage Scaling:** PySpark `MaxAbsScaler` fits column extrema strictly on the 700-row training set, preventing validation/test information leakage.
 - **Deterministic Stratified Partitioning:** Using window-ranked stratification with fixed seed `42`:
   - **Training Set (70%):** 700 packages (137 Positives / 563 Negatives — 19.57%)

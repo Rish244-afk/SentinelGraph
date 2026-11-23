@@ -18,9 +18,9 @@ All nine required statistical and machine-learning models across the three team 
 +--------------------------------------------------------------------------------------------------+
 |                                    SENTINELGRAPH LA2 ARCHITECTURE                                |
 +--------------------------------------------------------------------------------------------------+
-|  Canonical Data Ingestion (1,000 Packages, 14,733 Raw Edges -> 3,986 Induced Runtime Edges)      |
+|  Canonical Data Ingestion (1,000 Packages, 14,733 Raw Declarations -> 2,223 Induced Runtime Edges) |
 |                                           |                                                      |
-|  Graph Analytics Engine (In-Degree Centrality, 20-Iter PageRank, Iterative BFS Blast Radius)     |
+|  Graph Analytics Engine (In-Degree Centrality, Power-Iter PageRank, Iterative BFS Blast Radius)   |
 |                                           |                                                      |
 |  Pure Manifest Feature Contract (11 Predictors, VectorAssembler, Train-Only MaxAbsScaler)        |
 |                                           |                                                      |
@@ -63,15 +63,15 @@ In accordance with academic rigor and the **Open-World Assumption**, packages in
 - **Provenance of the "33" Count Discrepancy:** During the OSV ingestion and SemVer parsing pipeline (`src/vulnerabilities/vulnerability_matcher.py`), exactly **33 historical *withdrawn* advisories** were identified and excluded from active matching. An early draft report mistakenly conflated "33 withdrawn advisories" with "33 matched packages". The authoritative, empirically verified ground-truth count in `vulnerability_assessments.csv` and `package_graph_metrics.csv` is exactly **6 matched packages**.
 
 ### 2.3 Graph Topology & Induced Runtime Subgraph
-- Raw runtime dependencies connecting the 1,000 canonical packages yield **3,986 induced runtime edges**.
-- The runtime citation graph contains **69 weakly connected components**, with a giant component encompassing **850 packages (85.0%)**.
-- Foundational hub packages exhibit extreme topological blast radius:
-  - `picomatch`: In-Degree = 23, PageRank = 0.008618, Downstream Blast Radius = **96 packages** (Rank #1)
-  - `fill-range`: In-Degree = 13, PageRank = 0.005527, Downstream Blast Radius = **96 packages** (Rank #1)
-  - `ms`: In-Degree = 6, PageRank = 0.007988, Downstream Blast Radius = **84 packages** (Rank #2)
-  - `minimatch`: In-Degree = 29, PageRank = 0.006875, Downstream Blast Radius = **82 packages** (Rank #3)
-  - `debug`: In-Degree = 42, PageRank = 0.007895, Downstream Blast Radius = **81 packages** (Rank #4)
-  - `semver`: In-Degree = 49 (Top In-Degree), PageRank = 0.006136, Downstream Blast Radius = **67 packages** (Rank #5)
+- From 14,733 total declared dependency edges, 4,113 represent runtime dependencies (`dependencies`). Restricting these declarations strictly between the 1,000 canonical packages yields **exactly 2,223 unique induced directed runtime edges** (verified in `dependency_graph_induced_runtime.graphml` and `dependency_edges.csv`). (Note: The figure 3,986 cited in earlier drafts was an intermediate unverified count prior to final induced boundary deduplication).
+- The runtime dependency graph contains **141 weakly connected components** (including 134 isolated singletons with 0 runtime edges), with a giant connected component encompassing **850 packages (85.0%)**. In contrast, the all-declarations graph encompasses a 995-package (99.5%) giant component across 10,202 induced edges.
+- Foundational hub packages exhibit extreme topological blast radius (cycle-safe reversed BFS reachability):
+  - `picomatch`: In-Degree = 23, PageRank = 0.008618 (Rank #1 PageRank), Downstream Blast Radius = **96 packages** (Rank #1 Blast Radius, Max Depth = 4)
+  - `ms`: In-Degree = 6, PageRank = 0.007988 (Rank #2 PageRank), Downstream Blast Radius = **84 packages** (Rank #2 Blast Radius, Max Depth = 4)
+  - `minimatch`: In-Degree = 29, PageRank = 0.006875, Downstream Blast Radius = **82 packages** (Rank #3 Blast Radius, Max Depth = 4)
+  - `debug`: In-Degree = 42 (Rank #2 In-Degree), PageRank = 0.007895 (Rank #3 PageRank), Downstream Blast Radius = **81 packages** (Rank #4 Blast Radius, Max Depth = 3)
+  - `semver`: In-Degree = 49 (Rank #1 In-Degree), PageRank = 0.006136, Downstream Blast Radius = **67 packages** (Rank #5 Blast Radius, Max Depth = 3)
+  - *(Note on `fill-range`: While listed in early exploratory proposals, `fill-range` is not in the canonical 1,000 package corpus; it appears strictly as an external `devDependency` target with `is_target_collected = False`).*
 
 ---
 
@@ -98,9 +98,9 @@ All 11 predictor features are derived strictly from intrinsic package metadata d
 6. `dev_to_direct_ratio` (DoubleType)
 7. `is_scoped` (Binary indicator for `@org/pkg`)
 8. `version_major` (Numeric SemVer major version)
-9. `version_minor` (Numeric SemVer minor version)
+9. `is_pre_release` (Binary indicator for pre-release versions)
 10. `name_length` (Character length of package name)
-11. `has_custom_license` (Binary indicator for bespoke licensing)
+11. `has_hyphen` (Binary indicator for hyphenated package names)
 
 **Anti-Leakage Guarantee:** Topological metrics (`in_degree`, `out_degree`, `pagerank`, `betweenness`, `blast_radius`, `wcc_id`) and vulnerability labels (`has_active_vulnerability`, `matched_advisories_count`) are strictly banned from feature vectors via runtime schema validation (`validate_feature_contract`).
 
@@ -131,7 +131,7 @@ The assignment requirement of **three team 21s implementing three distinct model
 | **Rishhav T** | Margin & Ensemble Classifiers | **Model 4** | Linear Support Vector Machine | PySpark MLlib `LinearSVC` (Soft-Margin Hinge + Sigmoid Calibration) |
 | | | **Model 5** | Random Forest Classifier | PySpark MLlib `RandomForestClassifier` (50 trees, maxDepth=6) |
 | | | **Model 6** | Gradient-Boosted Trees | PySpark MLlib `GBTClassifier` (Sequential Residual Boosting) |
-| **Member 3** | Neural Networks & Advanced Boosting | **Model 7** | Multilayer Perceptron (MLP) | PySpark MLlib `MultilayerPerceptronClassifier` (`[6, 16, 8, 2]`) |
+| **Member 3** | Neural Networks & Advanced Boosting | **Model 7** | Multilayer Perceptron (MLP) | PySpark MLlib `MultilayerPerceptronClassifier` (`[11, 16, 8, 2]`) |
 | | | **Model 8** | XGBoost Classifier | `xgboost.XGBClassifier` (Gradient-boosted decision trees) |
 | | | **Model 9** | LightGBM Classifier | `lightgbm.LGBMClassifier` (Leaf-wise GOSS + EFB boosting) |
 

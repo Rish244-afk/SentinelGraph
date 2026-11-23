@@ -34,6 +34,7 @@ if str(PROJECT_ROOT) not in sys.path:
 import networkx as nx
 
 from src.graph.pagerank import compute_pagerank
+from src.schemas.common import normalize_vulnerability_status
 from src.utils.logger import get_logger
 
 logger = get_logger("sentinelgraph.analytics")
@@ -189,8 +190,9 @@ class GraphAnalyticsEngine:
         with open(self.vulnerability_assessments_csv_path, "r", encoding="utf-8-sig") as f:
             for r in csv.DictReader(f):
                 pkg = r["package_name"].strip().lower()
+                status_raw = r.get("status")
                 self.vulnerability_map[pkg] = {
-                    "status": r.get("status", "NO_KNOWN_MATCH"),
+                    "status": normalize_vulnerability_status(status_raw, default_for_missing="INCONCLUSIVE"),
                     "matched_advisories_count": int(r.get("matched_advisories_count", 0)),
                     "matched_advisory_ids": r.get("matched_advisory_ids", ""),
                     "matching_evidence": r.get("matching_evidence", "")
@@ -271,11 +273,18 @@ class GraphAnalyticsEngine:
             reach_all, depth_all, _ = downstream_all.get(pkg, (0, 0, []))
 
             # Vulnerability fields (decoupled from structural graph metrics)
-            vuln_info = self.vulnerability_map.get(pkg, {})
-            vuln_status = vuln_info.get("status", "NO_KNOWN_MATCH")
-            has_vuln = (vuln_status == "MATCHED_VULNERABILITY")
-            matched_adv_count = vuln_info.get("matched_advisories_count", 0)
-            matched_adv_ids = vuln_info.get("matched_advisory_ids", "")
+            # Open-World Invariant: Missing assessment records must NEVER silently default to NO_KNOWN_MATCH
+            vuln_info = self.vulnerability_map.get(pkg)
+            if vuln_info is not None:
+                vuln_status = normalize_vulnerability_status(vuln_info.get("status"), default_for_missing="INCONCLUSIVE")
+                has_vuln = (vuln_status in ("MATCHED_VULNERABILITY", "SUCCESS_WITH_MATCHES"))
+                matched_adv_count = vuln_info.get("matched_advisories_count", 0)
+                matched_adv_ids = vuln_info.get("matched_advisory_ids", "")
+            else:
+                vuln_status = "UNASSESSED"
+                has_vuln = False
+                matched_adv_count = 0
+                matched_adv_ids = ""
             severities = ";".join(self.advisory_severity_map.get(pkg, []))
 
             # Categorize downstream reachability tier (heuristic structural grouping)

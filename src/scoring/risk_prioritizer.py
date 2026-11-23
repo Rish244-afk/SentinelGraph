@@ -29,6 +29,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
+from src.schemas.common import normalize_vulnerability_status
+
 logger = logging.getLogger("sentinelgraph.scoring.risk_prioritizer")
 
 # -----------------------------------------------------------------------------
@@ -380,13 +382,13 @@ def calculate_prioritization_scores(
     # Compute M1: Vulnerability Severity
     m1_scores: List[float] = []
     for r in valid_records:
-        status = str(r.get("vulnerability_assessment_status", "")).strip().upper()
-        if status == "MATCHED_VULNERABILITY":
+        status = normalize_vulnerability_status(r.get("vulnerability_assessment_status"), default_for_missing="INCONCLUSIVE")
+        if status in ("MATCHED_VULNERABILITY", "SUCCESS_WITH_MATCHES"):
             raw_sevs = str(r.get("advisory_severities", "")).split(";")
             sev_list = [s.strip() for s in raw_sevs if s.strip()]
             m1_scores.append(aggregate_max_severity(sev_list))
         else:
-            # NO_KNOWN_MATCH or unlabelled
+            # NO_KNOWN_MATCH or unlabelled/inconclusive
             m1_scores.append(0.0)
 
     # Compute M2, M3, M4
@@ -442,7 +444,9 @@ def calculate_prioritization_scores(
         rec: Dict[str, Any] = {
             "package_name": r["package_name"],
             "collected_version": r["collected_version"],
-            "vulnerability_assessment_status": r.get("vulnerability_assessment_status", "NO_KNOWN_MATCH"),
+            "vulnerability_assessment_status": normalize_vulnerability_status(
+                r.get("vulnerability_assessment_status"), default_for_missing="INCONCLUSIVE"
+            ),
             "matched_advisories_count": int(r.get("matched_advisories_count", 0)),
             "matched_advisory_ids": r.get("matched_advisory_ids", ""),
             "advisory_severities": r.get("advisory_severities", ""),

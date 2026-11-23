@@ -303,12 +303,12 @@ class DataService:
 
         nodes_payload = []
         for n in subgraph.nodes():
-            n_status = "NO_KNOWN_MATCH"
+            n_status = "UNASSESSED"
             n_pr = 0.0
             n_indeg = 0
             n_metric = next((m for m in metrics if m["package_name"] == n), None)
             if n_metric:
-                n_status = n_metric.get("vulnerability_assessment_status", "NO_KNOWN_MATCH")
+                n_status = n_metric.get("vulnerability_assessment_status", "UNASSESSED")
                 n_pr = float(n_metric.get("pagerank_runtime", 0))
                 n_indeg = int(n_metric.get("in_degree_runtime", 0))
 
@@ -330,7 +330,7 @@ class DataService:
             "package_name": package_name,
             "version": pkg_metric.get("collected_version", "") if pkg_metric else "",
             "is_scoped": pkg_metric.get("is_scoped", "False") == "True" if pkg_metric else False,
-            "status": pkg_assessment.get("status", "NO_KNOWN_MATCH") if pkg_assessment else "NO_KNOWN_MATCH",
+            "status": pkg_assessment.get("status", "UNASSESSED") if pkg_assessment else "UNASSESSED",
             "matched_advisories_count": len(pkg_advisories),
             "advisories": pkg_advisories,
             "metrics": {
@@ -400,7 +400,7 @@ class DataService:
 
         for n in target_nodes:
             m = metric_map.get(n, {})
-            status = m.get("vulnerability_assessment_status", "NO_KNOWN_MATCH")
+            status = m.get("vulnerability_assessment_status", "UNASSESSED")
             pr = float(m.get("pagerank_runtime", 0.001))
             in_deg = int(m.get("in_degree_runtime", 0))
             out_deg = int(m.get("out_degree_runtime", 0))

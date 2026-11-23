@@ -151,51 +151,51 @@ export const MethodologyAbout: React.FC<MethodologyAboutProps> = ({ onNavigateTa
             <tbody>
               <tr>
                 <td className="font-mono font-bold text-white">M1</td>
-                <td className="font-mono text-xs text-slate-300">Vulnerability Severity Baseline</td>
-                <td className="font-mono text-xs text-cyan-400">MappedSeverity(v) ∈ [0.0, 1.0]</td>
-                <td className="text-xs text-slate-400">Traditional CVE triage ranking</td>
+                <td className="font-mono text-xs text-slate-300">Maximum OSV Severity</td>
+                <td className="font-mono text-xs text-cyan-400">max(MappedSeverity(a)) ∈ [0.0, 1.0]</td>
+                <td className="text-xs text-slate-400">Traditional CVE/OSV advisory triage ranking</td>
               </tr>
               <tr>
                 <td className="font-mono font-bold text-white">M2</td>
-                <td className="font-mono text-xs text-slate-300">Runtime PageRank Baseline</td>
-                <td className="font-mono text-xs text-cyan-400">PercentileRank(PageRank_runtime)</td>
+                <td className="font-mono text-xs text-slate-300">Runtime PageRank Percentile</td>
+                <td className="font-mono text-xs text-cyan-400">PctRank(PageRank_runtime)</td>
                 <td className="text-xs text-slate-400">Pure graph centrality triage</td>
               </tr>
               <tr>
                 <td className="font-mono font-bold text-white">M3</td>
-                <td className="font-mono text-xs text-slate-300">Runtime In-Degree Baseline</td>
-                <td className="font-mono text-xs text-cyan-400">PercentileRank(InDegree_runtime)</td>
+                <td className="font-mono text-xs text-slate-300">Runtime In-Degree Percentile</td>
+                <td className="font-mono text-xs text-cyan-400">PctRank(InDegree_runtime)</td>
                 <td className="text-xs text-slate-400">Direct popularity triage</td>
               </tr>
               <tr>
                 <td className="font-mono font-bold text-white">M4</td>
                 <td className="font-mono text-xs text-slate-300">Runtime Downstream Reach</td>
-                <td className="font-mono text-xs text-cyan-400">PercentileRank(DownstreamReach_runtime)</td>
+                <td className="font-mono text-xs text-cyan-400">PctRank(DownstreamReach_runtime)</td>
                 <td className="text-xs text-slate-400">Full transitive blast radius</td>
               </tr>
               <tr>
                 <td className="font-mono font-bold text-white">M5</td>
                 <td className="font-mono text-xs text-slate-300">Composite Exposure Baseline</td>
-                <td className="font-mono text-xs text-cyan-400">0.4·PR + 0.3·InDeg + 0.3·Reach</td>
-                <td className="text-xs text-slate-400">Holistic graph topological attack-surface</td>
+                <td className="font-mono text-xs text-cyan-400">(M2 + M3 + M4) / 3</td>
+                <td className="text-xs text-slate-400">Equal-weighted average of PR, In-Degree, and Reach percentiles</td>
               </tr>
               <tr>
                 <td className="font-mono font-bold text-white">M6</td>
                 <td className="font-mono text-xs text-slate-300">Gated Remediation Multiplier</td>
-                <td className="font-mono text-xs text-rose-400">M1 · M5</td>
-                <td className="text-xs text-slate-400">Zeroes non-vulnerable nodes, ranks vulnerabilities by blast radius</td>
+                <td className="font-mono text-xs text-rose-400">S_vuln · (1 + S_graph)</td>
+                <td className="text-xs text-slate-400">Zeroes unlabelled nodes; graph structure breaks ties among confirmed flaws</td>
               </tr>
               <tr>
                 <td className="font-mono font-bold text-white">M7</td>
                 <td className="font-mono text-xs text-slate-300">Additive Hybrid Model</td>
-                <td className="font-mono text-xs text-cyan-400">α·M1 + (1 - α)·M5</td>
-                <td className="text-xs text-slate-400">Balanced proactive attack-surface monitoring</td>
+                <td className="font-mono text-xs text-cyan-400">α·S_vuln + (1 - α)·S_graph</td>
+                <td className="text-xs text-slate-400">Additive hybrid (default α = 0.5) for proactive attack-surface monitoring</td>
               </tr>
               <tr>
                 <td className="font-mono font-bold text-white">M8</td>
                 <td className="font-mono text-xs text-slate-300">All-Declarations Sensitivity</td>
-                <td className="font-mono text-xs text-violet-400">α·M1 + (1 - α)·M5_all</td>
-                <td className="text-xs text-slate-400">Sensitivity model testing dev/peer/optional dependencies</td>
+                <td className="font-mono text-xs text-violet-400">S_vuln · (1 + S_graph_all)</td>
+                <td className="text-xs text-slate-400">Sensitivity variant testing dev/peer/optional dependency distortion</td>
               </tr>
             </tbody>
           </table>

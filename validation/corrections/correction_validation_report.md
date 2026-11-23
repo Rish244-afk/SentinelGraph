@@ -88,13 +88,13 @@ All 11 predictors are strictly manifest-observable at publish time:
 - **Correction:** Clarified the boundary between runtime graph (85.0% giant component) and all-declarations graph (99.5% giant component).
 
 ### 4.3 Top Hub Verification & `fill-range` Scoping
-- **Actual Top Hubs in Induced Runtime Graph:**
-  1. `picomatch`: In-Degree = 23, PageRank = 0.008618 (**#1 PR**), Downstream Blast Radius = **96 packages (#1 Reach)**, Depth = 4
-  2. `ms`: In-Degree = 6, PageRank = 0.007988 (**#2 PR**), Downstream Blast Radius = **84 packages (#2 Reach)**, Depth = 4
-  3. `debug`: In-Degree = 42 (**#2 In-Deg**), PageRank = 0.007895 (**#3 PR**), Downstream Blast Radius = **81 packages (#4 Reach)**, Depth = 3
-  4. `chalk`: In-Degree = 41, PageRank = 0.006955, Downstream Blast Radius = 54 packages, Depth = 3
-  5. `semver`: In-Degree = 49 (**#1 In-Deg**), PageRank = 0.006136, Downstream Blast Radius = 67 packages, Depth = 3
-  6. `undici-types`: In-Degree = 2, PageRank = 0.005449 (#10 PR), Downstream Reach = 23
+- **Actual Top 5 Hubs by Runtime PageRank:**
+  1. `picomatch`: PageRank = 0.008618 (**#1 PR**), In-Degree = 23, Downstream Blast Radius = **96 packages (#1 Reach)**, Depth = 4
+  2. `ms`: PageRank = 0.007988 (**#2 PR**), In-Degree = 6, Downstream Blast Radius = **84 packages (#2 Reach)**, Depth = 4
+  3. `debug`: PageRank = 0.007895 (**#3 PR**), In-Degree = 42 (**#2 In-Deg**), Downstream Blast Radius = **81 packages (#4 Reach)**, Depth = 3
+  4. `chalk`: PageRank = 0.006955 (**#4 PR**), In-Degree = 41, Downstream Blast Radius = 54 packages, Depth = 3
+  5. `@jridgewell/sourcemap-codec`: PageRank = 0.006877 (**#5 PR**), In-Degree = 6, Downstream Blast Radius = 51 packages, Depth = 4
+- **Note on `semver`:** `semver` is rank #9 by PageRank ($PR = 0.006136$), rank #1 by In-Degree ($k_{\text{in}} = 49$), and rank #5 by Downstream Reach ($R_{\text{down}} = 67$, Depth = 3). It must not be listed in the PageRank top five.
 - **Correction on `fill-range`:** `fill-range` is an external uncollected package (`is_target_collected = False`) and is not an induced node. All references claiming it was a top hub in the induced runtime graph were corrected.
 
 ### 4.4 PageRank Convergence Parameters

@@ -1,5 +1,7 @@
 # SentinelGraph — System Architecture Specification
 
+> **Note (Final Integrated Spark + HDFS Architecture):** For the finalized Apache Spark (`local[4]`), single-node Docker Hadoop HDFS (`hdfs://127.0.0.1:9000`), Spark Web UI / History Server, and `E4_CLEAN` six-model demonstration architecture, see the root [README.md](../README.md) and [SPARK_WEB_UI_DEMO_GUIDE.md](SPARK_WEB_UI_DEMO_GUIDE.md).
+
 ## Executive Summary
 
 SentinelGraph is an end-to-end software supply chain risk analytics and machine learning research platform designed to identify, quantify, prioritize, and simulate the remediation of structural vulnerabilities across open-source package dependency networks. Built around a canonical cohort of 1,000 npm ecosystem packages ($V = 1,000$, $E = 2,488$ direct runtime dependencies), the system unites deterministic graph topology analytics, Open Source Vulnerabilities (OSV) intelligence, an explainable eight-model multi-metric prioritization framework ($M_1$–$M_8$), an exact/greedy counterfactual remediation simulator, a dual-task machine learning research subsystem (systemic exposure prediction and risk formula surrogate learning), an asynchronous FastAPI REST backend, and an interactive React/TypeScript analytical dashboard.

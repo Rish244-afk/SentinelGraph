@@ -1,0 +1,58 @@
+services:
+  namenode:
+    image: apache/hadoop:3.3.6
+    container_name: sentinelgraph-hdfs-namenode
+    hostname: namenode
+    user: "0:0"
+    ports:
+      - "9000:9000"
+      - "9870:9870"
+    volumes:
+      - ./docker/hdfs/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./docker/hdfs/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - hdfs_namenode_data:/opt/hadoop/data/nameNode
+    command:
+      - bash
+      - -lc
+      - |
+        if [ ! -d /opt/hadoop/data/nameNode/current ]; then
+          hdfs namenode -format -nonInteractive -force
+        fi
+        hdfs namenode
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9870/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  datanode:
+    image: apache/hadoop:3.3.6
+    container_name: sentinelgraph-hdfs-datanode
+    hostname: datanode
+    user: "0:0"
+    depends_on:
+      namenode:
+        condition: service_healthy
+    ports:
+      - "9864:9864"
+      - "9866:9866"
+      - "9867:9867"
+    volumes:
+      - ./docker/hdfs/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./docker/hdfs/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - hdfs_datanode_data:/opt/hadoop/data/dataNode
+    command:
+      - bash
+      - -lc
+      - hdfs datanode
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9864/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  hdfs_namenode_data:
+  hdfs_datanode_data:

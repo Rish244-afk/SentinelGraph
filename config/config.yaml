@@ -8,6 +8,10 @@ project:
   root_dir: "."
 
 storage:
+  backend: "local"  # "local" (default) or "hdfs" (override via SENTINELGRAPH_STORAGE_BACKEND)
+  local_base_dir: "."
+  hdfs_uri: ""       # e.g., "hdfs://localhost:9000" (override via SENTINELGRAPH_HDFS_URI)
+  hdfs_base_path: "/sentinelgraph"
   raw_data_dir: "data/raw"
   processed_data_dir: "data/processed"
   external_data_dir: "data/external"

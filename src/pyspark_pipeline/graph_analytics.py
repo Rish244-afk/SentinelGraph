@@ -440,6 +440,138 @@ def compute_downstream_reachability(
     return ranked_df, metadata
 
 
+def compute_bounded_reachability(
+    packages_df: DataFrame,
+    dependencies_df: DataFrame,
+    max_hops: int = 3,
+    runtime_only: bool = True,
+    allow_self_loops: bool = False,
+    include_rank: bool = False,
+) -> Tuple[DataFrame, Dict[str, Any]]:
+    """Compute scalable bounded multi-hop downstream reach using distributed DataFrame BFS.
+
+    Unlike `compute_downstream_reachability` (which collects the entire adjacency list to the
+    driver via `collectAsMap()`), this function executes iterative distributed DataFrame joins
+    on the reversed dependency graph (`target -> dependent`) up to `max_hops` hops:
+      - Self-excluded (`target != dependent`).
+      - Cycle-safe (`(target, dependent)` pairs deduplicated per frontier expansion).
+      - Explicit scope: counts distinct upstream dependents reachable within `<= max_hops` hops;
+        dependents strictly beyond `max_hops` are excluded by design.
+
+    Args:
+        packages_df: Canonical package nodes (`package_name`).
+        dependencies_df: Dependency declarations (`source_package`, `dependency_name`).
+        max_hops: Maximum hop radius to expand (default: 3, must be >= 1).
+        runtime_only: If True, filters to runtime `dependencies` only.
+        allow_self_loops: If True, retains self-loops.
+        include_rank: If True, assigns 1..N `rank_bounded_reach` via Window (default: False).
+
+    Returns:
+        Tuple of (reach_df with `package_name`, `bounded_reach` [and `rank_bounded_reach`], metadata).
+    """
+    if max_hops < 1:
+        raise ValueError(f"max_hops must be >= 1, got {max_hops}")
+
+    nodes_df, edges_df = _extract_canonical_nodes_and_edges(
+        packages_df, dependencies_df, runtime_only=runtime_only, allow_self_loops=allow_self_loops
+    )
+    spark = nodes_df.sparkSession
+    nodes_cached = nodes_df.cache()
+    n_nodes = nodes_cached.count()
+
+    if n_nodes == 0:
+        nodes_cached.unpersist()
+        empty_schema = StructType([
+            StructField("package_name", StringType(), False),
+            StructField("bounded_reach", IntegerType(), False),
+        ])
+        return spark.createDataFrame([], empty_schema), {
+            "node_count": 0,
+            "edge_count": 0,
+            "max_hops": max_hops,
+            "hops_executed": 0,
+            "execution_time_seconds": 0.0,
+            "implementation": "dataframe_distributed_bounded_bfs",
+        }
+
+    t0 = time.time()
+    # Reversed edges: (u -> v) where package v depends on u
+    rev_edges = (
+        edges_df.select(
+            F.col("dependency_name").alias("curr"),
+            F.col("source_package").alias("nxt"),
+        )
+        .distinct()
+        .cache()
+    )
+    edge_count = rev_edges.count()
+
+    # 1-hop pairs: (origin, dependent)
+    reached = (
+        rev_edges.select(
+            F.col("curr").alias("origin"),
+            F.col("nxt").alias("dependent"),
+        )
+        .filter(F.col("origin") != F.col("dependent"))
+        .localCheckpoint(eager=True)
+    )
+    frontier = reached
+    hops_executed = 1
+
+    for _hop in range(2, max_hops + 1):
+        next_pairs = (
+            frontier.join(rev_edges, frontier.dependent == rev_edges.curr)
+            .select(
+                frontier.origin,
+                rev_edges.nxt.alias("dependent"),
+            )
+            .filter(F.col("origin") != F.col("dependent"))
+            .distinct()
+        )
+        # Only expand newly discovered (origin, dependent) pairs
+        new_frontier = next_pairs.join(
+            reached, ["origin", "dependent"], "left_anti"
+        ).localCheckpoint(eager=True)
+
+        if new_frontier.limit(1).count() == 0:
+            break
+
+        reached = reached.union(new_frontier).localCheckpoint(eager=True)
+        frontier = new_frontier
+        hops_executed = _hop
+
+    counts_df = reached.groupBy("origin").agg(
+        F.count("*").cast(IntegerType()).alias("bounded_reach")
+    )
+    reach_df = nodes_cached.join(
+        counts_df, nodes_cached.package_name == counts_df.origin, "left"
+    ).select(
+        nodes_cached.package_name,
+        F.coalesce(F.col("bounded_reach"), F.lit(0)).cast(IntegerType()).alias("bounded_reach"),
+    )
+
+    if include_rank:
+        win = Window.orderBy(F.col("bounded_reach").desc(), F.col("package_name").asc())
+        reach_df = reach_df.withColumn(
+            "rank_bounded_reach", F.row_number().over(win).cast(IntegerType())
+        )
+
+    elapsed = time.time() - t0
+    rev_edges.unpersist()
+    nodes_cached.unpersist()
+
+    metadata = {
+        "node_count": n_nodes,
+        "edge_count": edge_count,
+        "max_hops": max_hops,
+        "hops_executed": hops_executed,
+        "execution_time_seconds": round(elapsed, 4),
+        "implementation": "dataframe_distributed_bounded_bfs",
+        "scope": "exact_within_max_hops_excludes_beyond_max_hops",
+    }
+    return reach_df, metadata
+
+
 # =============================================================================
 # Composite Execution API
 # =============================================================================

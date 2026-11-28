@@ -267,6 +267,34 @@ class TestPySparkGraphAnalytics(unittest.TestCase):
         for n in nodes:
             self.assertAlmostEqual(sp_pr[n], nx_pr[n], places=4)
 
+    def test_11_bounded_multi_hop_reachability_vs_networkx(self):
+        """Verify distributed DataFrame bounded multi-hop reachability matches exact NetworkX cutoff BFS."""
+        import networkx as nx
+        from src.pyspark_pipeline.graph_analytics import compute_bounded_reachability
+
+        # Chain: N4 -> N3 -> N2 -> N1 -> N0 (plus cycle N1 -> N2)
+        nodes = ["N0", "N1", "N2", "N3", "N4", "ISO"]
+        edges = [("N4", "N3"), ("N3", "N2"), ("N2", "N1"), ("N1", "N0"), ("N1", "N2")]
+        nodes_df, edges_df = self._create_synthetic_data(nodes, edges)
+
+        br_df, meta = compute_bounded_reachability(nodes_df, edges_df, max_hops=3, include_rank=False)
+        self.assertEqual(br_df.columns, ["package_name", "bounded_reach"])
+        self.assertEqual(meta["implementation"], "dataframe_distributed_bounded_bfs")
+        self.assertEqual(meta["max_hops"], 3)
+
+        sp_map = {r.package_name: r.bounded_reach for r in br_df.collect()}
+        # N0 reaches N1(1), N2(2), N3(3) -> 3; N4 is 4 hops away -> excluded!
+        self.assertEqual(sp_map["N0"], 3)
+        self.assertEqual(sp_map["ISO"], 0)
+
+        g = nx.DiGraph()
+        g.add_nodes_from(nodes)
+        g.add_edges_from(edges)
+        rev = g.reverse(copy=False)
+        for n in nodes:
+            nx_cnt = len(nx.single_source_shortest_path_length(rev, n, cutoff=3)) - 1
+            self.assertEqual(sp_map[n], nx_cnt)
+
 
 if __name__ == "__main__":
     unittest.main()

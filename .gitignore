@@ -39,6 +39,7 @@ credentials.json
 # Logs and databases
 logs/*.log
 logs/*.jsonl
+logs/spark-events/
 *.sqlite3
 
 # Raw API package payloads (stored locally on Volume E:, verified via manifest.json)

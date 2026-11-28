@@ -1,0 +1,224 @@
+{
+  "CatBoost": {
+    "tau_star": 0.64,
+    "default_050": {
+      "threshold": 0.5,
+      "tp": 22,
+      "fp": 4,
+      "tn": 117,
+      "fn": 7,
+      "matrix": [
+        [
+          117,
+          4
+        ],
+        [
+          7,
+          22
+        ]
+      ]
+    },
+    "tuned_tau_star": {
+      "threshold": 0.64,
+      "tp": 19,
+      "fp": 2,
+      "tn": 119,
+      "fn": 10,
+      "matrix": [
+        [
+          119,
+          2
+        ],
+        [
+          10,
+          19
+        ]
+      ]
+    }
+  },
+  "Extra Trees": {
+    "tau_star": 0.34,
+    "default_050": {
+      "threshold": 0.5,
+      "tp": 11,
+      "fp": 1,
+      "tn": 120,
+      "fn": 18,
+      "matrix": [
+        [
+          120,
+          1
+        ],
+        [
+          18,
+          11
+        ]
+      ]
+    },
+    "tuned_tau_star": {
+      "threshold": 0.34,
+      "tp": 21,
+      "fp": 3,
+      "tn": 118,
+      "fn": 8,
+      "matrix": [
+        [
+          118,
+          3
+        ],
+        [
+          8,
+          21
+        ]
+      ]
+    }
+  },
+  "HistGradientBoosting": {
+    "tau_star": 0.51,
+    "default_050": {
+      "threshold": 0.5,
+      "tp": 22,
+      "fp": 5,
+      "tn": 116,
+      "fn": 7,
+      "matrix": [
+        [
+          116,
+          5
+        ],
+        [
+          7,
+          22
+        ]
+      ]
+    },
+    "tuned_tau_star": {
+      "threshold": 0.51,
+      "tp": 21,
+      "fp": 5,
+      "tn": 116,
+      "fn": 8,
+      "matrix": [
+        [
+          116,
+          5
+        ],
+        [
+          8,
+          21
+        ]
+      ]
+    }
+  },
+  "Gradient Boosting": {
+    "tau_star": 0.41,
+    "default_050": {
+      "threshold": 0.5,
+      "tp": 23,
+      "fp": 4,
+      "tn": 117,
+      "fn": 6,
+      "matrix": [
+        [
+          117,
+          4
+        ],
+        [
+          6,
+          23
+        ]
+      ]
+    },
+    "tuned_tau_star": {
+      "threshold": 0.41,
+      "tp": 23,
+      "fp": 7,
+      "tn": 114,
+      "fn": 6,
+      "matrix": [
+        [
+          114,
+          7
+        ],
+        [
+          6,
+          23
+        ]
+      ]
+    }
+  },
+  "CatBoost + Extra Trees (Hybrid)": {
+    "tau_star": 0.48,
+    "default_050": {
+      "threshold": 0.5,
+      "tp": 19,
+      "fp": 2,
+      "tn": 119,
+      "fn": 10,
+      "matrix": [
+        [
+          119,
+          2
+        ],
+        [
+          10,
+          19
+        ]
+      ]
+    },
+    "tuned_tau_star": {
+      "threshold": 0.48,
+      "tp": 19,
+      "fp": 3,
+      "tn": 118,
+      "fn": 10,
+      "matrix": [
+        [
+          118,
+          3
+        ],
+        [
+          10,
+          19
+        ]
+      ]
+    }
+  },
+  "HistGradientBoosting + AdaBoost (Hybrid)": {
+    "tau_star": 0.53,
+    "default_050": {
+      "threshold": 0.5,
+      "tp": 22,
+      "fp": 7,
+      "tn": 114,
+      "fn": 7,
+      "matrix": [
+        [
+          114,
+          7
+        ],
+        [
+          7,
+          22
+        ]
+      ]
+    },
+    "tuned_tau_star": {
+      "threshold": 0.53,
+      "tp": 21,
+      "fp": 6,
+      "tn": 115,
+      "fn": 8,
+      "matrix": [
+        [
+          115,
+          6
+        ],
+        [
+          8,
+          21
+        ]
+      ]
+    }
+  }
+}

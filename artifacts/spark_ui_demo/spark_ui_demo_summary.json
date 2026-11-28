@@ -1,0 +1,500 @@
+{
+  "app_id": "local-1795858484400",
+  "spark_ui_url": "http://INSPIRION153530:4040",
+  "event_log_dir": "E:\\SentinelGraph\\logs\\spark-events",
+  "jobs": {
+    "01_loading": {
+      "packages": 1000,
+      "dependencies": 14733,
+      "input_source": "hdfs",
+      "input_uris": {
+        "packages.csv": "hdfs://127.0.0.1:9000/sentinelgraph/input/packages.csv",
+        "dependencies.csv": "hdfs://127.0.0.1:9000/sentinelgraph/input/dependencies.csv",
+        "vulnerability_assessments.csv": "hdfs://127.0.0.1:9000/sentinelgraph/input/vulnerability_assessments.csv",
+        "package_prioritization_scores.csv": "hdfs://127.0.0.1:9000/sentinelgraph/input/package_prioritization_scores.csv"
+      }
+    },
+    "02_cleaning": {
+      "cleaned_packages": 1000
+    },
+    "03_dependency_graph_construction": {
+      "node_count": 1000,
+      "runtime_edge_count": 2223,
+      "unique_source_nodes": 553,
+      "unique_target_nodes": 582,
+      "edge_semantics": "source_package -> dependency_name (runtime dependencies, self-loops removed)"
+    },
+    "04_vulnerability_and_suspicious_detection": {
+      "osv_status_counts": {
+        "MATCHED_VULNERABILITY": 6,
+        "NO_KNOWN_MATCH": 994
+      },
+      "suspicious_heuristic_flagged_count": 207,
+      "total_flagged_packages": 209,
+      "flag_source_breakdown": {
+        "SUSPICIOUS_HEURISTIC": 203,
+        "BOTH": 4,
+        "VULNERABILITY_MATCH": 2
+      },
+      "no_osv_match_auto_suspicious": false
+    },
+    "05_blast_radius_analysis": {
+      "flagged_seed_count": 209,
+      "total_downstream_impacted_nodes": 145,
+      "max_3hop_blast_radius_from_flagged": 23,
+      "max_hops": 3,
+      "starts_from_flagged_only": true
+    },
+    "06_structural_risk_and_prioritization": {
+      "pagerank_meta": {
+        "converged": true,
+        "iterations_completed": 6,
+        "final_l1_error": 0.00030012495872651466,
+        "node_count": 1000,
+        "edge_count": 2223,
+        "dangling_node_count": 447,
+        "alpha": 0.85,
+        "tol": 1e-06,
+        "execution_time_seconds": 33.7067,
+        "implementation": "dataframe_iterative_local_checkpoint"
+      },
+      "structural_branch_rows": 1000,
+      "prioritized_rows": 1000,
+      "top_10_integrated_priority": [
+        {
+          "package_name": "hoek",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "is_vuln_matched": 1,
+          "matched_advisories_count": 1,
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "is_heuristic_flagged": 1,
+          "heuristic_indicator_score": 15.0,
+          "in_degree": 8,
+          "pagerank": 0.003665,
+          "structural_risk_score": 29.4293,
+          "seed_blast_radius_3hop": 9,
+          "upstream_flagged_seeds_count": 0,
+          "integrated_risk_score": 63.1359,
+          "m7_reference_score_100": 85.7374
+        },
+        {
+          "package_name": "request",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "is_vuln_matched": 1,
+          "matched_advisories_count": 1,
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "is_heuristic_flagged": 1,
+          "heuristic_indicator_score": 15.0,
+          "in_degree": 2,
+          "pagerank": 0.000952,
+          "structural_risk_score": 7.5653,
+          "seed_blast_radius_3hop": 2,
+          "upstream_flagged_seeds_count": 2,
+          "integrated_risk_score": 48.2631,
+          "m7_reference_score_100": 58.0414
+        },
+        {
+          "package_name": "ammo",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "is_vuln_matched": 1,
+          "matched_advisories_count": 1,
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "is_heuristic_flagged": 1,
+          "heuristic_indicator_score": 15.0,
+          "in_degree": 1,
+          "pagerank": 0.000682,
+          "structural_risk_score": 4.9748,
+          "seed_blast_radius_3hop": 1,
+          "upstream_flagged_seeds_count": 1,
+          "integrated_risk_score": 46.245,
+          "m7_reference_score_100": 65.3253
+        },
+        {
+          "package_name": "hapi",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "is_vuln_matched": 1,
+          "matched_advisories_count": 1,
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "is_heuristic_flagged": 1,
+          "heuristic_indicator_score": 15.0,
+          "in_degree": 0,
+          "pagerank": 0.000608,
+          "structural_risk_score": 3.5262,
+          "seed_blast_radius_3hop": 0,
+          "upstream_flagged_seeds_count": 6,
+          "integrated_risk_score": 44.4552,
+          "m7_reference_score_100": 50.4354
+        },
+        {
+          "package_name": "node-forge",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "is_vuln_matched": 1,
+          "matched_advisories_count": 1,
+          "heuristic_classification": "NO_HEURISTIC_FLAGS",
+          "is_heuristic_flagged": 0,
+          "heuristic_indicator_score": 0.0,
+          "in_degree": 0,
+          "pagerank": 0.000608,
+          "structural_risk_score": 3.5262,
+          "seed_blast_radius_3hop": 0,
+          "upstream_flagged_seeds_count": 0,
+          "integrated_risk_score": 40.7052,
+          "m7_reference_score_100": 50.4354
+        },
+        {
+          "package_name": "urllib",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "is_vuln_matched": 1,
+          "matched_advisories_count": 1,
+          "heuristic_classification": "NO_HEURISTIC_FLAGS",
+          "is_heuristic_flagged": 0,
+          "heuristic_indicator_score": 0.0,
+          "in_degree": 0,
+          "pagerank": 0.000608,
+          "structural_risk_score": 3.5262,
+          "seed_blast_radius_3hop": 0,
+          "upstream_flagged_seeds_count": 0,
+          "integrated_risk_score": 40.7052,
+          "m7_reference_score_100": 50.4354
+        },
+        {
+          "package_name": "core-js",
+          "vulnerability_status": "NO_KNOWN_MATCH",
+          "is_vuln_matched": 0,
+          "matched_advisories_count": 0,
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "is_heuristic_flagged": 1,
+          "heuristic_indicator_score": 20.0,
+          "in_degree": 4,
+          "pagerank": 0.002367,
+          "structural_risk_score": 17.8131,
+          "seed_blast_radius_3hop": 11,
+          "upstream_flagged_seeds_count": 0,
+          "integrated_risk_score": 23.5626,
+          "m7_reference_score_100": 44.0691
+        },
+        {
+          "package_name": "unplugin",
+          "vulnerability_status": "NO_KNOWN_MATCH",
+          "is_vuln_matched": 0,
+          "matched_advisories_count": 0,
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "is_heuristic_flagged": 1,
+          "heuristic_indicator_score": 15.0,
+          "in_degree": 9,
+          "pagerank": 0.001581,
+          "structural_risk_score": 18.3557,
+          "seed_blast_radius_3hop": 10,
+          "upstream_flagged_seeds_count": 0,
+          "integrated_risk_score": 22.4211,
+          "m7_reference_score_100": 45.045
+        },
+        {
+          "package_name": "@types/mdast",
+          "vulnerability_status": "NO_KNOWN_MATCH",
+          "is_vuln_matched": 0,
+          "matched_advisories_count": 0,
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "is_heuristic_flagged": 1,
+          "heuristic_indicator_score": 10.0,
+          "in_degree": 3,
+          "pagerank": 0.002573,
+          "structural_risk_score": 17.989,
+          "seed_blast_radius_3hop": 11,
+          "upstream_flagged_seeds_count": 0,
+          "integrated_risk_score": 21.0978,
+          "m7_reference_score_100": 43.2015
+        },
+        {
+          "package_name": "pkg-types",
+          "vulnerability_status": "NO_KNOWN_MATCH",
+          "is_vuln_matched": 0,
+          "matched_advisories_count": 0,
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "is_heuristic_flagged": 1,
+          "heuristic_indicator_score": 10.0,
+          "in_degree": 9,
+          "pagerank": 0.001453,
+          "structural_risk_score": 17.6165,
+          "seed_blast_radius_3hop": 12,
+          "upstream_flagged_seeds_count": 1,
+          "integrated_risk_score": 21.0233,
+          "m7_reference_score_100": 45.2703
+        }
+      ],
+      "ml_branch_coupled_to_risk_ranking": false,
+      "exported_files": {
+        "flagged_packages_csv": "E:\\SentinelGraph\\artifacts\\spark_ui_demo\\flagged_packages.csv",
+        "blast_radius_from_flagged_csv": "E:\\SentinelGraph\\artifacts\\spark_ui_demo\\blast_radius_from_flagged.csv",
+        "final_risk_prioritization_csv": "E:\\SentinelGraph\\artifacts\\spark_ui_demo\\final_risk_prioritization.csv"
+      }
+    },
+    "07_prioritization_sql": {
+      "top_5_integrated": [
+        {
+          "package_name": "hoek",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "in_degree": 8,
+          "pagerank": 0.003665,
+          "structural_risk_score": 29.4293,
+          "seed_blast_radius_3hop": 9,
+          "integrated_risk_score": 63.1359,
+          "m7_reference_score_100": 85.7374
+        },
+        {
+          "package_name": "request",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "in_degree": 2,
+          "pagerank": 0.000952,
+          "structural_risk_score": 7.5653,
+          "seed_blast_radius_3hop": 2,
+          "integrated_risk_score": 48.2631,
+          "m7_reference_score_100": 58.0414
+        },
+        {
+          "package_name": "ammo",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "in_degree": 1,
+          "pagerank": 0.000682,
+          "structural_risk_score": 4.9748,
+          "seed_blast_radius_3hop": 1,
+          "integrated_risk_score": 46.245,
+          "m7_reference_score_100": 65.3253
+        },
+        {
+          "package_name": "hapi",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "heuristic_classification": "HEURISTIC_REVIEW_INDICATOR",
+          "in_degree": 0,
+          "pagerank": 0.000608,
+          "structural_risk_score": 3.5262,
+          "seed_blast_radius_3hop": 0,
+          "integrated_risk_score": 44.4552,
+          "m7_reference_score_100": 50.4354
+        },
+        {
+          "package_name": "node-forge",
+          "vulnerability_status": "MATCHED_VULNERABILITY",
+          "heuristic_classification": "NO_HEURISTIC_FLAGS",
+          "in_degree": 0,
+          "pagerank": 0.000608,
+          "structural_risk_score": 3.5262,
+          "seed_blast_radius_3hop": 0,
+          "integrated_risk_score": 40.7052,
+          "m7_reference_score_100": 50.4354
+        }
+      ],
+      "osv_status_counts": {
+        "MATCHED_VULNERABILITY": 6,
+        "NO_KNOWN_MATCH": 994
+      }
+    },
+    "08_feature_prep": {
+      "feature_rows": 1000
+    },
+    "09_six_model_evaluation": {
+      "experiment_id": "E4_CLEAN",
+      "feature_count": 29,
+      "split_counts": {
+        "train": 700,
+        "validation": 150,
+        "test": 150
+      },
+      "split_stats_spark": [
+        {
+          "split": "train",
+          "package_count": 700,
+          "positive_count": 138,
+          "avg_downstream_dependents": 4.627
+        },
+        {
+          "split": "test",
+          "package_count": 150,
+          "positive_count": 29,
+          "avg_downstream_dependents": 4.513
+        },
+        {
+          "split": "validation",
+          "package_count": 150,
+          "positive_count": 29,
+          "avg_downstream_dependents": 5.553
+        }
+      ],
+      "models_evaluated": [
+        "CatBoost",
+        "Extra Trees",
+        "HistGradientBoosting",
+        "Gradient Boosting",
+        "CatBoost + Extra Trees (Hybrid)",
+        "HistGradientBoosting + AdaBoost (Hybrid)"
+      ],
+      "spark_sql_summary": [
+        {
+          "model_name": "Gradient Boosting",
+          "tau_star": 0.41,
+          "test_rows": 150,
+          "tp_tuned": 23,
+          "fp_tuned": 7,
+          "tn_tuned": 114,
+          "fn_tuned": 6,
+          "avg_predicted_prob": 0.182,
+          "inference_time_seconds": 0.001026
+        },
+        {
+          "model_name": "Extra Trees",
+          "tau_star": 0.34,
+          "test_rows": 150,
+          "tp_tuned": 21,
+          "fp_tuned": 3,
+          "tn_tuned": 118,
+          "fn_tuned": 8,
+          "avg_predicted_prob": 0.1931,
+          "inference_time_seconds": 0.019367
+        },
+        {
+          "model_name": "HistGradientBoosting",
+          "tau_star": 0.51,
+          "test_rows": 150,
+          "tp_tuned": 21,
+          "fp_tuned": 5,
+          "tn_tuned": 116,
+          "fn_tuned": 8,
+          "avg_predicted_prob": 0.1851,
+          "inference_time_seconds": 0.005468
+        },
+        {
+          "model_name": "HistGradientBoosting + AdaBoost (Hybrid)",
+          "tau_star": 0.53,
+          "test_rows": 150,
+          "tp_tuned": 21,
+          "fp_tuned": 6,
+          "tn_tuned": 115,
+          "fn_tuned": 8,
+          "avg_predicted_prob": 0.2176,
+          "inference_time_seconds": 0.016978
+        },
+        {
+          "model_name": "CatBoost",
+          "tau_star": 0.64,
+          "test_rows": 150,
+          "tp_tuned": 19,
+          "fp_tuned": 2,
+          "tn_tuned": 119,
+          "fn_tuned": 10,
+          "avg_predicted_prob": 0.1791,
+          "inference_time_seconds": 0.001877
+        },
+        {
+          "model_name": "CatBoost + Extra Trees (Hybrid)",
+          "tau_star": 0.48,
+          "test_rows": 150,
+          "tp_tuned": 19,
+          "fp_tuned": 3,
+          "tn_tuned": 118,
+          "fn_tuned": 10,
+          "avg_predicted_prob": 0.1861,
+          "inference_time_seconds": 0.012416
+        }
+      ],
+      "execution_boundary": {
+        "spark_jobs": "Feature split verification, 900-row prediction DataFrame caching, and Spark SQL confusion-matrix aggregation",
+        "python_driver": "MaxAbsScaler fitting, 6-model .fit(), validation-only tau* tuning, and timed .predict_proba() inference"
+      },
+      "exported_files": {
+        "six_model_comparison_csv": "E:\\SentinelGraph\\artifacts\\spark_ui_demo\\six_model_comparison.csv",
+        "six_model_comparison_json": "E:\\SentinelGraph\\artifacts\\spark_ui_demo\\six_model_comparison.json",
+        "confusion_matrices_json": "E:\\SentinelGraph\\artifacts\\spark_ui_demo\\confusion_matrices.json",
+        "roc_pr_curves_json": "E:\\SentinelGraph\\artifacts\\spark_ui_demo\\roc_pr_curves.json",
+        "six_model_test_predictions_csv": "E:\\SentinelGraph\\artifacts\\spark_ui_demo\\six_model_test_predictions.csv"
+      }
+    }
+  },
+  "storage_layer": {
+    "requested_backend": "hdfs",
+    "active_backend": "hdfs",
+    "hdfs_configured": true,
+    "hdfs_uri": "hdfs://127.0.0.1:9000",
+    "hdfs_base_path": "/sentinelgraph",
+    "hdfs_live_verified": true,
+    "hdfs_probe_uri": "hdfs://127.0.0.1:9000/sentinelgraph/probes/storage_roundtrip.parquet",
+    "fallback_used": false,
+    "fallback_reason": null,
+    "roundtrip_rows": 1
+  },
+  "hdfs_outputs": {
+    "graph_nodes": {
+      "hdfs_uri": "hdfs://127.0.0.1:9000/sentinelgraph/output/graph_nodes.parquet",
+      "verified_rows": 1000,
+      "columns": [
+        "node_id",
+        "package_name",
+        "latest_version",
+        "direct_dependencies_count",
+        "dev_dependencies_count",
+        "peer_dependencies_count",
+        "optional_dependencies_count",
+        "is_scoped",
+        "name_length",
+        "has_hyphen"
+      ]
+    },
+    "graph_edges": {
+      "hdfs_uri": "hdfs://127.0.0.1:9000/sentinelgraph/output/graph_edges.parquet",
+      "verified_rows": 2223,
+      "columns": [
+        "source_package",
+        "dependency_name",
+        "dependency_type",
+        "edge_semantics"
+      ]
+    },
+    "flagged_packages": {
+      "hdfs_uri": "hdfs://127.0.0.1:9000/sentinelgraph/output/flagged_packages.parquet",
+      "verified_rows": 209,
+      "columns": [
+        "package_name",
+        "vulnerability_status",
+        "matched_advisories_count",
+        "is_vuln_matched",
+        "heuristic_classification",
+        "heuristic_indicator_score",
+        "is_heuristic_flagged",
+        "matched_indicators",
+        "flag_source"
+      ]
+    },
+    "blast_radius_from_flagged": {
+      "hdfs_uri": "hdfs://127.0.0.1:9000/sentinelgraph/output/blast_radius_from_flagged.parquet",
+      "verified_rows": 209,
+      "columns": [
+        "package_name",
+        "flag_source",
+        "blast_radius_1hop",
+        "blast_radius_3hop"
+      ]
+    },
+    "final_risk_prioritization": {
+      "hdfs_uri": "hdfs://127.0.0.1:9000/sentinelgraph/output/final_risk_prioritization.parquet",
+      "verified_rows": 1000,
+      "columns": [
+        "package_name",
+        "vulnerability_status",
+        "is_vuln_matched",
+        "matched_advisories_count",
+        "heuristic_classification",
+        "is_heuristic_flagged",
+        "heuristic_indicator_score",
+        "in_degree",
+        "pagerank",
+        "structural_risk_score",
+        "seed_blast_radius_3hop",
+        "upstream_flagged_seeds_count",
+        "integrated_risk_score",
+        "m7_reference_score_100"
+      ]
+    }
+  }
+}

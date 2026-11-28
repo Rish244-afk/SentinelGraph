@@ -33,6 +33,7 @@ from src.scoring.risk_prioritizer import (
     get_top_k_expanded,
     compute_jaccard_similarity,
     calculate_prioritization_scores,
+    analyze_graph_collinearity_and_alternatives,
 )
 
 BASE_DIR = Path("E:/SentinelGraph")
@@ -309,6 +310,22 @@ class TestPrioritizationScoringPipeline(unittest.TestCase):
         for f in baseline_files:
             self.assertTrue(f.exists(), msg=f"Frozen baseline file missing: {f}")
             self.assertGreater(f.stat().st_size, 0, msg=f"Frozen baseline file empty: {f}")
+
+    def test_collinearity_and_alternative_formulations_diagnostic(self):
+        with open(PROCESSED_DIR / "package_graph_metrics.csv", "r", encoding="utf-8-sig") as f:
+            metrics_rows = list(csv.DictReader(f))
+        diag = analyze_graph_collinearity_and_alternatives(metrics_rows, self.scores_rows)
+        self.assertEqual(diag["population_size"], 1000)
+        # M3 and M4 are strongly collinear (> 0.95)
+        self.assertGreater(diag["correlations"]["m3_vs_m4"]["pearson_r"], 0.95)
+        # Transitive excess still retains substantial correlation (> 0.65) with M3 and M4
+        self.assertGreater(diag["correlations"]["m3_vs_m_excess"]["pearson_r"], 0.65)
+        self.assertGreater(diag["correlations"]["m4_vs_m_excess"]["pearson_r"], 0.65)
+        # Baseline M5 has exact 1.0 agreement with itself
+        self.assertEqual(diag["alternative_formulations"]["baseline_m5"]["top_k_overlap"], 200)
+        self.assertIn("drop_m3", diag["alternative_formulations"])
+        self.assertIn("transitive_excess", diag["alternative_formulations"])
+        self.assertIn("max_exposure", diag["alternative_formulations"])
 
 
 if __name__ == "__main__":

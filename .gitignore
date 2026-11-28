@@ -2,6 +2,10 @@
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+hs_err_pid*.log
 
 # Virtual Environment
 .venv/

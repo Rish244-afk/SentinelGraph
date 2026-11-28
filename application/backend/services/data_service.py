@@ -389,12 +389,19 @@ class DataService:
                 sub_nodes.add(pred)
             target_nodes = list(sub_nodes)
         else:
-            # Sort nodes by in_degree descending to prioritize key structural hubs
-            target_nodes = sorted(
-                list(g.nodes()),
+            # Prioritize verified positive packages so known vulnerabilities are never pruned out
+            positive_nodes = [
+                n
+                for n in g.nodes()
+                if metric_map.get(n, {}).get("vulnerability_assessment_status") == "MATCHED_VULNERABILITY"
+            ]
+            positive_set = set(positive_nodes)
+            remaining_sorted = sorted(
+                [n for n in g.nodes() if n not in positive_set],
                 key=lambda n: int(metric_map.get(n, {}).get("in_degree_runtime", 0)),
                 reverse=True,
-            )[:limit]
+            )
+            target_nodes = (positive_nodes + remaining_sorted)[:limit]
 
         target_set = set(target_nodes)
 

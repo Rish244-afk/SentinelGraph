@@ -129,15 +129,23 @@ class ExposurePredictor:
         gm_file = self.data_dir / "package_graph_metrics.csv"
         cache: Dict[str, Dict[str, Any]] = {}
         if gm_file.exists():
+            seen_raw: Dict[str, str] = {}
             with open(gm_file, "r", encoding="utf-8") as f:
                 reader = csv.DictReader(f)
                 first_col = reader.fieldnames[0] if reader.fieldnames else "package_name"
                 for row in reader:
                     name = row[first_col].lstrip("\ufeff").strip()
+                    lower_name = name.lower()
+                    if lower_name in seen_raw and seen_raw[lower_name] != name:
+                        raise ValueError(
+                            f"Case-normalization collision in package_graph_metrics.csv: "
+                            f"'{seen_raw[lower_name]}' and '{name}' both map to '{lower_name}'."
+                        )
+                    seen_raw[lower_name] = name
                     reach = int(float(row.get("downstream_dependents_count_runtime") or 0))
                     in_deg = int(float(row.get("in_degree_runtime") or 0))
                     pr = float(row.get("pagerank_runtime") or 0.0)
-                    cache[name] = {
+                    cache[lower_name] = {
                         "package_name": name,
                         "downstream_dependents_count_runtime": reach,
                         "in_degree_runtime": in_deg,
@@ -261,8 +269,9 @@ class ExposurePredictor:
         ground_truth_info: Optional[Dict[str, Any]] = None
         if include_ground_truth:
             gt_map = self._load_ground_truth()
-            if pkg_name in gt_map:
-                actual = gt_map[pkg_name]
+            pkg_key = pkg_name.lower()
+            if pkg_key in gt_map:
+                actual = gt_map[pkg_key]
                 act_reach = actual["downstream_dependents_count_runtime"]
                 act_label = actual["actual_label"]
                 match = (pred_label == act_label)

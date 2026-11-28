@@ -122,17 +122,25 @@ class RiskPredictor:
         ps_file = self.data_dir / "package_prioritization_scores.csv"
         cache: Dict[str, Dict[str, Any]] = {}
         if ps_file.exists():
+            seen_raw: Dict[str, str] = {}
             with open(ps_file, "r", encoding="utf-8") as f:
                 reader = csv.DictReader(f)
                 first_col = reader.fieldnames[0] if reader.fieldnames else "package_name"
                 for row in reader:
                     name = row[first_col].lstrip("\ufeff").strip()
+                    lower_name = name.lower()
+                    if lower_name in seen_raw and seen_raw[lower_name] != name:
+                        raise ValueError(
+                            f"Case-normalization collision in package_prioritization_scores.csv: "
+                            f"'{seen_raw[lower_name]}' and '{name}' both map to '{lower_name}'."
+                        )
+                    seen_raw[lower_name] = name
                     m7_raw = float(row.get("m7_combined_additive_score") or 0.0)
                     m7_score = round(m7_raw * 100.0, 4)
                     rank = float(row.get("m7_combined_additive_avg_rank") or 1000.0)
                     adv_cnt = int(float(row.get("matched_advisories_count") or 0))
                     is_top20 = m7_score >= M7_TOP20_CUTOFF
-                    cache[name] = {
+                    cache[lower_name] = {
                         "package_name": name,
                         "canonical_m7_score": m7_score,
                         "canonical_m7_rank": rank,
@@ -231,8 +239,9 @@ class RiskPredictor:
         ground_truth_info: Optional[Dict[str, Any]] = None
         if include_ground_truth:
             gt_map = self._load_ground_truth()
-            if pkg_name in gt_map:
-                actual = gt_map[pkg_name]
+            pkg_key = pkg_name.lower()
+            if pkg_key in gt_map:
+                actual = gt_map[pkg_key]
                 act_m7 = actual["canonical_m7_score"]
                 act_top20 = actual["is_top20_actual"]
                 match = (is_high_priority == act_top20)

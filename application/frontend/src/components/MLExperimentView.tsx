@@ -56,6 +56,7 @@ export const MLExperimentView: React.FC = () => {
 
   // Task 1 (Exposure) State
   const [exposureData, setExposureData] = useState<ExposureExperimentsResponse | null>(null);
+  const [verifiedAblationData, setVerifiedAblationData] = useState<any | null>(null);
   const [selectedExposureExp, setSelectedExposureExp] = useState<string>("E3");
   const [exposureViewFilter, setExposureViewFilter] = useState<"VIEW_B" | "VIEW_A" | "ALL">("VIEW_B");
 
@@ -98,7 +99,8 @@ export const MLExperimentView: React.FC = () => {
       api.getExposureExperiments(),
       api.getRiskExperiments(),
       api.getMLMetrics(),
-    ]).then(([resExp, resRisk, resNine]) => {
+      api.getVerifiedAblations(),
+    ]).then(([resExp, resRisk, resNine, resVerified]) => {
       if (!mounted) return;
 
       if (resExp.status === "fulfilled") {
@@ -112,6 +114,9 @@ export const MLExperimentView: React.FC = () => {
       }
       if (resNine.status === "fulfilled") {
         setNineModelsData(resNine.value);
+      }
+      if (resVerified.status === "fulfilled") {
+        setVerifiedAblationData(resVerified.value);
       }
       setLoading(false);
     }).catch((err) => {
@@ -301,18 +306,18 @@ export const MLExperimentView: React.FC = () => {
         <div className="space-y-6">
           {/* Key Empirical Insight Box */}
           <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-            {[
-              { id: "E1", name: "Manifest Baseline", feats: "11 feats", f1: "0.4660", prauc: "0.2880", roc: "0.6418", highlight: false },
-              { id: "E2", name: "Enhanced Metadata", feats: "21 feats", f1: "0.5517", prauc: "0.5237", roc: "0.8062", highlight: false },
-              { id: "E3", name: "Graph-Aware (Best)", feats: "11 feats", f1: "0.8475", prauc: "0.8984", roc: "0.9700", highlight: true },
-              { id: "E4", name: "Metadata + Graph", feats: "32 feats", f1: "0.8136", prauc: "0.8923", roc: "0.9681", highlight: false },
-              { id: "E5", name: "Full Features + Vuln", feats: "40 feats", f1: "0.8136", prauc: "0.8923", roc: "0.9681", highlight: false },
-            ].map((exp) => (
+            {(verifiedAblationData?.clean_cards || [
+              { id: "E1", filterId: "E1", name: "Manifest Baseline", feats: "11 feats", f1: "0.4545", prauc: "0.3311", roc: "0.7149", highlight: false },
+              { id: "E2", filterId: "E2", name: "Enhanced Metadata", feats: "21 feats", f1: "0.4348", prauc: "0.5672", roc: "0.7992", highlight: false },
+              { id: "E3_CLEAN", filterId: "E3", name: "Graph-Aware (Clean)", feats: "8 feats", f1: "0.8125", prauc: "0.8897", roc: "0.9703", highlight: true },
+              { id: "E4_CLEAN", filterId: "E4", name: "Metadata + Graph (Clean)", feats: "29 feats", f1: "0.7941", prauc: "0.8885", roc: "0.9675", highlight: false },
+              { id: "E5_CLEAN", filterId: "E5", name: "Full + Vuln (Clean)", feats: "37 feats", f1: "0.7812", prauc: "0.8810", roc: "0.9681", highlight: false },
+            ]).map((exp: any) => (
               <div
                 key={exp.id}
-                onClick={() => setSelectedExposureExp(exp.id)}
+                onClick={() => setSelectedExposureExp(exp.filterId)}
                 className={`cursor-pointer p-4 rounded-xl border transition-all ${
-                  selectedExposureExp === exp.id
+                  selectedExposureExp === exp.filterId
                     ? "bg-indigo-50/70 border-indigo-300 shadow-xs ring-1 ring-indigo-200"
                     : "bg-white border-[#E2E8F0] hover:border-slate-300 hover:bg-[#F8FAFC]"
                 }`}
@@ -347,7 +352,7 @@ export const MLExperimentView: React.FC = () => {
                 presence or malware.
               </div>
               <div className="text-amber-900/90 leading-relaxed">
-                <strong>Transductive &amp; Temporal Disclosures:</strong> Graph metrics (E3–E5) are evaluated in a transductive setting on the observed 1,000-node graph (inductive cold-start generalization to unobserved external nodes is not claimed). Enhanced metadata features reflect cumulative cross-sectional snapshot state. Adding available OSV vulnerability features (E5 vs E4) did not produce a measurable improvement in exposure prediction.
+                <strong>Transductive &amp; Temporal Disclosures:</strong> Cards above show the validation-selected leakage-reduced results (<code>E3_CLEAN</code>–<code>E5_CLEAN</code>, 8/29/37 feats); historical leaky baselines <code>E3</code>–<code>E5</code> (11/32/40 feats with <code>in_degree_runtime</code>, F1=0.8136–0.8475) are preserved separately. Graph metrics are evaluated in a transductive setting on the observed 1,000-node graph (inductive cold-start generalization to unobserved external nodes is not claimed). Enhanced metadata features reflect cumulative cross-sectional snapshot state. Adding available OSV vulnerability features (E5 vs E4) did not produce a measurable improvement in exposure prediction.
               </div>
             </div>
           </div>

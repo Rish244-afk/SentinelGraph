@@ -18,6 +18,7 @@ from application.backend.routers import (
     overview,
     prioritization,
     project,
+    security,
     simulation,
     vulnerabilities,
 )
@@ -47,6 +48,7 @@ app.include_router(optimization.router)
 app.include_router(project.router)
 app.include_router(about.router)
 app.include_router(ml.router)
+app.include_router(security.router)
 
 
 @app.get("/api")

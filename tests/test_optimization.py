@@ -490,6 +490,70 @@ class TestOptimizationProduction(unittest.TestCase):
             "Proves supermodular complementarity: J({a1, a2}) - J({a1}) > J({a2}) - J(empty)",
         )
 
+    def test_deterministic_overlap_vs_additive_m7(self):
+        """Verify EXACT_OPTIMAL and GREEDY_EFFICIENCY optimize combined graph reach without
+        double-counting overlap, distinct from additive M7 score ranking (RANK_M7).
+        """
+        import itertools
+
+        # Graph: A and B share dependents {H1, H2, H3}; C has separate dependents {H4, H5, H6, H7}.
+        # Note: in SentinelGraph, edge X -> Y means X depends on Y (Y's downstream reach includes X).
+        g = nx.DiGraph()
+        for h in ("H1", "H2", "H3"):
+            g.add_edge("A", h)
+            g.add_edge("B", h)
+        for h in ("H4", "H5", "H6", "H7"):
+            g.add_edge("C", h)
+
+        # Standalone M7 scores deliberately favor {A, B} (0.90 + 0.85 = 1.75) over {A, C} (1.30)
+        cand_a = CandidateAction(
+            action_id="ACT_A", action_type="NODE_REMOVAL", target_entity="A",
+            target_package="A", priority_score_m7=0.90, standalone_reach_mitigated=3, effort_uniform=1.0,
+        )
+        cand_b = CandidateAction(
+            action_id="ACT_B", action_type="NODE_REMOVAL", target_entity="B",
+            target_package="B", priority_score_m7=0.85, standalone_reach_mitigated=3, effort_uniform=1.0,
+        )
+        cand_c = CandidateAction(
+            action_id="ACT_C", action_type="NODE_REMOVAL", target_entity="C",
+            target_package="C", priority_score_m7=0.40, standalone_reach_mitigated=4, effort_uniform=1.0,
+        )
+        cands = [cand_a, cand_b, cand_c]
+        budget = 2.0
+
+        # Brute-force reference enumeration over all feasible subsets (cost <= 2.0)
+        bf_best = None
+        for r in range(len(cands) + 1):
+            for sub in itertools.combinations(cands, r):
+                sub_list = list(sub)
+                if sum(c.get_cost("UNIFORM") for c in sub_list) <= budget:
+                    reach_mit, pkgs_red, _ = self.engine.evaluate_combined_graph(g, sub_list)
+                    m7_add = sum(c.priority_score_m7 for c in sub_list)
+                    key = (reach_mit, pkgs_red)
+                    if bf_best is None or key > bf_best[0]:
+                        bf_best = (key, sorted(c.action_id for c in sub_list), m7_add)
+
+        # True optimum for combined reach & unique covered packages is {A, C} or {B, C}: (7, 7)
+        self.assertEqual(bf_best[0], (7, 7))
+
+        sol_exact = self.engine.solve_exact(cands, budget=budget, cost_model="UNIFORM", objective_type="STRUCTURAL_MITIGATION", base_graph=g)
+        sol_greedy = self.engine.solve_greedy(cands, budget=budget, cost_model="UNIFORM", objective_type="STRUCTURAL_MITIGATION", base_graph=g)
+        sol_m7 = self.engine.solve_ranking(cands, budget=budget, cost_model="UNIFORM", score_type="M7", base_graph=g)
+
+        # EXACT_OPTIMAL and GREEDY_EFFICIENCY both achieve brute-force optimum (7 reach, 7 unique packages)
+        self.assertEqual(sol_exact.reach_mitigated_total, 7)
+        self.assertEqual(sol_exact.packages_reach_reduced, 7)
+        self.assertIn("ACT_C", sol_exact.selected_action_ids)
+
+        self.assertEqual(sol_greedy.reach_mitigated_total, 7)
+        self.assertEqual(sol_greedy.packages_reach_reduced, 7)
+        self.assertIn("ACT_C", sol_greedy.selected_action_ids)
+
+        # RANK_M7 maximizes additive M7 (0.90 + 0.85 = 1.75) -> {A, B}, yielding only 3 unique covered packages
+        self.assertEqual(sol_m7.selected_action_ids, "ACT_A;ACT_B")
+        self.assertEqual(sol_m7.packages_reach_reduced, 3)
+        self.assertEqual(sol_m7.reach_mitigated_total, 6)
+
 
 if __name__ == "__main__":
     unittest.main()

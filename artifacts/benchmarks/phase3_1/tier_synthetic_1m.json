@@ -1,0 +1,38 @@
+{
+  "tier_name": "synthetic_1m",
+  "dataset_type": "SYNTHETIC",
+  "nodes": 1000000,
+  "edges": 2223000,
+  "shuffle_partitions": 16,
+  "spark_master": "local[4]",
+  "spark_version": "3.5.9",
+  "operations": {
+    "data_loading_and_prep": {
+      "status": "NX_MEMORY_ERROR",
+      "nx_parquet_read_sec": 1.7895,
+      "nx_graph_build_sec": null,
+      "nx_peak_heap_mb": null,
+      "spark_parquet_read_sec": 13.562,
+      "spark_df_prep_sec": 12.2367,
+      "total_rss_mb": 1194.6,
+      "detail": "MemoryError: "
+    },
+    "in_degree": {
+      "status": "FAILED_RESOURCE_LIMIT",
+      "nx_algo_sec": null,
+      "spark_algo_sec": null,
+      "spark_collect_sec": null,
+      "total_rss_mb": 777.77,
+      "correctness_passed": false,
+      "correctness_detail": "PySpark failed: ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it"
+    },
+    "pagerank": {
+      "status": "SKIPPED",
+      "correctness_detail": "Skipped at 1M nodes due to single-node local[4] iterative shuffle/checkpoint budget"
+    },
+    "reachability_all_pairs": {
+      "status": "SKIPPED",
+      "correctness_detail": "O(V * (V + E)) all-pairs BFS exceeds single-workstation compute budget at >= 100K nodes"
+    }
+  }
+}

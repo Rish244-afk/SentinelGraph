@@ -1,0 +1,21 @@
+tier_name,dataset_type,nodes,edges,partitions,operation,status,nx_algo_sec,spark_algo_sec,spark_collect_sec,nx_peak_heap_mb,total_rss_mb,correctness_passed,detail
+real_npm_1k,REAL,1000,2223,4,data_loading_and_prep,COMPLETED,0.0393,6.4735,,1.62,583.53,,"Prepared 1000 nodes, 2223 edges"
+real_npm_1k,REAL,1000,2223,4,in_degree,COMPLETED,0.0005,5.4687,1.9242,0.04,644.34,True,max_abs_diff=0 across 1000 nodes
+real_npm_1k,REAL,1000,2223,4,pagerank,COMPLETED,0.0862,22.8534,0.0629,0.51,751.45,True,"sum_pr=1.000000, spearman_rho=1.000000, iters=6"
+real_npm_1k,REAL,1000,2223,4,reachability_all_pairs,COMPLETED,0.1221,10.8313,4.4501,0.66,817.27,True,max_abs_diff=0 across 1000 nodes
+synthetic_1k,SYNTHETIC,1000,2223,4,data_loading_and_prep,COMPLETED,0.0725,9.6094,,1.63,576.71,,"Prepared 1000 nodes, 2223 edges"
+synthetic_1k,SYNTHETIC,1000,2223,4,in_degree,COMPLETED,0.001,7.293,2.4459,0.04,650.53,True,max_abs_diff=0 across 1000 nodes
+synthetic_1k,SYNTHETIC,1000,2223,4,pagerank,COMPLETED,0.1264,40.8732,0.12,0.51,828.88,True,"sum_pr=1.000000, spearman_rho=1.000000, iters=10"
+synthetic_1k,SYNTHETIC,1000,2223,4,reachability_all_pairs,COMPLETED,0.2788,27.6367,7.5845,0.7,886.83,True,max_abs_diff=0 across 1000 nodes
+synthetic_10k,SYNTHETIC,10000,22230,4,data_loading_and_prep,COMPLETED,0.2669,11.3161,,9.88,598.45,,"Prepared 10000 nodes, 22230 edges"
+synthetic_10k,SYNTHETIC,10000,22230,4,in_degree,COMPLETED,0.0029,9.935,3.6256,0.3,659.16,True,max_abs_diff=0 across 10000 nodes
+synthetic_10k,SYNTHETIC,10000,22230,4,pagerank,COMPLETED,0.3614,46.5495,0.2303,5.07,901.9,True,"sum_pr=1.000000, spearman_rho=1.000000, iters=8"
+synthetic_10k,SYNTHETIC,10000,22230,4,reachability_all_pairs,COMPLETED,1.5277,34.9723,14.0133,7.3,911.89,True,max_abs_diff=0 across 10000 nodes
+synthetic_100k,SYNTHETIC,100000,222300,8,data_loading_and_prep,COMPLETED,8.0711,9.0274,,97.51,610.26,,"Prepared 100000 nodes, 222300 edges"
+synthetic_100k,SYNTHETIC,100000,222300,8,in_degree,COMPLETED,0.1407,16.0138,12.3948,5.5,839.43,True,"cnt=100000/100000, sum=222300/222300, max=3617/3617, top100_diff=0"
+synthetic_100k,SYNTHETIC,100000,222300,8,pagerank,COMPLETED,9.367,58.8748,0.4525,51.27,1091.84,True,"sum_pr=1.000000, top100_rho=1.000000, iters=5"
+synthetic_100k,SYNTHETIC,100000,222300,8,reachability_all_pairs,SKIPPED,,,,,,,O(V * (V + E)) all-pairs BFS exceeds single-workstation compute budget at >= 100K nodes
+synthetic_1m,SYNTHETIC,1000000,2223000,16,data_loading_and_prep,NX_MEMORY_ERROR,,12.2367,,,1194.6,,MemoryError: 
+synthetic_1m,SYNTHETIC,1000000,2223000,16,in_degree,FAILED_RESOURCE_LIMIT,,,,,777.77,False,PySpark failed: ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it
+synthetic_1m,SYNTHETIC,1000000,2223000,16,pagerank,SKIPPED,,,,,,,Skipped at 1M nodes due to single-node local[4] iterative shuffle/checkpoint budget
+synthetic_1m,SYNTHETIC,1000000,2223000,16,reachability_all_pairs,SKIPPED,,,,,,,O(V * (V + E)) all-pairs BFS exceeds single-workstation compute budget at >= 100K nodes

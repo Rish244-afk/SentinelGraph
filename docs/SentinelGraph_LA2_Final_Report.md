@@ -57,8 +57,8 @@ Software dependency ecosystems are mathematically represented as directed graphs
 2. **PageRank Centrality (Page et al., 1999):** Measures recursive structural prestige by modeling a random surfer traversing dependency edges with damping factor $\alpha = 0.85$:
    $$PR^{(k+1)}(v) = \frac{1 - \alpha}{|V|} + \alpha \sum_{u \in \text{In}(v)} \frac{PR^{(k)}(u)}{C_{\text{out}}(u)}$$
    Each power iteration requires a distributed shuffle join with complexity $\mathcal{O}(K \cdot (|V| + |E|))$.
-3. **Downstream Blast Radius (BFS Reachability):** Computes the cardinality of the transitive dependent closure:
-   $$\text{Reach}(v) = |\{u \in V : u \rightsquigarrow v\}|$$
+3. **Downstream Blast Radius (BFS Reachability):** Computes the cardinality of the transitive dependent closure (strictly excluding the source node itself):
+   $$\text{Reach}(v) = |\{u \in V \setminus \{v\} : u \rightsquigarrow v\}|$$
    Traversed via iterative frontier joins across graph diameter $D$ with complexity $\mathcal{O}(D \cdot |E|)$.
 
 ### 2.3 Supervised Classification Under Severe Class Imbalance

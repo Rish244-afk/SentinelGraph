@@ -178,19 +178,24 @@ def evaluate_classifier_predictions(
 
 def run_exposure_experiments(
     artifacts_dir: Optional[Path] = None,
+    experiment_ids: Optional[List[str]] = None,
 ) -> Tuple[List[ExposureEvaluationRecord], Dict[str, Any]]:
-    """Execute all five exposure experiments E1..E5 across six models."""
+    """Execute exposure experiments across six models.
+
+    Args:
+        artifacts_dir: Target output directory for serialized metrics and models.
+        experiment_ids: List of experiment IDs to run (default: ["E1", "E2", "E3", "E4", "E5"]).
+    """
     out_dir = artifacts_dir or get_default_artifacts_dir()
     out_dir.mkdir(parents=True, exist_ok=True)
+    exp_list = experiment_ids or ["E1", "E2", "E3", "E4", "E5"]
 
     fe = get_default_extractor()
     fe._ensure_loaded()
     pkgs = fe.get_canonical_package_names()
-    gm_cache = fe._graph_metrics_cache
-
     # Canonical targets: downstream_dependents_count_runtime >= 8
     y_all = np.array([
-        1 if int(float(gm_cache.get(p, {}).get("downstream_dependents_count_runtime", 0))) >= 8 else 0
+        1 if int(float(fe.get_graph_metrics(p).get("downstream_dependents_count_runtime", 0))) >= 8 else 0
         for p in pkgs
     ])
 
@@ -235,7 +240,7 @@ def run_exposure_experiments(
         "test_indices": test_indices,
     }
 
-    for exp_id in ["E1", "E2", "E3", "E4", "E5"]:
+    for exp_id in exp_list:
         logger.info("Executing Exposure Experiment %s...", exp_id)
         X_all, _, feature_names = fe.build_dataset_matrix(exp_id)
         X_train = X_all[train_indices]
@@ -357,6 +362,18 @@ def run_exposure_experiments(
     _save_exposure_artifacts(out_dir, all_records, trained_artifacts, overall_best_rec, overall_best_val)
 
     return all_records, trained_artifacts
+
+
+def run_leakage_free_exposure_experiments(
+    artifacts_dir: Optional[Path] = None,
+) -> Tuple[List[ExposureEvaluationRecord], Dict[str, Any]]:
+    """Execute exposure experiments with redesigned, leakage-free feature sets (E1, E2, E3_CLEAN, E4_CLEAN, E5_CLEAN).
+
+    Saves results to artifacts/ml_models/leakage_free/ by default to strictly preserve historical baseline artifacts.
+    """
+    out_dir = artifacts_dir or (Path(__file__).resolve().parents[2] / "artifacts" / "ml_models" / "leakage_free")
+    exp_list = ["E1", "E2", "E3_CLEAN", "E4_CLEAN", "E5_CLEAN"]
+    return run_exposure_experiments(artifacts_dir=out_dir, experiment_ids=exp_list)
 
 
 def _save_exposure_artifacts(

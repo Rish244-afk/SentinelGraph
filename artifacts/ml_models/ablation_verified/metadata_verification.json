@@ -1,0 +1,19 @@
+{
+  "total_packages": 1000,
+  "status_counts": {
+    "ok": 1000,
+    "missing": 0,
+    "incomplete": 0,
+    "failed": 0
+  },
+  "missing_packages": [],
+  "incomplete_packages": [],
+  "failed_packages": [],
+  "spot_checks": {
+    "@prisma/client": 10661,
+    "prisma": 9375,
+    "playwright": 5738,
+    "wrangler": 4960,
+    "@typescript-eslint/typescript-estree": 4934
+  }
+}

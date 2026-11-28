@@ -236,6 +236,37 @@ class TestPySparkGraphAnalytics(unittest.TestCase):
         self.assertEqual(top_pr.package_name, "picomatch")
         self.assertAlmostEqual(top_pr.pagerank, 0.00861753, places=5)
 
+    def test_09_scalable_in_degree_without_global_rank(self):
+        """Verify compute_in_degree(..., include_rank=False) omits global Window ranking."""
+        nodes = ["A", "B", "C", "D"]
+        edges = [("A", "C"), ("B", "C"), ("C", "D")]
+        nodes_df, edges_df = self._create_synthetic_data(nodes, edges)
+
+        df = compute_in_degree(nodes_df, edges_df, include_rank=False)
+        self.assertEqual(df.columns, ["package_name", "in_degree"])
+        res = {r.package_name: r.in_degree for r in df.collect()}
+        self.assertEqual(res, {"A": 0, "B": 0, "C": 2, "D": 1})
+
+    def test_10_dataframe_pagerank_metadata_and_parity(self):
+        """Verify DataFrame-based iterative PageRank metadata and NetworkX parity."""
+        import networkx as nx
+        nodes = ["A", "B", "C", "D"]
+        edges = [("A", "B"), ("B", "C"), ("C", "A"), ("D", "A")]
+        nodes_df, edges_df = self._create_synthetic_data(nodes, edges)
+
+        pr_df, meta = compute_pagerank(nodes_df, edges_df, alpha=0.85, tol=1e-6, max_iter=100, include_rank=False)
+        self.assertEqual(pr_df.columns, ["package_name", "pagerank"])
+        self.assertEqual(meta["implementation"], "dataframe_iterative_local_checkpoint")
+        self.assertTrue(meta["converged"])
+
+        sp_pr = {r.package_name: r.pagerank for r in pr_df.collect()}
+        G = nx.DiGraph()
+        G.add_nodes_from(nodes)
+        G.add_edges_from(edges)
+        nx_pr = nx.pagerank(G, alpha=0.85, tol=1e-6, max_iter=100)
+        for n in nodes:
+            self.assertAlmostEqual(sp_pr[n], nx_pr[n], places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

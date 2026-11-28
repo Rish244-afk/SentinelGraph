@@ -1,0 +1,51 @@
+{
+  "tier_name": "real_npm_1k",
+  "dataset_type": "REAL",
+  "nodes": 1000,
+  "edges": 2223,
+  "shuffle_partitions": 4,
+  "spark_master": "local[4]",
+  "spark_version": "3.5.9",
+  "operations": {
+    "data_loading_and_prep": {
+      "status": "COMPLETED",
+      "nx_parquet_read_sec": 0.1295,
+      "nx_graph_build_sec": 0.0393,
+      "nx_peak_heap_mb": 1.62,
+      "spark_parquet_read_sec": 7.6362,
+      "spark_df_prep_sec": 6.4735,
+      "total_rss_mb": 583.53,
+      "detail": "Prepared 1000 nodes, 2223 edges"
+    },
+    "in_degree": {
+      "status": "COMPLETED",
+      "nx_algo_sec": 0.0005,
+      "nx_peak_heap_mb": 0.04,
+      "spark_algo_sec": 5.4687,
+      "spark_collect_sec": 1.9242,
+      "total_rss_mb": 644.34,
+      "correctness_passed": true,
+      "correctness_detail": "max_abs_diff=0 across 1000 nodes"
+    },
+    "pagerank": {
+      "status": "COMPLETED",
+      "nx_algo_sec": 0.0862,
+      "nx_peak_heap_mb": 0.51,
+      "spark_algo_sec": 22.8534,
+      "spark_collect_sec": 0.0629,
+      "total_rss_mb": 751.45,
+      "correctness_passed": true,
+      "correctness_detail": "sum_pr=1.000000, spearman_rho=1.000000, iters=6"
+    },
+    "reachability_all_pairs": {
+      "status": "COMPLETED",
+      "nx_algo_sec": 0.1221,
+      "nx_peak_heap_mb": 0.66,
+      "spark_algo_sec": 10.8313,
+      "spark_collect_sec": 4.4501,
+      "total_rss_mb": 817.27,
+      "correctness_passed": true,
+      "correctness_detail": "max_abs_diff=0 across 1000 nodes"
+    }
+  }
+}

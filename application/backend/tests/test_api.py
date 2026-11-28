@@ -350,6 +350,45 @@ def test_predict_package_exposure_canonical_known():
     assert data["ground_truth"]["prediction_matches_actual"] is True
 
 
+def test_security_heuristics_corpus_endpoint():
+    response = client.get("/api/security/heuristics?only_flagged=true&limit=20")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_packages_scanned"] == 1000
+    assert data["flagged_packages_count"] + data["clean_packages_count"] == 1000
+    assert len(data["records"]) <= 20
+    for rec in data["records"]:
+        assert rec["classification"] == "HEURISTIC_REVIEW_INDICATOR"
+        assert "NOT proof of malicious intent" in rec["disclaimer"]
+
+
+def test_security_analyze_manifest_valid_and_malformed():
+    # 1. Valid manifest with lifecycle script & unbounded spec
+    payload = {
+        "manifest_content": (
+            '{"name": "lodahs", "scripts": {"postinstall": "node build.js"}, '
+            '"dependencies": {"chalk": "*"}}'
+        )
+    }
+    resp = client.post("/api/security/analyze-manifest", json=payload)
+    assert resp.status_code == 200
+    res = resp.json()
+    assert res["classification"] == "HEURISTIC_REVIEW_INDICATOR"
+    inds = {i["indicator"] for i in res["indicators"]}
+    assert "NAME_SIMILARITY_TYPOSQUAT_CANDIDATE" in inds
+    assert "LIFECYCLE_SCRIPT_PRESENT" in inds
+    assert "UNBOUNDED_DEPENDENCY_SPEC" in inds
+
+    # 2. Malformed JSON rejected with 400
+    resp_bad = client.post("/api/security/analyze-manifest", json={"manifest_content": "{not-json"})
+    assert resp_bad.status_code == 400
+
+    # 3. Non-object JSON rejected with 400
+    resp_arr = client.post("/api/security/analyze-manifest", json={"manifest_content": "[1, 2, 3]"})
+    assert resp_arr.status_code == 400
+
+
+
 def test_predict_package_exposure_validation_error():
     # Negative dependency count should fail validation
     payload = {

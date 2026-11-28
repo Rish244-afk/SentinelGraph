@@ -1,0 +1,61 @@
+experiment_id,feature_count,model_name,view,decision_threshold,accuracy,precision,recall,f1_score,roc_auc,pr_auc,true_positives,false_positives,true_negatives,false_negatives,training_time_seconds
+E1,11,CatBoost,View A (Default 0.50),0.5,0.7867,0.0,0.0,0.0,0.6663,0.2895,0,2,118,30,0.4772
+E1,11,CatBoost,View B (Tuned tau*=0.27),0.27,0.7067,0.3478,0.5333,0.4211,0.6663,0.2895,16,30,90,14,0.4772
+E1,11,Extra Trees,View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.6418,0.288,0,0,120,30,0.4152
+E1,11,Extra Trees,View B (Tuned tau*=0.22),0.22,0.6333,0.3288,0.8,0.466,0.6418,0.288,24,49,71,6,0.4152
+E1,11,HistGradientBoosting,View A (Default 0.50),0.5,0.7867,0.0,0.0,0.0,0.6779,0.3056,0,2,118,30,0.2768
+E1,11,HistGradientBoosting,View B (Tuned tau*=0.29),0.29,0.7,0.3333,0.5,0.4,0.6779,0.3056,15,30,90,15,0.2768
+E1,11,Gradient Boosting,View A (Default 0.50),0.5,0.7933,0.0,0.0,0.0,0.7149,0.3311,0,1,119,30,0.2031
+E1,11,Gradient Boosting,View B (Tuned tau*=0.29),0.29,0.76,0.4167,0.5,0.4545,0.7149,0.3311,15,21,99,15,0.2031
+E1,11,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.6754,0.3007,0,0,120,30,0.3755
+E1,11,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.25),0.25,0.7,0.3529,0.6,0.4444,0.6754,0.3007,18,33,87,12,0.3755
+E1,11,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.6771,0.3054,0,0,120,30,0.4723
+E1,11,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.21),0.21,0.7,0.3333,0.5,0.4,0.6771,0.3054,15,30,90,15,0.4723
+E2,21,CatBoost,View A (Default 0.50),0.5,0.82,0.7143,0.1667,0.2703,0.7906,0.553,5,2,118,25,0.6502
+E2,21,CatBoost,View B (Tuned tau*=0.41),0.41,0.8333,0.6316,0.4,0.4898,0.7906,0.553,12,7,113,18,0.6502
+E2,21,Extra Trees,View A (Default 0.50),0.5,0.8133,1.0,0.0667,0.125,0.7797,0.4693,2,0,120,28,0.1328
+E2,21,Extra Trees,View B (Tuned tau*=0.30),0.3,0.8133,0.5385,0.4667,0.5,0.7797,0.4693,14,12,108,16,0.1328
+E2,21,HistGradientBoosting,View A (Default 0.50),0.5,0.8,0.5,0.2,0.2857,0.7767,0.4259,6,6,114,24,0.5103
+E2,21,HistGradientBoosting,View B (Tuned tau*=0.29),0.29,0.7533,0.4255,0.6667,0.5195,0.7767,0.4259,20,27,93,10,0.5103
+E2,21,Gradient Boosting,View A (Default 0.50),0.5,0.8133,0.625,0.1667,0.2632,0.8062,0.5237,5,3,117,25,0.6115
+E2,21,Gradient Boosting,View B (Tuned tau*=0.33),0.33,0.8267,0.5714,0.5333,0.5517,0.8062,0.5237,16,12,108,14,0.6115
+E2,21,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.8133,1.0,0.0667,0.125,0.7992,0.5672,2,0,120,28,0.6201
+E2,21,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.38),0.38,0.8267,0.625,0.3333,0.4348,0.7992,0.5672,10,6,114,20,0.6201
+E2,21,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.8,0.0,0.0,0.0,0.7783,0.4256,0,0,120,30,0.799
+E2,21,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.21),0.21,0.7533,0.4255,0.6667,0.5195,0.7783,0.4256,20,27,93,10,0.799
+E3_CLEAN,8,CatBoost,View A (Default 0.50),0.5,0.8933,0.85,0.5667,0.68,0.9672,0.8754,17,3,117,13,0.5062
+E3_CLEAN,8,CatBoost,View B (Tuned tau*=0.27),0.27,0.9133,0.7576,0.8333,0.7937,0.9672,0.8754,25,8,112,5,0.5062
+E3_CLEAN,8,Extra Trees,View A (Default 0.50),0.5,0.8667,0.8571,0.4,0.5455,0.9675,0.8786,12,2,118,18,0.2743
+E3_CLEAN,8,Extra Trees,View B (Tuned tau*=0.25),0.25,0.9067,0.7222,0.8667,0.7879,0.9675,0.8786,26,10,110,4,0.2743
+E3_CLEAN,8,HistGradientBoosting,View A (Default 0.50),0.5,0.9133,0.84,0.7,0.7636,0.9637,0.8746,21,4,116,9,0.2855
+E3_CLEAN,8,HistGradientBoosting,View B (Tuned tau*=0.40),0.4,0.9,0.7778,0.7,0.7368,0.9637,0.8746,21,6,114,9,0.2855
+E3_CLEAN,8,Gradient Boosting,View A (Default 0.50),0.5,0.9067,0.9,0.6,0.72,0.9703,0.8897,18,2,118,12,0.5497
+E3_CLEAN,8,Gradient Boosting,View B (Tuned tau*=0.30),0.3,0.92,0.7647,0.8667,0.8125,0.9703,0.8897,26,8,112,4,0.5497
+E3_CLEAN,8,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.8867,0.8824,0.5,0.6383,0.9675,0.8775,15,2,118,15,0.6981
+E3_CLEAN,8,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.25),0.25,0.9133,0.7297,0.9,0.806,0.9675,0.8775,27,10,110,3,0.6981
+E3_CLEAN,8,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.9133,0.8696,0.6667,0.7547,0.9693,0.8836,20,3,117,10,0.4444
+E3_CLEAN,8,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.32),0.32,0.9,0.7027,0.8667,0.7761,0.9693,0.8836,26,11,109,4,0.4444
+E4_CLEAN,29,CatBoost,View A (Default 0.50),0.5,0.9067,0.8636,0.6333,0.7308,0.9675,0.8727,19,3,117,11,0.4584
+E4_CLEAN,29,CatBoost,View B (Tuned tau*=0.21),0.21,0.9067,0.7,0.9333,0.8,0.9675,0.8727,28,12,108,2,0.4584
+E4_CLEAN,29,Extra Trees,View A (Default 0.50),0.5,0.8733,1.0,0.3667,0.5366,0.9683,0.8909,11,0,120,19,0.3252
+E4_CLEAN,29,Extra Trees,View B (Tuned tau*=0.27),0.27,0.9133,0.7576,0.8333,0.7937,0.9683,0.8909,25,8,112,5,0.3252
+E4_CLEAN,29,HistGradientBoosting,View A (Default 0.50),0.5,0.9067,0.8636,0.6333,0.7308,0.9636,0.8721,19,3,117,11,0.4995
+E4_CLEAN,29,HistGradientBoosting,View B (Tuned tau*=0.16),0.16,0.8533,0.58,0.9667,0.725,0.9636,0.8721,29,21,99,1,0.4995
+E4_CLEAN,29,Gradient Boosting,View A (Default 0.50),0.5,0.9267,0.913,0.7,0.7925,0.9669,0.8866,21,2,118,9,0.536
+E4_CLEAN,29,Gradient Boosting,View B (Tuned tau*=0.16),0.16,0.8733,0.617,0.9667,0.7532,0.9669,0.8866,29,18,102,1,0.536
+E4_CLEAN,29,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.9067,0.9,0.6,0.72,0.9714,0.8833,18,2,118,12,0.7771
+E4_CLEAN,29,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.30),0.3,0.9,0.7419,0.7667,0.7541,0.9714,0.8833,23,8,112,7,0.7771
+E4_CLEAN,29,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.9067,0.9,0.6,0.72,0.9697,0.88,18,2,118,12,0.7091
+E4_CLEAN,29,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.29),0.29,0.8733,0.617,0.9667,0.7532,0.9697,0.88,29,18,102,1,0.7091
+E5_CLEAN,37,CatBoost,View A (Default 0.50),0.5,0.9267,0.913,0.7,0.7925,0.9714,0.891,21,2,118,9,0.8027
+E5_CLEAN,37,CatBoost,View B (Tuned tau*=0.36),0.36,0.92,0.8,0.8,0.8,0.9714,0.891,24,6,114,6,0.8027
+E5_CLEAN,37,Extra Trees,View A (Default 0.50),0.5,0.8667,1.0,0.3333,0.5,0.9694,0.8842,10,0,120,20,0.2203
+E5_CLEAN,37,Extra Trees,View B (Tuned tau*=0.27),0.27,0.9067,0.7353,0.8333,0.7812,0.9694,0.8842,25,9,111,5,0.2203
+E5_CLEAN,37,HistGradientBoosting,View A (Default 0.50),0.5,0.9067,0.8636,0.6333,0.7308,0.9636,0.8721,19,3,117,11,0.6383
+E5_CLEAN,37,HistGradientBoosting,View B (Tuned tau*=0.16),0.16,0.8533,0.58,0.9667,0.725,0.9636,0.8721,29,21,99,1,0.6383
+E5_CLEAN,37,Gradient Boosting,View A (Default 0.50),0.5,0.9267,0.913,0.7,0.7925,0.9669,0.8866,21,2,118,9,0.5869
+E5_CLEAN,37,Gradient Boosting,View B (Tuned tau*=0.16),0.16,0.8733,0.617,0.9667,0.7532,0.9669,0.8866,29,18,102,1,0.5869
+E5_CLEAN,37,CatBoost + Extra Trees (Hybrid),View A (Default 0.50),0.5,0.8933,0.8889,0.5333,0.6667,0.975,0.8994,16,2,118,14,0.9485
+E5_CLEAN,37,CatBoost + Extra Trees (Hybrid),View B (Tuned tau*=0.31),0.31,0.9133,0.7742,0.8,0.7869,0.975,0.8994,24,7,113,6,0.9485
+E5_CLEAN,37,HistGradientBoosting + AdaBoost (Hybrid),View A (Default 0.50),0.5,0.9067,0.9,0.6,0.72,0.9697,0.88,18,2,118,12,0.7378
+E5_CLEAN,37,HistGradientBoosting + AdaBoost (Hybrid),View B (Tuned tau*=0.29),0.29,0.8733,0.617,0.9667,0.7532,0.9697,0.88,29,18,102,1,0.7378

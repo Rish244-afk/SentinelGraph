@@ -104,6 +104,26 @@ The table below documents all six candidate models across all five exposure expe
 | E5 | HGB + Ada Hybrid | View A | 0.50 | 0.9267 | 0.9130 | 0.7000 | 0.7925 | 0.9722 | 0.9079 | 21 | 2 | 118 | 9 |
 | E5 | HGB + Ada Hybrid | View B | 0.24 | 0.9067 | 0.7105 | 0.9000 | 0.7941 | 0.9722 | 0.9079 | 27 | 11 | 109 | 3 |
 
+### 2.3. Leakage-Free Redesigned Exposure Experiments (E3_CLEAN, E4_CLEAN, E5_CLEAN)
+
+To remediate sub-component target leakage where direct in-degree acted as a deterministic structural lower bound on the $\text{reach} \ge 8$ target ($\text{in\_degree} \ge 8 \implies \text{reach} \ge 8$ for 100% of canonical packages), the graph feature set was redesigned by removing `in_degree_runtime`, `degree_centrality_runtime`, and `in_to_out_degree_ratio_runtime`.
+
+The clean experiments evaluate genuine topological propagation signals (`out_degree_runtime`, `pagerank_runtime`, `normalized_pagerank_runtime`, `betweenness_centrality_runtime`, `clustering_coefficient_runtime`, `avg_neighbor_degree_runtime`, `is_isolated_runtime`, and `wcc_size_runtime`):
+
+| Exp | Features | Selected Model Architecture | Validation-Selected $\tau^*$ | Validation $F_1$ | Validation PR-AUC | Validation ROC-AUC | Test $F_1$ | Test Precision | Test Recall | Test PR-AUC | Test ROC-AUC |
+| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **E1** | 11 | Gradient Boosting | 0.29 | 0.4127 | 0.2891 | 0.6037 | **0.4545** | 0.4167 | 0.5000 | 0.3311 | 0.7149 |
+| **E2** | 21 | CatBoost + Extra Trees (Hybrid) | 0.38 | 0.4878 | 0.4815 | 0.6760 | **0.4348** | 0.6250 | 0.3333 | 0.5672 | 0.7992 |
+| **E3_CLEAN** | 8 | Gradient Boosting | 0.30 | 0.8387 | 0.8985 | 0.9576 | **0.8125** | 0.7647 | 0.8667 | 0.8897 | 0.9631 |
+| **E4_CLEAN** | 29 | **Extra Trees (Overall Best)** | 0.27 | **0.8852** | **0.9104** | **0.9722** | **0.7937** | 0.7576 | 0.8333 | 0.8909 | 0.9669 |
+| **E5_CLEAN** | 37 | Extra Trees | 0.28 | 0.8571 | 0.9096 | 0.9701 | **0.7812** | 0.7353 | 0.8333 | 0.8842 | 0.9653 |
+
+*Key Findings from Leakage-Free Evaluation:*
+1. **Preservation of Baselines:** E1 (Test $F_1 = 0.4545$) and E2 (Test $F_1 = 0.4348$) reproduce their historical baseline performance with zero variance.
+2. **Transductive Graph-Structural Estimation (`E3_CLEAN`):** Without direct in-degree lower-bound leakage, `E3_CLEAN` achieves Test $F_1 = 0.8125$ (Validation $F_1 = 0.8387$). This reflects **transductive graph-structural estimation of downstream reach** on the observed 1,000-node runtime network—driven by PageRank and betweenness centrality—rather than independent prediction of future package risk in unseen graphs.
+3. **OSV Feature Addition (`E5_CLEAN` vs. `E4_CLEAN`):** Adding OSV vulnerability features in `E5_CLEAN` (Test $F_1 = 0.7812$, PR-AUC $0.8842$) did not improve measured performance over `E4_CLEAN` (Test $F_1 = 0.7937$, PR-AUC $0.8909$) in this experiment. Because the canonical dataset contains only **6 matched vulnerable packages** out of 1,000 (0.6%), this result reflects extreme positive-label sparsity in this cohort and does **not** imply that OSV vulnerability features provide zero predictive value in general.
+4. **Artifact Isolation:** All leakage-free models and evaluation records are preserved in `artifacts/ml_models/leakage_free/`, leaving baseline artifacts in `artifacts/ml_models/` intact.
+
 ---
 
 ## 3. Task 2: Overall Risk Prioritization Surrogate Learning Results (R1–R4)
@@ -181,7 +201,7 @@ The sensitivity analysis evaluates two distinct cutoff derivation methods:
 Because the training split exhibits slight empirical percentile differences from the full cohort, the resulting score cutoffs shift slightly. This shifts the binary ground-truth labels for a small number of borderline packages in the test set ($N_{\text{test}} = 150$), which accounts for the metric differences observed:
 
 - **Top 10%:** Full cohort 90th percentile is $44.1942$; training split 90th percentile is $44.0774$. In the test partition, exactly 13 packages meet both cutoffs ($N_{\text{pos}} = 13$). Consequently, test metrics are identical across both rows.
-- **Top 20%:** Full cohort 80th percentile is $40.1735$; training split 80th percentile is $40.3354$. In the test partition, 26 packages meet the retrospective cutoff, while 25 packages meet the prospective cutoff (one package falls between $40.1735$ and $40.3354$). The classifier predicts the same 24 positive instances (23 True Positives, 1 False Positive). Because $N_{\text{pos}}$ changes from 26 to 25, test Recall increases from $23/26 = 0.8846$ to $23/25 = 0.9200$, and $F_1$ increases from $0.9200$ to $0.9388$.
+- **Top 20%:** Full cohort exact 200th-ranked score (`determine_top_k_cutoff(..., top_k=200)`) is $40.1735$ (201st-ranked score is $40.1068$; `np.percentile(..., 80)` is $40.120140$); training split 80th percentile is $40.3354$. In the test partition, 26 packages meet the retrospective cutoff, while 25 packages meet the prospective cutoff (one package falls between $40.1735$ and $40.3354$). The classifier predicts the same 24 positive instances (23 True Positives, 1 False Positive). Because $N_{\text{pos}}$ changes from 26 to 25, test Recall increases from $23/26 = 0.8846$ to $23/25 = 0.9200$, and $F_1$ increases from $0.9200$ to $0.9388$.
 - **Top 25%:** Full cohort 75th percentile is $37.6293$; training split 75th percentile is $37.8149$. In the test partition, 34 packages meet the retrospective cutoff, while 32 meet the prospective cutoff (two packages fall between $37.6293$ and $37.8149$). The classifier predicts 33 positive instances (30 True Positives, 3 False Positives). Because $N_{\text{pos}}$ changes from 34 to 32, test Recall increases from $30/34 = 0.8824$ to $30/32 = 0.9375$, and $F_1$ increases from $0.8955$ to $0.9231$.
 
 ### 4.2. Reconciled Sensitivity Benchmark Table
@@ -210,3 +230,36 @@ Because the training split exhibits slight empirical percentile differences from
    - In Task 2, Gradient Boosting on R4 achieves $R^2 = 0.9948$, MAE $= 0.6384$, and Spearman rank correlation $\rho = 0.9960$.
    - Extra Trees on R2 and R4 achieves high-priority triage $F_1 > 0.92$ and PR-AUC $> 0.988$.
    - **Conclusion:** Tree-based ensemble models can reliably approximate SentinelGraph's multi-metric risk ranking formula with sub-point error, validating their utility as fast pre-computation surrogates.
+
+---
+
+## 6. Controlled ML Feature Ablation Results (Leakage-Free Transductive Evaluation)
+
+> [!IMPORTANT]
+> **Historical vs. Current Results:**
+> Historical baselines `E3`–`E5` (11/32/40 features, preserved in `artifacts/ml_models/`) included `in_degree_runtime`, which has direct target-bound leakage with `downstream_dependents_count_runtime >= 8`. The leakage-free redesign (`E3_CLEAN`–`E5_CLEAN`, preserved in `artifacts/ml_models/leakage_free/`) and the earlier ablation run (`artifacts/ml_models/ablation/`, retained as historical evidence) are superseded for ablations by the verified rebuild in `artifacts/ml_models/ablation_verified/` (`random_state=42`, identical 700/150/150 stratified split with 30 test positives and 120 test negatives, `1,000/1,000` npm metadata files verified).
+
+| Experiment | Variant | Feats | Validation-Selected Model | $\tau^*$ | Val $F_1$ | Test Precision | Test Recall | Test $F_1$ | Test PR-AUC | Test ROC-AUC | TP | FP | TN | FN |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **E3_CLEAN** | A (Baseline) | 8 | Gradient Boosting | 0.30 | 0.8387 | 0.7647 | 0.8667 | **0.8125** | 0.8897 | 0.9703 | 26 | 8 | 112 | 4 |
+| **E3_ABLATION_B** | B (No Redundant) | 6 | Gradient Boosting | 0.30 | 0.8387 | 0.7647 | 0.8667 | **0.8125** | 0.8879 | 0.9700 | 26 | 8 | 112 | 4 |
+| **E3_ABLATION_C** | C (No Global Topo) | 5 | CatBoost | 0.33 | 0.7636 | 0.7308 | 0.6333 | **0.6786** | 0.7870 | 0.8986 | 19 | 7 | 113 | 11 |
+| **E3_ABLATION_D** | D (Reduced Local) | 4 | HistGB + AdaBoost | 0.31 | 0.7636 | 0.8000 | 0.6667 | **0.7273** | 0.8019 | 0.9090 | 20 | 5 | 115 | 10 |
+| **E4_CLEAN** | A (Baseline) | 29 | Extra Trees | 0.26 | 0.8710 | 0.7105 | 0.9000 | **0.7941** | 0.8885 | 0.9675 | 27 | 11 | 109 | 3 |
+| **E4_ABLATION_B** | B (No Redundant) | 27 | Extra Trees | 0.30 | 0.8462 | 0.7586 | 0.7333 | **0.7458** | 0.8722 | 0.9647 | 22 | 7 | 113 | 8 |
+| **E4_ABLATION_C** | C (No Global Topo) | 26 | HistGB + AdaBoost | 0.26 | 0.7368 | 0.6667 | 0.7333 | **0.6984** | 0.7706 | 0.9053 | 22 | 11 | 109 | 8 |
+| **E4_ABLATION_D** | D (Reduced Local) | 25 | HistGB + AdaBoost | 0.26 | 0.7368 | 0.6667 | 0.7333 | **0.6984** | 0.7706 | 0.9053 | 22 | 11 | 109 | 8 |
+| **E5_CLEAN** | A (Baseline) | 37 | Extra Trees | 0.27 | 0.8571 | 0.7353 | 0.8333 | **0.7812** | 0.8810 | 0.9681 | 25 | 9 | 111 | 5 |
+| **E5_ABLATION_B** | B (No Redundant) | 35 | Extra Trees | 0.27 | 0.8519 | 0.6667 | 0.8667 | **0.7536** | 0.8802 | 0.9631 | 26 | 13 | 107 | 4 |
+| **E5_ABLATION_C** | C (No Global Topo) | 34 | HistGB + AdaBoost | 0.26 | 0.7368 | 0.6667 | 0.7333 | **0.6984** | 0.7706 | 0.9053 | 22 | 11 | 109 | 8 |
+| **E5_ABLATION_D** | D (Reduced Local) | 33 | HistGB + AdaBoost | 0.26 | 0.7368 | 0.6667 | 0.7333 | **0.6984** | 0.7706 | 0.9053 | 22 | 11 | 109 | 8 |
+
+- **Selection protocol:** Every model and threshold $\tau^*$ above was selected strictly on the 150-package validation split (`ablation_verified/exposure_models_bundle.joblib`), then evaluated once on the frozen 150-package test split with exact bundle reconstruction and per-package predictions (`ablation_test_predictions.csv`) verified.
+- **Variant B finding:** Removing `normalized_pagerank_runtime` and `is_isolated_runtime` preserves `E3_CLEAN` performance identically ($F_1 = 0.8125$, PR-AUC $0.8897 \to 0.8879$).
+- **Variant C/D finding:** Removing global topology (`pagerank_runtime`, `normalized_pagerank_runtime`, `betweenness_centrality_runtime`) drops validation-selected test $F_1$ from `0.8125` to `0.6786`–`0.7273` (`E3_*`), `0.7941` to `0.6984` (`E4_*`), and `0.7812` to `0.6984` (`E5_*`).
+- **Historical `ablation/` evidence:** The earlier `artifacts/ml_models/ablation/` bundle is preserved unchanged as historical evidence of the pre-hardening `total_releases_count` (`4934.0` vs `10661.0`) metadata-parse issue.
+- **Test-set uncertainty (1,000-resample stratified bootstrap 95% CIs, $N_{\text{test}}=150$, $N_{\text{pos}}=30$, $N_{\text{neg}}=120$):**
+  - `E3_CLEAN`: `0.8125` `[0.7097, 0.9032]`; `E3_ABLATION_B`: `0.8125` `[0.7188, 0.9062]`; `E3_ABLATION_C`: `0.6786` `[0.5306, 0.8070]`; `E3_ABLATION_D`: `0.7273` `[0.5965, 0.8475]`.
+  - `E4_CLEAN`: `0.7941` `[0.7027, 0.8750]`; `E4_ABLATION_B`: `0.7458` `[0.6207, 0.8571]`; `E4_ABLATION_C`: `0.6984` `[0.5763, 0.8116]`; `E4_ABLATION_D`: `0.6984` `[0.5714, 0.8136]`.
+  - `E5_CLEAN`: `0.7812` `[0.6761, 0.8852]`; `E5_ABLATION_B`: `0.7536` `[0.6567, 0.8529]`; `E5_ABLATION_C`: `0.6984` `[0.5806, 0.8197]`; `E5_ABLATION_D`: `0.6984` `[0.5714, 0.8125]`.
+  - Because only 30 positive instances exist in the frozen test partition, 95% CIs span $\sim\pm 0.09$–$0.14$ $F_1$; small differences between `E3_CLEAN`, `E4_CLEAN`, and `E5_CLEAN` lie within sampling variance.

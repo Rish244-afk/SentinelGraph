@@ -70,7 +70,7 @@ Structural network metrics derived purely from topology without vulnerability co
 | `in_degree` | integer | Count of direct incoming edges (packages directly depending on this package). |
 | `out_degree` | integer | Count of direct outgoing edges (packages this package depends upon). |
 | `pagerank` | float | PageRank centrality score ($d=0.85$). |
-| `downstream_dependents_count` | integer | Total unique reachable nodes discovered via reverse BFS. |
+| `downstream_dependents_count` | integer | Total unique reachable nodes discovered via reverse BFS (strictly excluding the source node itself). |
 | `downstream_reach_depth` | integer | Maximum BFS hop distance reached in the reverse graph. |
 
 ---
@@ -85,8 +85,8 @@ Unified record synthesizing structural importance, downstream blast radius, and 
 | `queried_version` | string | Concrete observed version evaluated. |
 | `structural_metrics` | GraphNodeMetrics | Sub-object containing structural metrics. |
 | `vulnerability_result`| VulnerabilityQueryResult| Sub-object containing vulnerability query outcome. |
-| `normalized_pagerank`| float [0.0, 1.0] | Min-max scaled PageRank score. |
-| `normalized_downstream_impact` | float [0.0, 1.0] | Min-max scaled downstream reach count. |
+| `normalized_pagerank`| float [0.0, 1.0] | Legacy min-max scaled PageRank score (distinct from Phase 4.2 tie-aware fractional percentile rank `M4 = m4_pagerank_pct_score` used in `M5` and `M7`). |
+| `normalized_downstream_impact` | float [0.0, 1.0] | Legacy min-max scaled downstream reach count (distinct from Phase 4.2 tie-aware fractional percentile rank `M3 = m3_downstream_reach_pct_score` used in `M5` and `M7`). |
 | `normalized_vulnerability_severity`| float [0.0, 1.0] | Quantified advisory severity (Critical=1.0, High=0.75, Mod=0.5, Low=0.25, None=0.0). |
 | `composite_priority_score` | float [0.0, 1.0] | Linear combination of normalized features weighted by config weights. |
 | `prioritization_rationale` | string | Human-readable attribution string explaining the primary risk drivers. |

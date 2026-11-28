@@ -1,0 +1,21 @@
+tier_name,dataset_type,nodes,edges,partitions,operation,status,nx_time_sec,spark_time_sec,nx_peak_heap_mb,total_rss_mb,correctness_passed,correctness_detail
+real_npm_1k,REAL,1000,2223,4,ingest_load,COMPLETED,0.2496,9.2362,1.45,638.29,,"Loaded 1000 nodes, 2223 edges"
+real_npm_1k,REAL,1000,2223,4,in_degree,COMPLETED,0.0004,2.951,0.04,743.71,True,max_abs_diff=0 across 1000 nodes
+real_npm_1k,REAL,1000,2223,4,pagerank,COMPLETED,0.0265,34.3132,0.51,812.05,True,"sum_pr=1.000000, spearman_rho=1.000000"
+real_npm_1k,REAL,1000,2223,4,reachability_all_pairs,COMPLETED,0.0393,16.8551,0.73,820.77,True,max_abs_diff=0 across 1000 nodes
+synthetic_1k,SYNTHETIC,1000,2223,4,ingest_load,COMPLETED,0.0552,0.643,0.93,807.4,,"Loaded 1000 nodes, 2223 edges"
+synthetic_1k,SYNTHETIC,1000,2223,4,in_degree,COMPLETED,0.0002,1.0355,0.04,800.69,True,max_abs_diff=0 across 1000 nodes
+synthetic_1k,SYNTHETIC,1000,2223,4,pagerank,COMPLETED,0.0205,40.1819,0.49,850.04,True,"sum_pr=1.000000, spearman_rho=1.000000"
+synthetic_1k,SYNTHETIC,1000,2223,4,reachability_all_pairs,COMPLETED,0.0481,16.8652,0.77,847.05,True,max_abs_diff=0 across 1000 nodes
+synthetic_10k,SYNTHETIC,10000,22230,4,ingest_load,COMPLETED,0.2258,0.7207,9.1,820.45,,"Loaded 10000 nodes, 22230 edges"
+synthetic_10k,SYNTHETIC,10000,22230,4,in_degree,COMPLETED,0.0046,1.0076,0.3,852.98,True,max_abs_diff=0 across 10000 nodes
+synthetic_10k,SYNTHETIC,10000,22230,4,pagerank,COMPLETED,0.2776,38.4748,5.05,923.52,True,"sum_pr=1.000000, spearman_rho=1.000000"
+synthetic_10k,SYNTHETIC,10000,22230,4,reachability_all_pairs,COMPLETED,1.4552,18.2815,7.3,1067.66,True,max_abs_diff=0 across 10000 nodes
+synthetic_100k,SYNTHETIC,100000,222300,8,ingest_load,COMPLETED,2.6642,0.8244,96.06,1129.48,,"Loaded 100000 nodes, 222300 edges"
+synthetic_100k,SYNTHETIC,100000,222300,8,in_degree,COMPLETED,0.0564,3.3777,5.5,1307.01,True,"cnt=100000/100000, sum=222300/222300, max=3617/3617, top100_diff=0"
+synthetic_100k,SYNTHETIC,100000,222300,8,pagerank,SKIPPED,,,,,,Skipped due to driver-broadcast memory/time limit on single-node local[*] at this scale
+synthetic_100k,SYNTHETIC,100000,222300,8,reachability_all_pairs,SKIPPED,,,,,,O(V * (V + E)) all-pairs BFS exceeds single-workstation compute budget at >= 100K nodes
+synthetic_1m,SYNTHETIC,1000000,2223000,16,ingest_load,NX_MEMORY_ERROR,,1.1516,,1396.65,,MemoryError: 
+synthetic_1m,SYNTHETIC,1000000,2223000,16,in_degree,FAILED_RESOURCE_LIMIT,,,,467.0,False,PySpark failed: ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it
+synthetic_1m,SYNTHETIC,1000000,2223000,16,pagerank,SKIPPED,,,,,,Skipped due to driver-broadcast memory/time limit on single-node local[*] at this scale
+synthetic_1m,SYNTHETIC,1000000,2223000,16,reachability_all_pairs,SKIPPED,,,,,,O(V * (V + E)) all-pairs BFS exceeds single-workstation compute budget at >= 100K nodes

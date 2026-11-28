@@ -758,6 +758,95 @@ def run_scoring_pipeline(
     return summary_data
 
 
+def analyze_graph_collinearity_and_alternatives(
+    metrics_records: Sequence[Dict[str, Any]],
+    scored_records: Optional[Sequence[Dict[str, Any]]] = None,
+    alpha: float = DEFAULT_M7_ALPHA,
+    top_k: int = 200,
+) -> Dict[str, Any]:
+    """Quantify M2/M3/M4 collinearity and experimentally evaluate alternative M5/M7 formulations.
+
+    Preserves the canonical M1-M8 scoring outputs while providing an empirical diagnostic
+    comparing alternative graph composite formulations against baseline M7.
+    """
+    from scipy.stats import kendalltau, pearsonr, spearmanr
+
+    valid_metrics = [
+        r for r in metrics_records
+        if str(r.get("vulnerability_assessment_status", "")).strip().upper() != "QUERY_FAILED"
+    ]
+    if scored_records is None:
+        scored_records = calculate_prioritization_scores(valid_metrics, alpha=alpha)
+
+    scores_by_pkg = {str(r["package_name"]): r for r in scored_records}
+    ordered_metrics = [r for r in valid_metrics if str(r["package_name"]) in scores_by_pkg]
+
+    m1 = [float(scores_by_pkg[r["package_name"]]["m1_vuln_severity_score"]) for r in ordered_metrics]
+    m2 = [float(scores_by_pkg[r["package_name"]]["m2_graph_pagerank_score"]) for r in ordered_metrics]
+    m3 = [float(scores_by_pkg[r["package_name"]]["m3_graph_indegree_score"]) for r in ordered_metrics]
+    m4 = [float(scores_by_pkg[r["package_name"]]["m4_graph_reach_score"]) for r in ordered_metrics]
+    m5 = [float(scores_by_pkg[r["package_name"]]["m5_graph_composite_score"]) for r in ordered_metrics]
+    m7 = [float(scores_by_pkg[r["package_name"]]["m7_combined_additive_score"]) for r in ordered_metrics]
+
+    indeg_raw = [float(r["in_degree_runtime"]) for r in ordered_metrics]
+    reach_raw = [float(r["downstream_dependents_count_runtime"]) for r in ordered_metrics]
+    excess_raw = [max(0.0, rc - ind) for rc, ind in zip(reach_raw, indeg_raw)]
+    m_excess = calculate_percentile_scores(excess_raw, descending=True)
+
+    def _corr_pair(a: Sequence[float], b: Sequence[float]) -> Dict[str, float]:
+        return {
+            "pearson_r": round(float(pearsonr(a, b)[0]), 6),
+            "spearman_rho": round(float(spearmanr(a, b)[0]), 6),
+            "kendall_tau": round(float(kendalltau(a, b)[0]), 6),
+        }
+
+    n = len(ordered_metrics)
+    k = min(top_k, n)
+    base_top_k = {
+        ordered_metrics[i]["package_name"]
+        for i in sorted(range(n), key=lambda idx: (-m7[idx], ordered_metrics[idx]["package_name"]))[:k]
+    }
+
+    alternatives_g = {
+        "baseline_m5": m5,
+        "drop_m3": [(p + rc) / 2.0 for p, rc in zip(m2, m4)],
+        "transitive_excess": [(p + ind + ex) / 3.0 for p, ind, ex in zip(m2, m3, m_excess)],
+        "max_exposure": [(p + max(ind, rc)) / 2.0 for p, ind, rc in zip(m2, m3, m4)],
+        "reweighted_pagerank": [0.5 * p + 0.25 * ind + 0.25 * rc for p, ind, rc in zip(m2, m3, m4)],
+        "reach_only": m4,
+    }
+
+    alternative_results: Dict[str, Any] = {}
+    for name, g_vals in alternatives_g.items():
+        m7_alt = [alpha * v + (1.0 - alpha) * g for v, g in zip(m1, g_vals)]
+        alt_top_k = {
+            ordered_metrics[i]["package_name"]
+            for i in sorted(range(n), key=lambda idx: (-m7_alt[idx], ordered_metrics[idx]["package_name"]))[:k]
+        }
+        overlap = len(base_top_k & alt_top_k)
+        union = len(base_top_k | alt_top_k)
+        alternative_results[name] = {
+            "spearman_vs_baseline_m7": round(float(spearmanr(m7, m7_alt)[0]), 6),
+            "pearson_vs_baseline_m7": round(float(pearsonr(m7, m7_alt)[0]), 6),
+            "top_k_overlap": overlap,
+            "top_k_size": k,
+            "top_k_jaccard": round(overlap / float(union) if union else 1.0, 4),
+        }
+
+    return {
+        "population_size": n,
+        "correlations": {
+            "m3_vs_m4": _corr_pair(m3, m4),
+            "m2_vs_m3": _corr_pair(m2, m3),
+            "m2_vs_m4": _corr_pair(m2, m4),
+            "m3_vs_m_excess": _corr_pair(m3, m_excess),
+            "m4_vs_m_excess": _corr_pair(m4, m_excess),
+            "m2_vs_m_excess": _corr_pair(m2, m_excess),
+        },
+        "alternative_formulations": alternative_results,
+    }
+
+
 if __name__ == "__main__":
     from config.loader import get_project_root
     logging.basicConfig(level=logging.INFO, format="[%(asctime)s] [%(levelname)s] [%(name)s]: %(message)s")

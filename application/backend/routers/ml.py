@@ -45,6 +45,9 @@ EXPOSURE_RESEARCH_METADATA_JSON = ARTIFACTS_ML_DIR / "exposure_model_metadata.js
 EXPOSURE_RESEARCH_SCHEMA_JSON = ARTIFACTS_ML_DIR / "exposure_feature_schema.json"
 SIX_MODELS_JSON_PATH = ARTIFACTS_ML_DIR / "six_model_metrics.json"
 HISTORICAL_METRICS_CSV_PATH = REPO_ROOT / "artifacts" / "ml_experiments" / "all_model_metrics.csv"
+ABLATION_VERIFIED_SUMMARY_JSON = ARTIFACTS_ML_DIR / "ablation_verified" / "ablation_summary.json"
+ABLATION_VERIFIED_METRICS_JSON = ARTIFACTS_ML_DIR / "ablation_verified" / "exposure_experiments_metrics.json"
+LEAKAGE_FREE_METRICS_JSON = ARTIFACTS_ML_DIR / "leakage_free" / "exposure_experiments_metrics.json"
 
 # Task 2 Artifacts
 RISK_EXPERIMENTS_JSON = ARTIFACTS_ML_DIR / "risk_experiments_metrics.json"
@@ -191,6 +194,56 @@ def get_exposure_experiments() -> Dict[str, Any]:
         "selected_model": metadata.get("selected_model"),
         "selected_experiment": metadata.get("selected_experiment"),
         "metadata": metadata,
+        "metrics": metrics,
+    }
+
+
+@router.get("/api/ml/exposure/ablation-verified")
+@router.get("/ml/exposure/ablation-verified")
+def get_verified_ablation_experiments() -> Dict[str, Any]:
+    """Retrieve verified leakage-reduced ablation results from artifacts/ml_models/ablation_verified/."""
+    summary = load_json_file(ABLATION_VERIFIED_SUMMARY_JSON, "Verified ablation summary")
+    metrics = load_json_file(ABLATION_VERIFIED_METRICS_JSON, "Verified ablation metrics")
+    lf_metrics = load_json_file(LEAKAGE_FREE_METRICS_JSON, "Leakage-free baseline metrics")
+
+    # E1/E2 validation-selected baselines from leakage_free (Gradient Boosting tau*=0.31, CatBoost+ET tau*=0.25)
+    e1_rec = next((r for r in lf_metrics if r["experiment_id"] == "E1" and r["model_name"] == "Gradient Boosting" and "View B" in r["view"]), None)
+    e2_rec = next((r for r in lf_metrics if r["experiment_id"] == "E2" and r["model_name"] == "CatBoost + Extra Trees (Hybrid)" and "View B" in r["view"]), None)
+
+    best_by_exp = summary.get("best_by_experiment", {})
+    clean_cards = []
+    if e1_rec:
+        clean_cards.append({
+            "id": "E1", "filterId": "E1", "name": "Manifest Baseline", "feats": "11 feats",
+            "f1": f"{e1_rec['f1_score']:.4f}", "prauc": f"{e1_rec['pr_auc']:.4f}",
+            "roc": f"{e1_rec['roc_auc']:.4f}", "highlight": False,
+        })
+    if e2_rec:
+        clean_cards.append({
+            "id": "E2", "filterId": "E2", "name": "Enhanced Metadata", "feats": "21 feats",
+            "f1": f"{e2_rec['f1_score']:.4f}", "prauc": f"{e2_rec['pr_auc']:.4f}",
+            "roc": f"{e2_rec['roc_auc']:.4f}", "highlight": False,
+        })
+    for cid, label, fid, hl in [
+        ("E3_CLEAN", "Graph-Aware (Clean)", "E3", True),
+        ("E4_CLEAN", "Metadata + Graph (Clean)", "E4", False),
+        ("E5_CLEAN", "Full + Vuln (Clean)", "E5", False),
+    ]:
+        if cid in best_by_exp:
+            t = best_by_exp[cid]["untouched_test_metrics"]
+            clean_cards.append({
+                "id": cid, "filterId": fid, "name": label,
+                "feats": f"{best_by_exp[cid]['feature_count']} feats",
+                "f1": f"{t['f1_score']:.4f}", "prauc": f"{t['pr_auc']:.4f}",
+                "roc": f"{t['roc_auc']:.4f}", "highlight": hl,
+            })
+
+    return {
+        "source": "artifacts/ml_models/ablation_verified/",
+        "selection_protocol": summary.get("selection_protocol"),
+        "metadata_verification": summary.get("metadata_verification", {}).get("status_counts"),
+        "clean_cards": clean_cards,
+        "best_by_experiment": best_by_exp,
         "metrics": metrics,
     }
 

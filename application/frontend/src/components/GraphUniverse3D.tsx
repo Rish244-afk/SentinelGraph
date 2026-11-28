@@ -49,6 +49,17 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
   const [hoveredNode, setHoveredNode] = useState<{ name: string; in_deg: number; pr: number; is_pos: boolean } | null>(null);
   const [highlightFilter, setHighlightFilter] = useState<"all" | "dependencies" | "dependents">("all");
 
+  // Dynamic counts for displayed graph
+  const displayedVulnerableCount = useMemo(() => {
+    if (!graphData?.nodes) return 0;
+    return graphData.nodes.filter((n) => n.is_positive).length;
+  }, [graphData]);
+
+  const displayedHubCount = useMemo(() => {
+    if (!graphData?.nodes) return 0;
+    return graphData.nodes.filter((n) => n.in_degree >= 18).length;
+  }, [graphData]);
+
   // Load Graph Data
   useEffect(() => {
     setLoading(true);
@@ -160,7 +171,7 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
       const theta = 2 * Math.PI * u2;
 
       let baseScale = Math.max(2.2, Math.min(8.5, 1.8 + Math.log(n.in_degree + 1) * 2.2));
-      if (n.is_positive) baseScale = 8.0;
+      if (n.is_positive) baseScale = Math.max(8.0, baseScale);
       if (n.id === selectedPackage) baseScale = 11.0;
 
       nodeMap.set(n.id, {
@@ -259,11 +270,14 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
       if (selectedPackage) {
         if (isSelected) {
           mat = new THREE.MeshStandardMaterial({
-            color: 0x4338CA,
+            color: entry.node.is_positive ? 0xDC2626 : 0x4338CA,
             roughness: 0.15,
             metalness: 0.30,
-            emissive: 0x312E81,
+            emissive: entry.node.is_positive ? 0x991B1B : 0x312E81,
           });
+        } else if (entry.node.is_positive) {
+          // Priority Rule: Verified vulnerability always retains red threat styling
+          mat = matThreat;
         } else if (highlightFilter === "dependencies") {
           mat = isDep ? matDepOut : matDim;
         } else if (highlightFilter === "dependents") {
@@ -271,13 +285,17 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
         } else {
           if (isDep) mat = matDepOut;
           else if (isIn) mat = matDepIn;
-          else if (entry.node.is_positive) mat = matThreat;
           else mat = matDim;
         }
       } else {
-        if (entry.node.is_positive) mat = matThreat;
-        else if (entry.node.in_degree >= 18) mat = matHub;
-        else mat = matNormal;
+        // Priority Rule: Verified vulnerability takes absolute precedence over structural hub
+        if (entry.node.is_positive) {
+          mat = matThreat;
+        } else if (entry.node.in_degree >= 18) {
+          mat = matHub;
+        } else {
+          mat = matNormal;
+        }
       }
 
       const mesh = new THREE.Mesh(sphereGeo, mat);
@@ -291,8 +309,8 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
       if (isSelected) {
         const torusGeo = new THREE.TorusGeometry(entry.scale * 1.5, 0.35, 12, 36);
         const torusMat = new THREE.MeshStandardMaterial({
-          color: 0x4F46E5,
-          emissive: 0x312E81,
+          color: entry.node.is_positive ? 0xEF4444 : 0x4F46E5,
+          emissive: entry.node.is_positive ? 0x991B1B : 0x312E81,
           roughness: 0.15,
           metalness: 0.30,
         });
@@ -300,6 +318,20 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
         torusMesh.position.set(entry.x, entry.y, entry.z);
         torusMesh.rotation.x = Math.PI / 3;
         scene.add(torusMesh);
+      }
+
+      // Dual visual indicator for structural hubs that are also verified vulnerable
+      if (entry.node.is_positive && entry.node.in_degree >= 18) {
+        const hubRingGeo = new THREE.RingGeometry(entry.scale * 1.25, entry.scale * 1.45, 32);
+        const hubRingMat = new THREE.MeshBasicMaterial({
+          color: 0x4F46E5,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.85,
+        });
+        const hubRing = new THREE.Mesh(hubRingGeo, hubRingMat);
+        hubRing.position.set(entry.x, entry.y, entry.z);
+        scene.add(hubRing);
       }
     });
 
@@ -568,13 +600,13 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
 
             {/* Legend Overlay */}
             <div className="pointer-events-auto bg-white/95 backdrop-blur-md border border-[#E2E8F0] px-3 py-1.5 rounded-xl text-[10px] font-mono text-[#475569] flex items-center gap-3 shadow-md">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-red-600 ring-2 ring-red-100" /> Verified Vuln (6)
+              <span className="flex items-center gap-1.5" title="Packages with verified semantic version OSV vulnerability matches in the current graph view">
+                <span className="w-2 h-2 rounded-full bg-red-600 ring-2 ring-red-100" /> Verified Vuln ({displayedVulnerableCount})
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-indigo-600 ring-2 ring-indigo-100" /> Structural Hub (≥18)
+              <span className="flex items-center gap-1.5" title="Packages with runtime in-degree >= 18 (architectural hubs)">
+                <span className="w-2 h-2 rounded-full bg-indigo-600 ring-2 ring-indigo-100" /> Structural Hub (≥18) ({displayedHubCount})
               </span>
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5" title="Standard packages in dependency network">
                 <span className="w-2 h-2 rounded-full bg-slate-500 ring-2 ring-slate-100" /> Standard Package
               </span>
             </div>
@@ -614,9 +646,14 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
           {/* Hover Tooltip Card */}
           {hoveredNode && (
             <div className="absolute bottom-12 left-4 z-20 pointer-events-none bg-white/95 backdrop-blur-md border border-indigo-200 p-2.5 rounded-xl text-xs font-mono shadow-xl space-y-1 animate-fadeIn">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="font-bold text-[#172033] text-sm">{hoveredNode.name}</span>
                 {hoveredNode.is_pos && <span className="badge badge-threat text-[9px]">VULNERABLE</span>}
+                {hoveredNode.in_deg >= 18 && (
+                  <span className="badge bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9px]">
+                    STRUCTURAL HUB
+                  </span>
+                )}
               </div>
               <div className="text-[11px] text-[#64748B] flex items-center gap-3">
                 <span>In-Degree: <strong className="text-[#172033]">{hoveredNode.in_deg}</strong></span>
@@ -648,9 +685,16 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
                     <tr key={n.id} className={n.id === selectedPackage ? "bg-indigo-50/70" : ""}>
                       <td className="font-mono font-medium text-[#172033]">{n.name}</td>
                       <td>
-                        <span className={`badge ${n.is_positive ? "badge-threat" : "badge-neutral"}`}>
-                          {n.status}
-                        </span>
+                        <div className="flex flex-wrap gap-1 items-center">
+                          <span className={`badge ${n.is_positive ? "badge-threat" : "badge-neutral"}`}>
+                            {n.status}
+                          </span>
+                          {n.in_degree >= 18 && (
+                            <span className="badge bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9px]">
+                              HUB
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="font-mono text-[#172033]">{n.in_degree}</td>
                       <td className="font-mono text-[#172033]">{n.out_degree}</td>
@@ -715,13 +759,19 @@ export const GraphUniverse3D: React.FC<GraphUniverse3DProps> = ({
                   <span className="font-bold text-[#172033] text-base font-mono break-all">
                     {packageDetail.package_name}
                   </span>
-                  <span
-                    className={`badge shrink-0 ${
-                      packageDetail.status === "MATCHED_VULNERABILITY" ? "badge-threat" : "badge-neutral"
-                    }`}
-                  >
-                    {packageDetail.status}
-                  </span>
+                  <div className="flex flex-wrap gap-1 items-center justify-end">
+                    {packageDetail.status === "MATCHED_VULNERABILITY" && (
+                      <span className="badge badge-threat shrink-0">VULNERABLE</span>
+                    )}
+                    {packageDetail.dependents_count >= 18 && (
+                      <span className="badge bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+                        STRUCTURAL HUB
+                      </span>
+                    )}
+                    {packageDetail.status !== "MATCHED_VULNERABILITY" && packageDetail.dependents_count < 18 && (
+                      <span className="badge badge-neutral shrink-0">{packageDetail.status}</span>
+                    )}
+                  </div>
                 </div>
                 <div className="text-[11px] font-mono text-[#64748B] flex items-center gap-2">
                   <span>v{packageDetail.version}</span>

@@ -38,13 +38,16 @@ To isolate the incremental value of distinct feature classes, Task 1 evaluates f
 | :---: | :--- | :---: | :--- |
 | **E1** | Baseline Manifest | 11 | Historical baseline features derived from `package.json` (direct/dev/peer/optional dependency counts, ratios, scope flag, major version, SemVer prerelease flag, name length, hyphen flag). |
 | **E2** | Enhanced Metadata | 21 | Rich metadata capturing SemVer components (major, minor, patch, zero-major, strict prerelease), total release count, package name morphology (length, scope, hyphen, numeric, word segment count), dependency specification diversity (caret, tilde, exact, wildcard counts, diversity score), and capability flags (`has_engines`, `has_bin`, `has_funding`, declared-to-name ratio). |
-| **E3** | Graph Structural | 11 | Pure topological network features computed over the runtime dependency graph ($G$): in-degree, out-degree, degree centrality, PageRank, normalized PageRank, betweenness centrality, clustering coefficient, average neighbor degree, in-to-out degree ratio, isolated flag, and weakly connected component (WCC) size. |
+| **E3** | Graph Structural (Historical Baseline) | 11 | Pure topological network features computed over the runtime dependency graph ($G$): in-degree, out-degree, degree centrality, PageRank, normalized PageRank, betweenness centrality, clustering coefficient, average neighbor degree, in-to-out degree ratio, isolated flag, and weakly connected component (WCC) size. *(Note: Features including direct in-degree act as mathematical lower bounds on the reach >= 8 target).* |
 | **E4** | Combined Metadata + Graph | 32 | Joint representation uniting Enhanced Metadata (21) and Graph Structural features (11). |
 | **E5** | Combined Full Feature Set | 40 | Comprehensive representation uniting Enhanced Metadata (21), Graph Structural features (11), and OSV Vulnerability features (8: advisory count, critical/high/medium/low severity counts, mean CVSS, max CVSS, active vulnerability flag). |
+| **E3_CLEAN** | Leakage-Free Graph Structural | 8 | Redesigned topological features removing direct in-degree lower bounds (`out_degree_runtime`, `pagerank_runtime`, `normalized_pagerank_runtime`, `betweenness_centrality_runtime`, `clustering_coefficient_runtime`, `avg_neighbor_degree_runtime`, `is_isolated_runtime`, `wcc_size_runtime`). |
+| **E4_CLEAN** | Leakage-Free Metadata + Graph | 29 | Joint representation uniting Enhanced Metadata (21) and Leakage-Free Graph Structural features (8). |
+| **E5_CLEAN** | Leakage-Free Full Feature Set | 37 | Comprehensive representation uniting Enhanced Metadata (21), Leakage-Free Graph Structural (8), and OSV Vulnerability features (8). |
 
 > [!NOTE]
-> **Interpretation of Vulnerability Feature Addition (E5 vs. E4):**
-> In the evaluated exposure experiments, adding the available OSV features did not produce measurable predictive improvement. This finding demonstrates that for this cohort and feature set, public vulnerability records did not enhance predictive accuracy for dependency reach beyond the topological features already present in E4. This observation reflects the specific empirical findings of the experiment and does not imply universal statistical, causal, or structural independence between vulnerabilities and exposure.
+> **Interpretation of Vulnerability Feature Addition (E5 vs. E4 and E5_CLEAN vs. E4_CLEAN):**
+> In both the historical baseline experiments (E5 vs. E4) and the leakage-free redesigned experiments (E5_CLEAN vs. E4_CLEAN), adding the available OSV features did not improve measured predictive performance in this experiment. Because the canonical cohort contains only 6 matched vulnerable packages out of 1,000 (0.6%), this outcome reflects extreme label sparsity in this dataset and does not support concluding that OSV features provide zero predictive value in general or that vulnerability and exposure are structurally independent.
 
 ---
 
@@ -172,7 +175,7 @@ sequenceDiagram
 > [!IMPORTANT]
 > **Clarification on Classification Threshold Selection:**
 > The method employed in SentinelGraph is **validation-only classification threshold selection**, where the operational decision threshold $\tau^*$ for binary classification is chosen based on validation $F_1$ optimization across a grid of candidate cutoffs. This method tunes the binary classification decision boundary.
-> 
+>
 > SentinelGraph does **not** perform probability calibration (such as Platt scaling / logistic calibration or isotonic regression). Predicted probabilities produced by tree ensemble models via `.predict_proba()` represent raw ensemble scores and are not claimed to be calibrated empirical posterior probabilities.
 
 #### Mathematical Threshold Selection Rule
@@ -192,16 +195,37 @@ SentinelGraph explicitly documents the transductive nature of its graph topologi
 
 > [!WARNING]
 > **Transductive Graph Feature Status:**
-> Graph-aware topological features (in-degree, out-degree, PageRank, betweenness centrality, clustering coefficient, WCC size) in feature sets E3, E4, E5, R2, and R4 were computed over the observed 1,000-node canonical dependency network. Consequently, these features represent the relative structural position of packages within the observed ecosystem snapshot (transductive learning setting).
-> 
+> Graph-aware topological features (out-degree, PageRank, betweenness centrality, clustering coefficient, average neighbor degree, WCC size, and—in historical baselines—in-degree) in feature sets E3, E4, E5, E3_CLEAN, E4_CLEAN, E5_CLEAN, their ablation variants (`E3_ABLATION_*`–`E5_ABLATION_*`), R2, and R4 were computed over the observed 1,000-node canonical dependency network. Consequently, these experiments evaluate **transductive graph-structural estimation** of downstream reach on the observed ecosystem snapshot rather than inductive cold-start generalization to unobserved external packages.
+>
 > Inductive generalization to completely unobserved, newly published packages without linking them into the existing dependency graph is **not claimed**. To predict exposure for a novel package inductively, the package must first be linked into the dependency graph and its local structural metrics recomputed.
+>
+> **OSV Vulnerability Matching vs. Graph Exposure:**
+> OSV advisory matching (6 matched vulnerable packages in the 1,000-package corpus) and structural graph exposure are distinct dimensions. Adding OSV features in `E5` / `E5_CLEAN` did not improve measured exposure-prediction performance in this cohort; this reflects the empirical experiment and sparse OSV coverage rather than universal independence.
+>
+> **Metadata Extraction Integrity (`ablation_verified/`):**
+> Raw npm metadata extraction (`FeatureExtractor._get_npm_metadata`) explicitly distinguishes parsed metadata (`ok`, `1,000/1,000` in the verified corpus), missing files (`missing`), invalid JSON (`invalid_json`), and I/O or memory failures (`resource_error`), raising an error rather than silently substituting fallback release counts. The verified ablation rebuild is stored in `artifacts/ml_models/ablation_verified/`.
 
 ---
 
-## 6. Formula Surrogate Status Disclosure
+## 6. Verified $M_1$–$M_8$ Scoring Formulas & Empirical $M_7$ Distribution
+
+SentinelGraph's deterministic prioritization scoring (`src/scoring/risk_prioritizer.py`) computes:
+- **$M_1$ ($S_{\text{vuln}} \in [0, 1]$):** Weighted vulnerability severity score from OSV advisories.
+- **$M_2, M_3, M_4$:** Tie-aware fractional percentile ranks (`calculate_percentile_scores`) in $[0, 1]$ for `pagerank` (`m2_graph_pagerank_score`), `in_degree` (`m3_graph_indegree_score`), and `downstream_dependents_count` / reach (`m4_graph_reach_score`), respectively (`418/1,000` packages tied at `0` in-degree and `418/1,000` tied at `0` reach receive `M3 = M4 = 0.208709`; maximum values receive `1.0`).
+- **$M_5$ ($S_{\text{graph}} \in [0, 1]$):** Composite graph exposure score $M_5 = (M_2 + M_3 + M_4) / 3$.
+- **$M_6$:** Multiplicative interaction score $M_6 = M_1 (1 + M_5)$.
+- **$M_7$:** Additive combined prioritization score $M_7 = 0.5 \, S_{\text{vuln}} + 0.5 \, M_5$ (scaled to $[0, 100]$ as $100 \times M_7$ in ML surrogate experiments).
+- **$M_8$:** Rank-averaged composite across metrics.
+
+**Empirical $M_7$ Cohort Facts ($N = 1,000$):**
+- **Zero-vulnerability dominance:** $994 / 1,000$ packages have $S_{\text{vuln}} = 0$, with $100 \times M_7 \in [10.4354, 49.8999]$.
+- **Top-20% composition:** Within the Top 200 packages ($100 \times M_7 \ge 40.1735$), $194 / 200$ packages have $S_{\text{vuln}} = 0$, meaning Top-20% prioritization is predominantly driven by $S_{\text{graph}} = M_5$ when OSV advisories are absent.
+- **Exact Top-20% cutoff (`40.1735`):** Computed via `determine_top_k_cutoff(..., top_k=200)` as the exact 200th-ranked score (`40.173500`; 201st-ranked score is `40.106800`), which differs slightly from `np.percentile(..., 80) = 40.120140`.
+
+## 7. Formula Surrogate Status Disclosure
 
 > [!IMPORTANT]
 > **Formula Surrogate Semantics:**
 > Task 2 evaluates the ability of machine learning models to act as an algorithmic surrogate for SentinelGraph's deterministic $M_7$ risk prioritization formula ($M_7 = 0.5 S_{\text{vuln}} + 0.5 S_{\text{graph}}$).
-> 
+>
 > High predictive performance ($R^2 = 0.9948$, Spearman $\rho = 0.9960$) demonstrates that the machine learning models have successfully learned the functional form and feature weighting of the deterministic mathematical formula. It does **not** claim to predict external real-world security breaches, zero-day vulnerabilities, or attacker behavior.

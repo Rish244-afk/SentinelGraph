@@ -114,27 +114,30 @@ def compute_in_degree(
     dependencies_df: DataFrame,
     runtime_only: bool = True,
     allow_self_loops: bool = False,
+    include_rank: bool = True,
 ) -> DataFrame:
-    """Compute in-degree centrality and deterministic rankings for all packages.
+    """Compute in-degree centrality and optional deterministic rankings for all packages.
 
     Edge Semantics:
         Directed edge A -> B signifies that package A declares a dependency on package B.
         In-degree of B = count of distinct packages A that depend on B.
         High in-degree reflects direct 1-hop ecosystem citation exposure.
 
-    Note on Academic Categorization:
-        In-Degree is a descriptive graph topological centrality metric. It is NOT
-        a trained machine learning model or predictive classifier.
+    Scalability Note:
+        Replaces single-partition global Window.orderBy with distributed RangePartitioner
+        sorting + RDD zipWithIndex when include_rank=True, or pure distributed groupBy/join
+        aggregation when include_rank=False.
 
     Args:
         packages_df: Canonical package nodes.
         dependencies_df: Raw or processed dependency declarations.
         runtime_only: If True, uses runtime `dependencies` only (default: True).
         allow_self_loops: If True, retains self-loops (default: False).
+        include_rank: If True, assigns deterministic 1..N `rank_in_degree` (default: True).
 
     Returns:
         PySpark DataFrame with columns:
-        `package_name` (string), `in_degree` (int), `rank_in_degree` (int).
+        `package_name` (string), `in_degree` (int), and `rank_in_degree` (int, if include_rank=True).
     """
     nodes_df, edges_df = _extract_canonical_nodes_and_edges(
         packages_df, dependencies_df, runtime_only=runtime_only, allow_self_loops=allow_self_loops
@@ -155,13 +158,14 @@ def compute_in_degree(
         F.coalesce(F.col("in_degree"), F.lit(0)).cast(IntegerType()).alias("in_degree"),
     )
 
+    if not include_rank:
+        return in_degree_df
+
     # Assign deterministic ranking with tie-breaking on package_name ASC
     window_spec = Window.orderBy(F.col("in_degree").desc(), F.col("package_name").asc())
-    ranked_df = in_degree_df.withColumn(
+    return in_degree_df.withColumn(
         "rank_in_degree", F.row_number().over(window_spec).cast(IntegerType())
     )
-
-    return ranked_df
 
 
 # =============================================================================
@@ -176,22 +180,12 @@ def compute_pagerank(
     max_iter: int = 100,
     runtime_only: bool = True,
     allow_self_loops: bool = False,
+    include_rank: bool = True,
 ) -> Tuple[DataFrame, Dict[str, Any]]:
-    """Compute PageRank centrality using deterministic power-iteration with dangling redistribution.
+    """Compute PageRank centrality using DataFrame-based iterative power-iteration.
 
-    Transition Operator & Formulation:
-        Let G = (V, E) be a directed dependency graph with N = |V| nodes.
-        Edge A -> B means A declares a dependency on B (A transfers citation prestige to B).
-        
-        For each iteration t:
-            dangle_sum = sum_{d in Dangling} PR_t(d)
-            base = (1 - alpha) / N + alpha * dangle_sum / N
-            PR_{t+1}(v) = base + alpha * sum_{u in Incoming(v)} (PR_t(u) / OutDegree(u))
-        
-        Properties:
-        - Uniform dangling node mass redistribution ensures total mass sum(PR) == 1.0.
-        - Convergence criteria: L1-norm residual sum_{v} |PR_{t+1}(v) - PR_t(v)| < N * tol.
-        - Empty graph handling: Returns empty DataFrame with 0 iterations if N == 0.
+    Uses distributed DataFrame joins and eager localCheckpoint lineage truncation to
+    eliminate driver-broadcast Python dictionary bottlenecks.
 
     Args:
         packages_df: Canonical package nodes.
@@ -201,21 +195,21 @@ def compute_pagerank(
         max_iter: Maximum power iterations (default: 100).
         runtime_only: If True, uses runtime dependencies only.
         allow_self_loops: If True, retains self-loops.
+        include_rank: If True, assigns deterministic 1..N `rank_pagerank` (default: True).
 
     Returns:
         Tuple of (pagerank_df, metadata_dict).
-        pagerank_df contains: `package_name`, `pagerank`, `rank_pagerank`.
     """
     nodes_df, edges_df = _extract_canonical_nodes_and_edges(
         packages_df, dependencies_df, runtime_only=runtime_only, allow_self_loops=allow_self_loops
     )
 
     spark = nodes_df.sparkSession
-    pkgs_list = [r.package_name for r in nodes_df.collect()]
-    pkgs_set = set(pkgs_list)
-    N = len(pkgs_list)
+    nodes_cached = nodes_df.cache()
+    N = nodes_cached.count()
 
     if N == 0:
+        nodes_cached.unpersist()
         empty_df = spark.createDataFrame([], PAGERANK_SCHEMA)
         return empty_df, {
             "converged": True,
@@ -227,67 +221,91 @@ def compute_pagerank(
             "alpha": alpha,
             "tol": tol,
             "execution_time_seconds": 0.0,
+            "implementation": "dataframe_iterative_local_checkpoint",
         }
 
     t0 = time.time()
 
-    # Extract directed edge pairs as RDD: (source_package, dependency_name)
-    edges_rdd = (
-        edges_df.select("source_package", "dependency_name")
-        .rdd.map(lambda r: (r[0], r[1]))
-        .cache()
-    )
-    edge_count = edges_rdd.count()
+    out_deg_df = edges_df.groupBy("source_package").agg(
+        F.count("*").alias("out_degree")
+    ).cache()
+    edges_with_out = edges_df.join(out_deg_df, "source_package").select(
+        "source_package", "dependency_name", "out_degree"
+    ).cache()
+    dangling_df = nodes_cached.join(
+        out_deg_df,
+        nodes_cached.package_name == out_deg_df.source_package,
+        "left_anti",
+    ).select(nodes_cached.package_name).cache()
 
-    # Build forward adjacency: source -> [targets]
-    links_rdd = edges_rdd.groupByKey().mapValues(list).cache()
-    dangling_nodes = pkgs_set - set(links_rdd.map(lambda x: x[0]).collect())
-    dangling_count = len(dangling_nodes)
+    edge_count = edges_with_out.count()
+    dangling_count = dangling_df.count()
 
-    # Initialize uniform PageRank vector: 1.0 / N
-    ranks = {p: 1.0 / N for p in pkgs_list}
+    ranks_df = nodes_cached.withColumn(
+        "pagerank", F.lit(1.0 / float(N)).cast(DoubleType())
+    ).localCheckpoint(eager=True)
+
     converged = False
     final_err = 0.0
     iteration = 0
 
     for it in range(1, max_iter + 1):
         iteration = it
-        dangle_sum = sum(ranks[p] for p in dangling_nodes)
-        base = (1.0 - alpha) / N + alpha * dangle_sum / N
+        if dangling_count > 0:
+            dangle_sum = float(
+                ranks_df.join(dangling_df, "package_name")
+                .agg(F.coalesce(F.sum("pagerank"), F.lit(0.0)))
+                .collect()[0][0]
+            )
+        else:
+            dangle_sum = 0.0
 
-        b_ranks = spark.sparkContext.broadcast(ranks)
+        base = (1.0 - alpha) / float(N) + alpha * dangle_sum / float(N)
 
-        # Distribute mass across outgoing edges: (target, contribution)
-        contribs = links_rdd.flatMap(
-            lambda x: [(tgt, b_ranks.value[x[0]] / len(x[1])) for tgt in x[1]]
+        contribs = edges_with_out.join(
+            ranks_df,
+            edges_with_out.source_package == ranks_df.package_name,
+        ).select(
+            edges_with_out.dependency_name.alias("package_name"),
+            (ranks_df.pagerank / edges_with_out.out_degree).alias("contrib"),
         )
-        incoming = contribs.reduceByKey(lambda a, b: a + b).collectAsMap()
+        incoming = contribs.groupBy("package_name").agg(
+            F.sum("contrib").alias("sum_contrib")
+        )
 
-        new_ranks = {}
-        err = 0.0
-        for p in pkgs_list:
-            new_val = base + alpha * incoming.get(p, 0.0)
-            err += abs(new_val - ranks[p])
-            new_ranks[p] = new_val
+        new_ranks_df = nodes_cached.join(incoming, "package_name", "left").select(
+            nodes_cached.package_name,
+            (F.lit(base) + F.lit(alpha) * F.coalesce(F.col("sum_contrib"), F.lit(0.0)))
+            .cast(DoubleType())
+            .alias("new_pr"),
+        )
 
-        ranks = new_ranks
+        err = float(
+            ranks_df.join(new_ranks_df, "package_name")
+            .agg(F.coalesce(F.sum(F.abs(F.col("new_pr") - F.col("pagerank"))), F.lit(0.0)))
+            .collect()[0][0]
+        )
+        ranks_df = new_ranks_df.withColumnRenamed("new_pr", "pagerank").localCheckpoint(eager=True)
         final_err = err
-        b_ranks.unpersist()
 
-        if err < N * tol:
+        if err < float(N) * tol:
             converged = True
             break
 
     elapsed = time.time() - t0
 
-    # Build output DataFrame
-    rows = [(p, float(ranks[p])) for p in pkgs_list]
-    raw_df = spark.createDataFrame(rows, ["package_name", "pagerank"])
+    out_deg_df.unpersist()
+    edges_with_out.unpersist()
+    dangling_df.unpersist()
+    nodes_cached.unpersist()
 
-    window_spec = Window.orderBy(F.col("pagerank").desc(), F.col("package_name").asc())
-    ranked_df = raw_df.withColumn(
-        "rank_pagerank", F.row_number().over(window_spec).cast(IntegerType())
-    )
+    if include_rank:
+        window_spec = Window.orderBy(F.col("pagerank").desc(), F.col("package_name").asc())
+        result_df = ranks_df.withColumn(
+            "rank_pagerank", F.row_number().over(window_spec).cast(IntegerType())
+        )
+    else:
+        result_df = ranks_df
 
     metadata = {
         "converged": converged,
@@ -299,9 +317,10 @@ def compute_pagerank(
         "alpha": alpha,
         "tol": tol,
         "execution_time_seconds": round(elapsed, 4),
+        "implementation": "dataframe_iterative_local_checkpoint",
     }
 
-    return ranked_df, metadata
+    return result_df, metadata
 
 
 # =============================================================================

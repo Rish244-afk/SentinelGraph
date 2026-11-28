@@ -27,6 +27,9 @@ from src.ml.feature_extractor import (
     E3_GRAPH_FEATURES,
     E4_COMBINED_FEATURES,
     E5_FULL_FEATURES,
+    E3_CLEAN_GRAPH_FEATURES,
+    E4_CLEAN_COMBINED_FEATURES,
+    E5_CLEAN_FULL_FEATURES,
     R1_FEATURES,
     R2_FEATURES,
     R3_FEATURES,
@@ -77,6 +80,11 @@ def test_feature_extractor_schemas_and_dimensions():
     assert len(E4_COMBINED_FEATURES) == 32
     assert len(E5_FULL_FEATURES) == 40
 
+    # Leakage-free variants (in_degree removed)
+    assert len(E3_CLEAN_GRAPH_FEATURES) == 8
+    assert len(E4_CLEAN_COMBINED_FEATURES) == 29
+    assert len(E5_CLEAN_FULL_FEATURES) == 37
+
     assert len(R1_FEATURES) == 21
     assert len(R2_FEATURES) == 32
     assert len(R3_FEATURES) == 29
@@ -92,11 +100,18 @@ def test_leakage_controls_target_exclusion():
             assert "m7" not in name.lower()
             assert "prioritization" not in name.lower()
 
+    # Verify that clean variants strictly exclude direct in_degree and degree_centrality
+    for clean_exp in ["E3_CLEAN", "E4_CLEAN", "E5_CLEAN"]:
+        f_names = EXPERIMENT_FEATURE_MAP[clean_exp]
+        assert "in_degree_runtime" not in f_names
+        assert "degree_centrality_runtime" not in f_names
+        assert "in_to_out_degree_ratio_runtime" not in f_names
+
 
 def test_feature_extractor_matrix_generation():
     """Verify feature matrix generation across canonical 1,000 packages."""
     fe = get_default_extractor()
-    for exp_id in ["E1", "E2", "E3", "E4", "E5", "R1", "R2", "R3", "R4"]:
+    for exp_id in ["E1", "E2", "E3", "E4", "E5", "E3_CLEAN", "E4_CLEAN", "E5_CLEAN", "R1", "R2", "R3", "R4"]:
         X, pkgs, names = fe.build_dataset_matrix(exp_id)
         assert X.shape[0] == 1000
         assert X.shape[1] == len(names)
@@ -165,6 +180,14 @@ def test_api_task1_exposure_endpoints(api_client):
     r_comp = api_client.get("/api/ml/exposure/predict-vs-actual/chalk?experiment_id=E3")
     assert r_comp.status_code == 200
     assert r_comp.json()["ground_truth"]["ground_truth_available"] is True
+
+    # 5. Verified ablation endpoint
+    r_abv = api_client.get("/api/ml/exposure/ablation-verified")
+    assert r_abv.status_code == 200
+    abv_data = r_abv.json()
+    assert abv_data["source"] == "artifacts/ml_models/ablation_verified/"
+    assert len(abv_data["clean_cards"]) == 5
+    assert abv_data["best_by_experiment"]["E4_CLEAN"]["untouched_test_metrics"]["f1_score"] == 0.7941
 
 
 def test_api_task2_risk_endpoints(api_client):
@@ -354,6 +377,31 @@ def test_cohort_relative_vs_prospective_cutoffs():
     assert 39.0 <= top20_cut <= 41.5
 
 
+def test_leakage_free_artifacts_and_baseline_preservation():
+    """Verify that leakage-free artifacts exist and historical baselines are preserved."""
+    import json
+    baseline_dir = REPO_ROOT / "artifacts" / "ml_models"
+    leakage_free_dir = baseline_dir / "leakage_free"
+
+    # Historical baseline files must exist and remain intact
+    assert (baseline_dir / "exposure_experiments_metrics.json").exists()
+    assert (baseline_dir / "risk_experiments_metrics.json").exists()
+    assert (baseline_dir / "exposure_models_bundle.joblib").exists()
+    assert (baseline_dir / "risk_models_bundle.joblib").exists()
+
+    # Leakage-free directory and artifacts must exist
+    assert leakage_free_dir.exists()
+    assert (leakage_free_dir / "exposure_experiments_metrics.json").exists()
+    assert (leakage_free_dir / "exposure_models_bundle.joblib").exists()
+
+    with open(leakage_free_dir / "exposure_experiments_metrics.json", "r", encoding="utf-8") as f:
+        lf_records = json.load(f)
+    exp_ids = set(r["experiment_id"] for r in lf_records)
+    assert exp_ids == {"E1", "E2", "E3_CLEAN", "E4_CLEAN", "E5_CLEAN"}
+    assert len(lf_records) == 60  # 5 experiments * 6 models * 2 views
+
+
+
 def test_feature_temporal_availability_and_disclosures():
     """Verify metadata contains required scientific disclosures regarding transductive and temporal limits."""
     import json
@@ -368,3 +416,235 @@ def test_feature_temporal_availability_and_disclosures():
     assert "scientific_disclaimer" in meta_risk
     assert "selection_protocol" in meta_exp
     assert "selection_protocol" in meta_risk
+
+
+def test_case_insensitive_jsonstream_resolution():
+    """Regression test: JSONStream in packages.csv must resolve to jsonstream metrics and M7 score."""
+    from src.ml.exposure_predictor import ExposurePredictor
+    from src.ml.risk_predictor import RiskPredictor
+
+    fe = get_default_extractor()
+    gm = fe.get_graph_metrics("JSONStream")
+    ps = fe.get_prioritization_score("JSONStream")
+
+    assert gm, "JSONStream must resolve in package_graph_metrics.csv"
+    assert int(float(gm["downstream_dependents_count_runtime"])) == 4
+    assert ps, "JSONStream must resolve in package_prioritization_scores.csv"
+    assert float(ps["m7_combined_additive_score"]) > 0.0
+
+    e3_clean_feats = fe.extract_e3_clean_features("JSONStream")
+    assert len(e3_clean_feats) == 8
+    assert e3_clean_feats[1] > 0.0006  # pagerank_runtime > default fallback
+
+    exp_gt = ExposurePredictor()._load_ground_truth()
+    risk_gt = RiskPredictor()._load_ground_truth()
+    assert "jsonstream" in exp_gt
+    assert exp_gt["jsonstream"]["downstream_dependents_count_runtime"] == 4
+    assert "jsonstream" in risk_gt
+    assert risk_gt["jsonstream"]["canonical_m7_score"] > 0.0
+
+    # Missing package must still safely fall back to empty dict
+    assert fe.get_graph_metrics("nonexistent-pkg-xyz-999") == {}
+    assert fe.get_prioritization_score("nonexistent-pkg-xyz-999") == {}
+
+
+def test_case_collision_detection():
+    """Verify _normalize_dict_keys_lower rejects distinct names that collide on lowercase."""
+    import pytest
+    from src.ml.feature_extractor import FeatureExtractor
+
+    # Identical keys should not raise
+    res = FeatureExtractor._normalize_dict_keys_lower({"Chalk": 1}, "test_source")
+    assert res == {"chalk": 1}
+
+    # Distinct non-case-identical keys colliding on lowercase must raise ValueError
+    with pytest.raises(ValueError, match="Case-normalization collision"):
+        FeatureExtractor._normalize_dict_keys_lower({"PkgA": 1, "pkga": 2}, "test_source")
+
+
+def test_ablation_feature_sets():
+    """Verify Task 2 ablation feature sets and artifact outputs."""
+    from src.ml.feature_extractor import EXPERIMENT_FEATURE_MAP
+
+    assert len(EXPERIMENT_FEATURE_MAP["E3_ABLATION_B"]) == 6
+    assert len(EXPERIMENT_FEATURE_MAP["E3_ABLATION_C"]) == 5
+    assert len(EXPERIMENT_FEATURE_MAP["E3_ABLATION_D"]) == 4
+    assert len(EXPERIMENT_FEATURE_MAP["E4_ABLATION_B"]) == 27
+    assert len(EXPERIMENT_FEATURE_MAP["E4_ABLATION_C"]) == 26
+    assert len(EXPERIMENT_FEATURE_MAP["E4_ABLATION_D"]) == 25
+    assert len(EXPERIMENT_FEATURE_MAP["E5_ABLATION_B"]) == 35
+    assert len(EXPERIMENT_FEATURE_MAP["E5_ABLATION_C"]) == 34
+    assert len(EXPERIMENT_FEATURE_MAP["E5_ABLATION_D"]) == 33
+
+    fe = get_default_extractor()
+    for exp_id, expected_len in [
+        ("E3_ABLATION_B", 6),
+        ("E3_ABLATION_C", 5),
+        ("E3_ABLATION_D", 4),
+        ("E4_ABLATION_B", 27),
+        ("E5_ABLATION_B", 35),
+    ]:
+        vec = fe.extract_features(exp_id, "JSONStream")
+        assert len(vec) == expected_len
+
+    ablation_summary = REPO_ROOT / "artifacts" / "ml_models" / "ablation" / "ablation_summary.json"
+    assert ablation_summary.exists()
+
+
+def test_ablation_validation_only_selection():
+    """Verify ablation_summary.json uses validation-selected models and separates val vs test metrics."""
+    import json
+    import joblib
+
+    ab_dir = REPO_ROOT / "artifacts" / "ml_models" / "ablation"
+    bundle = joblib.load(ab_dir / "exposure_models_bundle.joblib")
+    with open(ab_dir / "ablation_summary.json", "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
+    assert "validation_only" in summary["selection_protocol"].lower() or "validation" in summary["selection_protocol"].lower()
+    for exp_id, exp_data in bundle["experiments"].items():
+        rec = summary["best_by_experiment"][exp_id]
+        assert rec["best_model"] == exp_data["best_model_name"]
+        assert rec["decision_threshold"] == exp_data["best_threshold"]
+        assert "validation_metrics" in rec
+        assert "untouched_test_metrics" in rec
+        assert rec["validation_metrics"]["f1_score"] == exp_data["validation_metrics"]["f1_score"]
+        assert rec["untouched_test_metrics"]["f1_score"] == exp_data["untouched_test_metrics"]["f1_score"]
+
+
+def test_ablation_test_metrics_cannot_override_selection():
+    """Regression test: test-max model must not override validation-selected model (e.g. E4_ABLATION_B)."""
+    import json
+
+    ab_dir = REPO_ROOT / "artifacts" / "ml_models" / "ablation"
+    with open(ab_dir / "ablation_summary.json", "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
+    e4_b = summary["best_by_experiment"]["E4_ABLATION_B"]
+    # Validation-selected is Extra Trees (Val F1=0.8772, Test F1=0.6866 at tau*=0.28),
+    # NOT test-max CatBoost + Extra Trees (Hybrid) (Test F1=0.8235).
+    assert e4_b["best_model"] == "Extra Trees"
+    assert e4_b["decision_threshold"] == 0.28
+    assert e4_b["validation_metrics"]["f1_score"] == 0.8772
+    assert e4_b["untouched_test_metrics"]["f1_score"] == 0.6866
+
+
+def test_ablation_scaler_and_feature_order_consistency():
+    """Verify scaler dimensions, feature ordering, and exact E3_* reconstruction in ablation bundle."""
+    import joblib
+    import numpy as np
+    from sklearn.metrics import f1_score
+    from src.ml.feature_extractor import EXPERIMENT_FEATURE_MAP
+
+    ab_dir = REPO_ROOT / "artifacts" / "ml_models" / "ablation"
+    bundle = joblib.load(ab_dir / "exposure_models_bundle.joblib")
+    fe = get_default_extractor()
+    pkgs = fe.get_canonical_package_names()
+    te_idx = bundle["test_indices"]
+    y_test = np.array([
+        1 if int(float(fe.get_graph_metrics(pkgs[i]).get("downstream_dependents_count_runtime", 0))) >= 8 else 0
+        for i in te_idx
+    ])
+
+    for exp_id, exp_data in bundle["experiments"].items():
+        expected_feats = EXPERIMENT_FEATURE_MAP[exp_id]
+        assert exp_data["feature_names"] == expected_feats
+        assert exp_data["feature_count"] == len(expected_feats)
+        assert exp_data["scaler"].n_features_in_ == len(expected_feats)
+
+        # E3_* pure-graph ablations must reconstruct identically
+        if exp_id.startswith("E3_"):
+            X_all, _, _ = fe.build_dataset_matrix(exp_id)
+            X_test_s = exp_data["scaler"].transform(X_all[te_idx])
+            clf = exp_data["models"][exp_data["best_model_name"]]
+            probs = clf.predict_proba(X_test_s)[:, 1]
+            preds = (probs >= exp_data["best_threshold"]).astype(int)
+            rec_f1 = round(float(f1_score(y_test, preds, zero_division=0)), 4)
+            assert rec_f1 == exp_data["untouched_test_metrics"]["f1_score"]
+
+
+def test_npm_metadata_failure_handling_and_release_counts(tmp_path):
+    """Verify npm metadata failure handling distinguishes missing vs invalid JSON / IO errors."""
+    import pytest
+    from src.ml.feature_extractor import FeatureExtractor
+
+    fe = get_default_extractor()
+    report = fe.verify_all_npm_metadata()
+    assert report["total_packages"] == 1000
+    assert report["status_counts"]["ok"] == 1000
+    assert report["status_counts"]["failed"] == 0
+    assert report["spot_checks"]["@prisma/client"] == 10661
+    assert report["spot_checks"]["prisma"] == 9375
+    assert report["spot_checks"]["playwright"] == 5738
+    assert report["spot_checks"]["wrangler"] == 4960
+
+    # Deterministic repeated extraction
+    X1, _, _ = fe.build_dataset_matrix("E4_CLEAN")
+    fe._e2_cache.clear()
+    X2, _, _ = fe.build_dataset_matrix("E4_CLEAN")
+    assert (X1 == X2).all()
+
+    # Failure handling on isolated extractor
+    iso_fe = FeatureExtractor()
+    iso_fe.raw_npm_dir = tmp_path
+    # Missing file -> explicit 'missing' status
+    miss_meta = iso_fe._get_npm_metadata("nonexistent-pkg-test")
+    assert miss_meta["metadata_status"] == "missing"
+
+    # Invalid JSON -> raises RuntimeError, never silently caches fallback 1
+    bad_file = tmp_path / "bad-pkg.json"
+    bad_file.write_text("{invalid json", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Invalid JSON"):
+        iso_fe._get_npm_metadata("bad-pkg")
+    assert "bad-pkg" not in iso_fe._npm_metadata_cache
+
+
+def test_ablation_verified_reconstruction_and_selection():
+    """Verify all 12 ablation_verified models reconstruct identically and use validation-only selection."""
+    import csv
+    import json
+    import joblib
+    import numpy as np
+    from sklearn.metrics import f1_score, confusion_matrix
+    from src.ml.feature_extractor import EXPERIMENT_FEATURE_MAP
+
+    v_dir = REPO_ROOT / "artifacts" / "ml_models" / "ablation_verified"
+    bundle = joblib.load(v_dir / "exposure_models_bundle.joblib")
+    with open(v_dir / "ablation_summary.json", "r", encoding="utf-8") as f:
+        summary = json.load(f)
+    with open(v_dir / "ablation_test_predictions.csv", "r", encoding="utf-8") as f:
+        pred_rows = list(csv.DictReader(f))
+
+    assert len(pred_rows) == 150
+    fe = get_default_extractor()
+    pkgs = fe.get_canonical_package_names()
+    te_idx = bundle["test_indices"]
+    y_test = np.array([
+        1 if int(float(fe.get_graph_metrics(pkgs[i]).get("downstream_dependents_count_runtime", 0))) >= 8 else 0
+        for i in te_idx
+    ])
+
+    for exp_id, exp_data in bundle["experiments"].items():
+        assert exp_data["feature_names"] == EXPERIMENT_FEATURE_MAP[exp_id]
+        assert exp_data["scaler"].n_features_in_ == len(exp_data["feature_names"])
+        if exp_id.startswith(("E4_", "E5_")):
+            assert float(exp_data["scaler"].max_abs_[6]) == 10661.0
+
+        rec = summary["best_by_experiment"][exp_id]
+        assert rec["best_model"] == exp_data["best_model_name"]
+        assert rec["decision_threshold"] == exp_data["best_threshold"]
+
+        X_all, _, _ = fe.build_dataset_matrix(exp_id)
+        X_test_s = exp_data["scaler"].transform(X_all[te_idx])
+        clf = exp_data["models"][exp_data["best_model_name"]]
+        probs = clf.predict_proba(X_test_s)[:, 1]
+        preds = (probs >= exp_data["best_threshold"]).astype(int)
+
+        tn, fp, fn, tp = confusion_matrix(y_test, preds).ravel()
+        assert (int(tp), int(fp), int(tn), int(fn)) == (
+            exp_data["untouched_test_metrics"]["true_positives"],
+            exp_data["untouched_test_metrics"]["false_positives"],
+            exp_data["untouched_test_metrics"]["true_negatives"],
+            exp_data["untouched_test_metrics"]["false_negatives"],
+        )
+        assert round(float(f1_score(y_test, preds, zero_division=0)), 4) == exp_data["untouched_test_metrics"]["f1_score"]

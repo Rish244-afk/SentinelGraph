@@ -1,0 +1,925 @@
+{
+  "random_state": 42,
+  "split": "700 train / 150 validation / 150 test (stratified, identical 150 test packages)",
+  "target": "downstream_dependents_count_runtime >= 8",
+  "selection_protocol": "Validation-only model and threshold selection; untouched test evaluated once",
+  "model_hyperparameters": {
+    "CatBoost": {
+      "iterations": 200,
+      "learning_rate": 0.05,
+      "depth": 4,
+      "random_seed": 42,
+      "verbose": 0
+    },
+    "Extra Trees": {
+      "bootstrap": false,
+      "ccp_alpha": 0.0,
+      "class_weight": null,
+      "criterion": "gini",
+      "max_depth": 6,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 1,
+      "min_samples_split": 4,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 100,
+      "n_jobs": null,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "HistGradientBoosting": {
+      "categorical_features": "from_dtype",
+      "class_weight": null,
+      "early_stopping": "auto",
+      "interaction_cst": null,
+      "l2_regularization": 0.0,
+      "learning_rate": 0.05,
+      "loss": "log_loss",
+      "max_bins": 255,
+      "max_depth": 5,
+      "max_features": 1.0,
+      "max_iter": 100,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 20,
+      "monotonic_cst": null,
+      "n_iter_no_change": 10,
+      "random_state": 42,
+      "scoring": "loss",
+      "tol": 1e-07,
+      "validation_fraction": 0.1,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "Gradient Boosting": {
+      "ccp_alpha": 0.0,
+      "criterion": "deprecated",
+      "init": null,
+      "learning_rate": 0.05,
+      "loss": "log_loss",
+      "max_depth": 3,
+      "max_features": null,
+      "max_leaf_nodes": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "n_estimators": 100,
+      "n_iter_no_change": null,
+      "random_state": 42,
+      "subsample": 1.0,
+      "tol": 0.0001,
+      "validation_fraction": 0.1,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "CatBoost + Extra Trees (Hybrid)": {
+      "estimators": "[('cb', CatBoostClassifier(depth=4, iterations=200, learning_rate=0.05, random_seed=42, verbose=0)), ('et', ExtraTreesClassifier(max_depth=6, min_samples_split=4, random_state=42))]",
+      "flatten_transform": true,
+      "n_jobs": null,
+      "verbose": false,
+      "voting": "soft",
+      "weights": null,
+      "cb": "CatBoostClassifier(depth=4, iterations=200, learning_rate=0.05, random_seed=42, verbose=0)",
+      "et": "ExtraTreesClassifier(max_depth=6, min_samples_split=4, random_state=42)",
+      "cb__iterations": 200,
+      "cb__learning_rate": 0.05,
+      "cb__depth": 4,
+      "cb__random_seed": 42,
+      "cb__verbose": 0,
+      "et__bootstrap": false,
+      "et__ccp_alpha": 0.0,
+      "et__class_weight": null,
+      "et__criterion": "gini",
+      "et__max_depth": 6,
+      "et__max_features": "sqrt",
+      "et__max_leaf_nodes": null,
+      "et__max_samples": null,
+      "et__min_impurity_decrease": 0.0,
+      "et__min_samples_leaf": 1,
+      "et__min_samples_split": 4,
+      "et__min_weight_fraction_leaf": 0.0,
+      "et__monotonic_cst": null,
+      "et__n_estimators": 100,
+      "et__n_jobs": null,
+      "et__oob_score": false,
+      "et__random_state": 42,
+      "et__verbose": 0,
+      "et__warm_start": false
+    },
+    "HistGradientBoosting + AdaBoost (Hybrid)": {
+      "estimators": "[('hgb', HistGradientBoostingClassifier(learning_rate=0.05, max_depth=5, random_state=42)), ('ada', AdaBoostClassifier(learning_rate=0.05, random_state=42))]",
+      "flatten_transform": true,
+      "n_jobs": null,
+      "verbose": false,
+      "voting": "soft",
+      "weights": null,
+      "hgb": "HistGradientBoostingClassifier(learning_rate=0.05, max_depth=5, random_state=42)",
+      "ada": "AdaBoostClassifier(learning_rate=0.05, random_state=42)",
+      "hgb__categorical_features": "from_dtype",
+      "hgb__class_weight": null,
+      "hgb__early_stopping": "auto",
+      "hgb__interaction_cst": null,
+      "hgb__l2_regularization": 0.0,
+      "hgb__learning_rate": 0.05,
+      "hgb__loss": "log_loss",
+      "hgb__max_bins": 255,
+      "hgb__max_depth": 5,
+      "hgb__max_features": 1.0,
+      "hgb__max_iter": 100,
+      "hgb__max_leaf_nodes": 31,
+      "hgb__min_samples_leaf": 20,
+      "hgb__monotonic_cst": null,
+      "hgb__n_iter_no_change": 10,
+      "hgb__random_state": 42,
+      "hgb__scoring": "loss",
+      "hgb__tol": 1e-07,
+      "hgb__validation_fraction": 0.1,
+      "hgb__verbose": 0,
+      "hgb__warm_start": false,
+      "ada__estimator": null,
+      "ada__learning_rate": 0.05,
+      "ada__n_estimators": 50,
+      "ada__random_state": 42
+    }
+  },
+  "best_by_experiment": {
+    "E3_CLEAN": {
+      "experiment_id": "E3_CLEAN",
+      "feature_count": 8,
+      "features": [
+        "out_degree_runtime",
+        "pagerank_runtime",
+        "normalized_pagerank_runtime",
+        "betweenness_centrality_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "is_isolated_runtime",
+        "wcc_size_runtime"
+      ],
+      "best_model": "Gradient Boosting",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.3,
+      "validation_metrics": {
+        "precision": 0.7879,
+        "recall": 0.8966,
+        "f1_score": 0.8387,
+        "pr_auc": 0.8985,
+        "roc_auc": 0.9735,
+        "accuracy": 0.9333
+      },
+      "untouched_test_metrics": {
+        "precision": 0.7647,
+        "recall": 0.8667,
+        "f1_score": 0.8125,
+        "pr_auc": 0.8897,
+        "roc_auc": 0.9703,
+        "accuracy": 0.92,
+        "tp": 26,
+        "fp": 8,
+        "tn": 112,
+        "fn": 4,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            112,
+            8
+          ],
+          [
+            4,
+            26
+          ]
+        ]
+      }
+    },
+    "E3_ABLATION_B": {
+      "experiment_id": "E3_ABLATION_B",
+      "feature_count": 6,
+      "features": [
+        "out_degree_runtime",
+        "pagerank_runtime",
+        "betweenness_centrality_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "wcc_size_runtime"
+      ],
+      "best_model": "Gradient Boosting",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.3,
+      "validation_metrics": {
+        "precision": 0.7879,
+        "recall": 0.8966,
+        "f1_score": 0.8387,
+        "pr_auc": 0.8985,
+        "roc_auc": 0.9735,
+        "accuracy": 0.9333
+      },
+      "untouched_test_metrics": {
+        "precision": 0.7647,
+        "recall": 0.8667,
+        "f1_score": 0.8125,
+        "pr_auc": 0.8879,
+        "roc_auc": 0.97,
+        "accuracy": 0.92,
+        "tp": 26,
+        "fp": 8,
+        "tn": 112,
+        "fn": 4,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            112,
+            8
+          ],
+          [
+            4,
+            26
+          ]
+        ]
+      }
+    },
+    "E3_ABLATION_C": {
+      "experiment_id": "E3_ABLATION_C",
+      "feature_count": 5,
+      "features": [
+        "out_degree_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "is_isolated_runtime",
+        "wcc_size_runtime"
+      ],
+      "best_model": "CatBoost",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.33,
+      "validation_metrics": {
+        "precision": 0.8077,
+        "recall": 0.7241,
+        "f1_score": 0.7636,
+        "pr_auc": 0.8306,
+        "roc_auc": 0.9363,
+        "accuracy": 0.9133
+      },
+      "untouched_test_metrics": {
+        "precision": 0.7308,
+        "recall": 0.6333,
+        "f1_score": 0.6786,
+        "pr_auc": 0.787,
+        "roc_auc": 0.8986,
+        "accuracy": 0.88,
+        "tp": 19,
+        "fp": 7,
+        "tn": 113,
+        "fn": 11,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            113,
+            7
+          ],
+          [
+            11,
+            19
+          ]
+        ]
+      }
+    },
+    "E3_ABLATION_D": {
+      "experiment_id": "E3_ABLATION_D",
+      "feature_count": 4,
+      "features": [
+        "out_degree_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "wcc_size_runtime"
+      ],
+      "best_model": "HistGradientBoosting + AdaBoost (Hybrid)",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.31,
+      "validation_metrics": {
+        "precision": 0.8077,
+        "recall": 0.7241,
+        "f1_score": 0.7636,
+        "pr_auc": 0.8287,
+        "roc_auc": 0.9436,
+        "accuracy": 0.9133
+      },
+      "untouched_test_metrics": {
+        "precision": 0.8,
+        "recall": 0.6667,
+        "f1_score": 0.7273,
+        "pr_auc": 0.8019,
+        "roc_auc": 0.909,
+        "accuracy": 0.9,
+        "tp": 20,
+        "fp": 5,
+        "tn": 115,
+        "fn": 10,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            115,
+            5
+          ],
+          [
+            10,
+            20
+          ]
+        ]
+      }
+    },
+    "E4_CLEAN": {
+      "experiment_id": "E4_CLEAN",
+      "feature_count": 29,
+      "features": [
+        "declared_dependencies_count",
+        "version_major",
+        "version_minor",
+        "version_patch",
+        "is_semver_prerelease",
+        "is_zero_major",
+        "total_releases_count",
+        "package_name_length",
+        "has_namespace_scope",
+        "has_hyphen",
+        "has_numeric",
+        "name_word_segments_count",
+        "caret_spec_count",
+        "tilde_spec_count",
+        "exact_spec_count",
+        "wildcard_unbounded_spec_count",
+        "spec_diversity_score",
+        "has_engines",
+        "has_bin",
+        "has_funding",
+        "declared_to_name_length_ratio",
+        "out_degree_runtime",
+        "pagerank_runtime",
+        "normalized_pagerank_runtime",
+        "betweenness_centrality_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "is_isolated_runtime",
+        "wcc_size_runtime"
+      ],
+      "best_model": "Extra Trees",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.27,
+      "validation_metrics": {
+        "precision": 0.8387,
+        "recall": 0.8966,
+        "f1_score": 0.8667,
+        "pr_auc": 0.9038,
+        "roc_auc": 0.9658,
+        "accuracy": 0.9467
+      },
+      "untouched_test_metrics": {
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1_score": 0.8,
+        "pr_auc": 0.8784,
+        "roc_auc": 0.9614,
+        "accuracy": 0.92,
+        "tp": 24,
+        "fp": 6,
+        "tn": 114,
+        "fn": 6,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            114,
+            6
+          ],
+          [
+            6,
+            24
+          ]
+        ]
+      }
+    },
+    "E4_ABLATION_B": {
+      "experiment_id": "E4_ABLATION_B",
+      "feature_count": 27,
+      "features": [
+        "declared_dependencies_count",
+        "version_major",
+        "version_minor",
+        "version_patch",
+        "is_semver_prerelease",
+        "is_zero_major",
+        "total_releases_count",
+        "package_name_length",
+        "has_namespace_scope",
+        "has_hyphen",
+        "has_numeric",
+        "name_word_segments_count",
+        "caret_spec_count",
+        "tilde_spec_count",
+        "exact_spec_count",
+        "wildcard_unbounded_spec_count",
+        "spec_diversity_score",
+        "has_engines",
+        "has_bin",
+        "has_funding",
+        "declared_to_name_length_ratio",
+        "out_degree_runtime",
+        "pagerank_runtime",
+        "betweenness_centrality_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "wcc_size_runtime"
+      ],
+      "best_model": "Extra Trees",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.28,
+      "validation_metrics": {
+        "precision": 0.8929,
+        "recall": 0.8621,
+        "f1_score": 0.8772,
+        "pr_auc": 0.9331,
+        "roc_auc": 0.9701,
+        "accuracy": 0.9533
+      },
+      "untouched_test_metrics": {
+        "precision": 0.6216,
+        "recall": 0.7667,
+        "f1_score": 0.6866,
+        "pr_auc": 0.8346,
+        "roc_auc": 0.9506,
+        "accuracy": 0.86,
+        "tp": 23,
+        "fp": 14,
+        "tn": 106,
+        "fn": 7,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            106,
+            14
+          ],
+          [
+            7,
+            23
+          ]
+        ]
+      }
+    },
+    "E4_ABLATION_C": {
+      "experiment_id": "E4_ABLATION_C",
+      "feature_count": 26,
+      "features": [
+        "declared_dependencies_count",
+        "version_major",
+        "version_minor",
+        "version_patch",
+        "is_semver_prerelease",
+        "is_zero_major",
+        "total_releases_count",
+        "package_name_length",
+        "has_namespace_scope",
+        "has_hyphen",
+        "has_numeric",
+        "name_word_segments_count",
+        "caret_spec_count",
+        "tilde_spec_count",
+        "exact_spec_count",
+        "wildcard_unbounded_spec_count",
+        "spec_diversity_score",
+        "has_engines",
+        "has_bin",
+        "has_funding",
+        "declared_to_name_length_ratio",
+        "out_degree_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "is_isolated_runtime",
+        "wcc_size_runtime"
+      ],
+      "best_model": "Gradient Boosting",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.4,
+      "validation_metrics": {
+        "precision": 0.8261,
+        "recall": 0.6552,
+        "f1_score": 0.7308,
+        "pr_auc": 0.7807,
+        "roc_auc": 0.9178,
+        "accuracy": 0.9067
+      },
+      "untouched_test_metrics": {
+        "precision": 0.6897,
+        "recall": 0.6667,
+        "f1_score": 0.678,
+        "pr_auc": 0.809,
+        "roc_auc": 0.9244,
+        "accuracy": 0.8733,
+        "tp": 20,
+        "fp": 9,
+        "tn": 111,
+        "fn": 10,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            111,
+            9
+          ],
+          [
+            10,
+            20
+          ]
+        ]
+      }
+    },
+    "E4_ABLATION_D": {
+      "experiment_id": "E4_ABLATION_D",
+      "feature_count": 25,
+      "features": [
+        "declared_dependencies_count",
+        "version_major",
+        "version_minor",
+        "version_patch",
+        "is_semver_prerelease",
+        "is_zero_major",
+        "total_releases_count",
+        "package_name_length",
+        "has_namespace_scope",
+        "has_hyphen",
+        "has_numeric",
+        "name_word_segments_count",
+        "caret_spec_count",
+        "tilde_spec_count",
+        "exact_spec_count",
+        "wildcard_unbounded_spec_count",
+        "spec_diversity_score",
+        "has_engines",
+        "has_bin",
+        "has_funding",
+        "declared_to_name_length_ratio",
+        "out_degree_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "wcc_size_runtime"
+      ],
+      "best_model": "Gradient Boosting",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.4,
+      "validation_metrics": {
+        "precision": 0.8261,
+        "recall": 0.6552,
+        "f1_score": 0.7308,
+        "pr_auc": 0.7799,
+        "roc_auc": 0.9175,
+        "accuracy": 0.9067
+      },
+      "untouched_test_metrics": {
+        "precision": 0.7,
+        "recall": 0.7,
+        "f1_score": 0.7,
+        "pr_auc": 0.814,
+        "roc_auc": 0.9258,
+        "accuracy": 0.88,
+        "tp": 21,
+        "fp": 9,
+        "tn": 111,
+        "fn": 9,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            111,
+            9
+          ],
+          [
+            9,
+            21
+          ]
+        ]
+      }
+    },
+    "E5_CLEAN": {
+      "experiment_id": "E5_CLEAN",
+      "feature_count": 37,
+      "features": [
+        "declared_dependencies_count",
+        "version_major",
+        "version_minor",
+        "version_patch",
+        "is_semver_prerelease",
+        "is_zero_major",
+        "total_releases_count",
+        "package_name_length",
+        "has_namespace_scope",
+        "has_hyphen",
+        "has_numeric",
+        "name_word_segments_count",
+        "caret_spec_count",
+        "tilde_spec_count",
+        "exact_spec_count",
+        "wildcard_unbounded_spec_count",
+        "spec_diversity_score",
+        "has_engines",
+        "has_bin",
+        "has_funding",
+        "declared_to_name_length_ratio",
+        "out_degree_runtime",
+        "pagerank_runtime",
+        "normalized_pagerank_runtime",
+        "betweenness_centrality_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "is_isolated_runtime",
+        "wcc_size_runtime",
+        "advisory_count",
+        "critical_severity_count",
+        "high_severity_count",
+        "medium_severity_count",
+        "low_severity_count",
+        "mean_cvss_score",
+        "max_cvss_score",
+        "has_known_vulnerability"
+      ],
+      "best_model": "Extra Trees",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.27,
+      "validation_metrics": {
+        "precision": 0.8182,
+        "recall": 0.931,
+        "f1_score": 0.871,
+        "pr_auc": 0.9103,
+        "roc_auc": 0.9692,
+        "accuracy": 0.9467
+      },
+      "untouched_test_metrics": {
+        "precision": 0.7353,
+        "recall": 0.8333,
+        "f1_score": 0.7812,
+        "pr_auc": 0.8742,
+        "roc_auc": 0.9608,
+        "accuracy": 0.9067,
+        "tp": 25,
+        "fp": 9,
+        "tn": 111,
+        "fn": 5,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            111,
+            9
+          ],
+          [
+            5,
+            25
+          ]
+        ]
+      }
+    },
+    "E5_ABLATION_B": {
+      "experiment_id": "E5_ABLATION_B",
+      "feature_count": 35,
+      "features": [
+        "declared_dependencies_count",
+        "version_major",
+        "version_minor",
+        "version_patch",
+        "is_semver_prerelease",
+        "is_zero_major",
+        "total_releases_count",
+        "package_name_length",
+        "has_namespace_scope",
+        "has_hyphen",
+        "has_numeric",
+        "name_word_segments_count",
+        "caret_spec_count",
+        "tilde_spec_count",
+        "exact_spec_count",
+        "wildcard_unbounded_spec_count",
+        "spec_diversity_score",
+        "has_engines",
+        "has_bin",
+        "has_funding",
+        "declared_to_name_length_ratio",
+        "out_degree_runtime",
+        "pagerank_runtime",
+        "betweenness_centrality_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "wcc_size_runtime",
+        "advisory_count",
+        "critical_severity_count",
+        "high_severity_count",
+        "medium_severity_count",
+        "low_severity_count",
+        "mean_cvss_score",
+        "max_cvss_score",
+        "has_known_vulnerability"
+      ],
+      "best_model": "Extra Trees",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.28,
+      "validation_metrics": {
+        "precision": 0.9231,
+        "recall": 0.8276,
+        "f1_score": 0.8727,
+        "pr_auc": 0.9319,
+        "roc_auc": 0.9724,
+        "accuracy": 0.9533
+      },
+      "untouched_test_metrics": {
+        "precision": 0.6944,
+        "recall": 0.8333,
+        "f1_score": 0.7576,
+        "pr_auc": 0.8421,
+        "roc_auc": 0.9433,
+        "accuracy": 0.8933,
+        "tp": 25,
+        "fp": 11,
+        "tn": 109,
+        "fn": 5,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            109,
+            11
+          ],
+          [
+            5,
+            25
+          ]
+        ]
+      }
+    },
+    "E5_ABLATION_C": {
+      "experiment_id": "E5_ABLATION_C",
+      "feature_count": 34,
+      "features": [
+        "declared_dependencies_count",
+        "version_major",
+        "version_minor",
+        "version_patch",
+        "is_semver_prerelease",
+        "is_zero_major",
+        "total_releases_count",
+        "package_name_length",
+        "has_namespace_scope",
+        "has_hyphen",
+        "has_numeric",
+        "name_word_segments_count",
+        "caret_spec_count",
+        "tilde_spec_count",
+        "exact_spec_count",
+        "wildcard_unbounded_spec_count",
+        "spec_diversity_score",
+        "has_engines",
+        "has_bin",
+        "has_funding",
+        "declared_to_name_length_ratio",
+        "out_degree_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "is_isolated_runtime",
+        "wcc_size_runtime",
+        "advisory_count",
+        "critical_severity_count",
+        "high_severity_count",
+        "medium_severity_count",
+        "low_severity_count",
+        "mean_cvss_score",
+        "max_cvss_score",
+        "has_known_vulnerability"
+      ],
+      "best_model": "CatBoost",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.34,
+      "validation_metrics": {
+        "precision": 0.8261,
+        "recall": 0.6552,
+        "f1_score": 0.7308,
+        "pr_auc": 0.7929,
+        "roc_auc": 0.9191,
+        "accuracy": 0.9067
+      },
+      "untouched_test_metrics": {
+        "precision": 0.6061,
+        "recall": 0.6667,
+        "f1_score": 0.6349,
+        "pr_auc": 0.7859,
+        "roc_auc": 0.9147,
+        "accuracy": 0.8467,
+        "tp": 20,
+        "fp": 13,
+        "tn": 107,
+        "fn": 10,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            107,
+            13
+          ],
+          [
+            10,
+            20
+          ]
+        ]
+      }
+    },
+    "E5_ABLATION_D": {
+      "experiment_id": "E5_ABLATION_D",
+      "feature_count": 33,
+      "features": [
+        "declared_dependencies_count",
+        "version_major",
+        "version_minor",
+        "version_patch",
+        "is_semver_prerelease",
+        "is_zero_major",
+        "total_releases_count",
+        "package_name_length",
+        "has_namespace_scope",
+        "has_hyphen",
+        "has_numeric",
+        "name_word_segments_count",
+        "caret_spec_count",
+        "tilde_spec_count",
+        "exact_spec_count",
+        "wildcard_unbounded_spec_count",
+        "spec_diversity_score",
+        "has_engines",
+        "has_bin",
+        "has_funding",
+        "declared_to_name_length_ratio",
+        "out_degree_runtime",
+        "clustering_coefficient_runtime",
+        "avg_neighbor_degree_runtime",
+        "wcc_size_runtime",
+        "advisory_count",
+        "critical_severity_count",
+        "high_severity_count",
+        "medium_severity_count",
+        "low_severity_count",
+        "mean_cvss_score",
+        "max_cvss_score",
+        "has_known_vulnerability"
+      ],
+      "best_model": "Gradient Boosting",
+      "selection_rule": "validation_only (f1_score, pr_auc, roc_auc)",
+      "decision_threshold": 0.4,
+      "validation_metrics": {
+        "precision": 0.8261,
+        "recall": 0.6552,
+        "f1_score": 0.7308,
+        "pr_auc": 0.7795,
+        "roc_auc": 0.9169,
+        "accuracy": 0.9067
+      },
+      "untouched_test_metrics": {
+        "precision": 0.7,
+        "recall": 0.7,
+        "f1_score": 0.7,
+        "pr_auc": 0.814,
+        "roc_auc": 0.9258,
+        "accuracy": 0.88,
+        "tp": 21,
+        "fp": 9,
+        "tn": 111,
+        "fn": 9,
+        "test_positives": 30,
+        "test_negatives": 120,
+        "test_total": 150,
+        "confusion_matrix": [
+          [
+            111,
+            9
+          ],
+          [
+            9,
+            21
+          ]
+        ]
+      }
+    }
+  }
+}

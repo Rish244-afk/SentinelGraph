@@ -212,10 +212,8 @@ def run_risk_experiments(
     fe = get_default_extractor()
     fe._ensure_loaded()
     pkgs = fe.get_canonical_package_names()
-    ps_cache = fe._prioritization_scores_cache
-
     # Continuous M7 score scaled to [0, 100]
-    m7_raw = np.array([float(ps_cache.get(p, {}).get("m7_combined_additive_score", 0.0)) for p in pkgs])
+    m7_raw = np.array([float(fe.get_prioritization_score(p).get("m7_combined_additive_score", 0.0)) for p in pkgs])
     m7_continuous = m7_raw * 100.0
 
     y_top20 = (m7_continuous >= M7_TOP20_CUTOFF).astype(int)

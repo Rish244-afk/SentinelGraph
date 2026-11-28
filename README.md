@@ -139,3 +139,36 @@ OK
 - [x] **Laboratory Deliverable: Apache Spark Performance Analysis Worksheet**
   - Executed automated PySpark benchmark suite, captured 6 high-res Spark UI screenshots, and compiled completed Word document deliverable ([validation/spark_worksheet/](validation/spark_worksheet/)).
 
+---
+
+## 6. Running the Full-Stack Application & Demonstration Workflow
+
+### Backend & Frontend Startup
+```powershell
+# 1. Start FastAPI backend (Terminal 1)
+Set-Location E:\SentinelGraph
+$env:PYTHONPATH = "E:\SentinelGraph"
+E:\SentinelGraph\.venv\Scripts\python.exe -m uvicorn application.backend.main:app --host 127.0.0.1 --port 8000
+
+# 2. Start React/Vite frontend (Terminal 2)
+Set-Location E:\SentinelGraph\application\frontend
+$env:NODE_OPTIONS = "--max-old-space-size=512"
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+Open `http://127.0.0.1:5173` in a browser (FastAPI API docs available at `http://127.0.0.1:8000/docs`).
+
+### Verified Non-Spark Regression Tests
+```powershell
+Set-Location E:\SentinelGraph
+$env:PYTHONPATH = "E:\SentinelGraph"
+E:\SentinelGraph\.venv\Scripts\python.exe -m pytest tests/test_ml_dual_experiments.py -k "npm_metadata or ablation or jsonstream or collision" --tb=short -q
+E:\SentinelGraph\.venv\Scripts\python.exe -m pytest application/backend/tests tests/test_risk_prioritizer.py tests/test_ml_exposure_models.py tests/test_suspicious_package_detector.py --tb=short -q
+```
+
+### Live Demonstration Sequence
+1. **Ecosystem Overview (`CommandCenter`):** Show 1,000 canonical npm packages, 2,223 induced runtime edges, and 6 matched OSV vulnerable packages.
+2. **Dependency Graph (`GraphUniverse3D`):** Inspect downstream blast radius (`downstream_dependents_count_runtime`) and structural centrality.
+3. **Vulnerability Intelligence & Suspicious-Package Triage:** Review 5-state OSV matching (`SUCCESS_WITH_MATCHES` vs `NO_KNOWN_MATCH`) and explainable heuristic triage (`/api/security/*`).
+4. **Risk Prioritization & Budget Optimization (`OptimizationExplorer`):** Show M1–M8 rankings (`M7 = 0.5*S_vuln + 0.5*M5`, Top-20% cutoff `40.1735`) and budget-constrained remediation.
+5. **ML Experiments (`MLExperimentView`):** Show verified `E3_CLEAN` (`F1=0.8125`), `E4_CLEAN` (`F1=0.7941`), and `E5_CLEAN` (`F1=0.7812`) cards served via `/api/ml/exposure/ablation-verified`, clearly separated from historical `E3`–`E5` baselines, with transductive structural exposure framing.
+

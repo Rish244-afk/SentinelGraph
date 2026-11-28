@@ -649,6 +649,9 @@ export const api = {
   getExposureExperiments: () =>
     fetchJson<ExposureExperimentsResponse>(`${API_BASE}/ml/exposure/experiments`),
 
+  getVerifiedAblations: () =>
+    fetchJson<any>(`${API_BASE}/ml/exposure/ablation-verified`),
+
   getExposureBestModel: () =>
     fetchJson<any>(`${API_BASE}/ml/exposure/best-model`),
 

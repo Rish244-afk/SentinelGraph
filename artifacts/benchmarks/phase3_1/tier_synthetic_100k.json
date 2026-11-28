@@ -1,0 +1,45 @@
+{
+  "tier_name": "synthetic_100k",
+  "dataset_type": "SYNTHETIC",
+  "nodes": 100000,
+  "edges": 222300,
+  "shuffle_partitions": 8,
+  "spark_master": "local[4]",
+  "spark_version": "3.5.9",
+  "operations": {
+    "data_loading_and_prep": {
+      "status": "COMPLETED",
+      "nx_parquet_read_sec": 3.3466,
+      "nx_graph_build_sec": 8.0711,
+      "nx_peak_heap_mb": 97.51,
+      "spark_parquet_read_sec": 12.7816,
+      "spark_df_prep_sec": 9.0274,
+      "total_rss_mb": 610.26,
+      "detail": "Prepared 100000 nodes, 222300 edges"
+    },
+    "in_degree": {
+      "status": "COMPLETED",
+      "nx_algo_sec": 0.1407,
+      "nx_peak_heap_mb": 5.5,
+      "spark_algo_sec": 16.0138,
+      "spark_collect_sec": 12.3948,
+      "total_rss_mb": 839.43,
+      "correctness_passed": true,
+      "correctness_detail": "cnt=100000/100000, sum=222300/222300, max=3617/3617, top100_diff=0"
+    },
+    "pagerank": {
+      "status": "COMPLETED",
+      "nx_algo_sec": 9.367,
+      "nx_peak_heap_mb": 51.27,
+      "spark_algo_sec": 58.8748,
+      "spark_collect_sec": 0.4525,
+      "total_rss_mb": 1091.84,
+      "correctness_passed": true,
+      "correctness_detail": "sum_pr=1.000000, top100_rho=1.000000, iters=5"
+    },
+    "reachability_all_pairs": {
+      "status": "SKIPPED",
+      "correctness_detail": "O(V * (V + E)) all-pairs BFS exceeds single-workstation compute budget at >= 100K nodes"
+    }
+  }
+}
